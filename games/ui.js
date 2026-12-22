@@ -1,4 +1,4 @@
-import { verified } from './replay.js'
+import { verified } from './replay.js?v=3'
 const $ = (s) => document.querySelector(s)
 export const get = (k, d = null) => {
   try {
@@ -58,6 +58,7 @@ let audio
 const speaker = $('#sound')
 function soundState() {
   speaker.setAttribute('aria-pressed', get('sound', false))
+  $('#chime')?.setAttribute('aria-pressed', speaker.ariaPressed)
 }
 soundState()
 export function beep(hz = 550, length = 0.1) {
@@ -76,6 +77,7 @@ export function beep(hz = 550, length = 0.1) {
 speaker.onclick = () => {
   speaker.setAttribute('aria-pressed', speaker.ariaPressed !== 'true')
   set('sound', speaker.ariaPressed === 'true')
+  $('#chime')?.setAttribute('aria-pressed', speaker.ariaPressed)
   beep()
 }
 const cards = [...document.querySelectorAll('article')]
@@ -153,7 +155,7 @@ window.addEventListener('pageshow', (e) => {
   if (e.persisted) refresh()
 })
 if ($('#machine'))
-  import('./engine.js?v=2').catch(() => {
+  import('./engine.js?v=3').catch(() => {
     $('#start').disabled = false
     $('#start').textContent = '再読み込み'
     $('#start').onclick = () => location.reload()

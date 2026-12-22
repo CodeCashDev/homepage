@@ -183,9 +183,10 @@ for (let seed = 1; seed <= 40; seed++) {
   }
   assert.equal(dango.g.score, 5)
 }
-console.log('17 games and 40 seeds per puzzle passed')
+console.log(`${catalog.length} games and 40 seeds per puzzle passed`)
 
-const { createRun, verified, daySeed } = await import('../games/replay.js')
+const { createRun, verified, daySeed, continueRun } =
+  await import('../games/replay.js')
 const day = '2026-12-22'
 for (const [id] of catalog) {
   const run = createRun(id, daySeed(day, id))
@@ -224,7 +225,62 @@ for (const [id] of catalog) {
     assert.equal(verified(id, { ...record, ...change }, day), null, id)
   }
 }
-console.log('17 replay checks and 204 invalid records passed')
+console.log(
+  `${catalog.length} replay checks and ${catalog.length * 12} invalid records passed`,
+)
+
+// Rebuild a live board, clear the requested colour and verify a banked score.
+{
+  const drag = createRun('yoidama', 7)
+  assert(drag.input(0, 190, 200))
+  for (let i = 0; i < 150; i++) assert(drag.input(1, 251 - i, 200))
+  assert(drag.input(2))
+  assert.equal(drag.record().inputs.length, 3)
+  assert.equal(drag.round.balls.at(-1).x, 102)
+  assert.deepEqual(continueRun(drag.record()).round.balls, drag.round.balls)
+  const run = createRun('yoidama', 7)
+  const tap = (r, x, y) => {
+    assert(r.input(0, Math.round(x), Math.round(y)))
+    assert(r.input(2))
+  }
+  const step = (r, n) => {
+    for (let i = 0; i < n; i++) r.step()
+  }
+  assert(!run.input(4))
+  for (let i = 0; i < 35; i++) {
+    tap(run, i === 0 ? 102 : 42 + ((i * 83) % 276), 230)
+    step(run, 110)
+    if (!i) assert(run.round.view.bestChain >= 2)
+  }
+  const saved = structuredClone(run.record())
+  assert.equal(verified('yoidama', saved), null)
+  assert.equal(continueRun({ ...saved, value: saved.value + 1 }), null)
+  const restored = continueRun(saved)
+  assert.deepEqual(restored.round.balls, run.round.balls)
+  for (const r of [run, restored]) {
+    const board = r.round
+    assert.equal(board.view.charge, 9)
+    const requested = board.view.goal
+    const group = board.balls.filter((b) => b.k === requested)
+    assert(group.length > 0)
+    tap(r, 239, 493)
+    step(r, 10)
+    const before = r.g.score
+    tap(r, group[0].x, group[0].y)
+    assert.equal(board.view.orders, 1)
+    assert.equal(
+      r.g.score - before,
+      3 * group.length * (20 + 20 * 2 ** requested),
+    )
+    assert.equal(board.view.charge, 0)
+    assert(r.input(4))
+    step(r, 310)
+    assert(verified('yoidama', r.record()))
+    assert.equal(continueRun(r.record()), null)
+  }
+  assert.deepEqual(restored.record(), run.record())
+}
+
 const { placement } = await import('./ads.mjs')
 const campaign = {
   name: 'テスト & テスト',

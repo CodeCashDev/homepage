@@ -1,6 +1,6 @@
 @font-face {
   font-family: jp;
-  src: url(art/jp.woff2) format('woff2');
+  src: url(art/jp.woff2?v=3) format('woff2');
   font-weight: 100 900;
   font-display: swap;
 }
@@ -163,7 +163,7 @@ nav .grid {
   height: 100%;
   object-fit: cover;
   z-index: -2;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 .hero:before {
   content: '';
@@ -299,7 +299,7 @@ article img {
   object-position: 62%;
   height: auto;
   display: block;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 article a div {
   padding: 15px 10px 16px 16px;
@@ -478,7 +478,7 @@ canvas {
   object-fit: cover;
   object-position: 62%;
   border-radius: 12px;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 .panel h1,
 .panel h2 {
@@ -759,4 +759,269 @@ canvas {
   font-size: 14px;
   color: var(--muted);
   text-decoration: underline;
+}
+@font-face {
+  font-family: yoi;
+  src: url(yoidama/title.woff2) format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+.hero {
+  background: #040e1d;
+}
+.hero h1,
+[data-game='yoidama'] h1 {
+  font-family: yoi, serif;
+  letter-spacing: 0.09em;
+  font-weight: 750;
+}
+.hero h1 {
+  font-size: clamp(40px, 5.1vw, 70px);
+}
+.hero:before {
+  background: linear-gradient(90deg, #061024c9, #0511269c 29%, transparent 58%);
+}
+.hero .primary {
+  color: #352012;
+  background: #ffda95;
+}
+.hero .pick {
+  color: #ffdeaa;
+}
+.hero img {
+  object-position: 67% 52%;
+}
+article img {
+  aspect-ratio: 1.54;
+  object-position: 50%;
+}
+article[data-id='yoidama'] img,
+[data-game='yoidama'] .panel .poster {
+  object-position: 87% center;
+}
+article[data-id='yoidama'] h3 {
+  letter-spacing: 0.08em;
+}
+#machine[data-game='yoidama'] {
+  width: min(100%, 58svh);
+  max-width: 490px;
+  background: #06132a;
+  border: 1px solid #18203a;
+  box-shadow: 0 12px 44px #16203829;
+}
+[data-game='yoidama'] .hud {
+  background: linear-gradient(120deg, #08152b, #101d33);
+  padding: 2cqw 5%;
+  border-bottom: 1px solid #edc78759;
+}
+[data-game='yoidama'] .hud button {
+  background: #ffffff12;
+  border: 1px solid #ffffff24;
+  display: grid;
+  place-items: center;
+}
+[data-game='yoidama'] .hud .i {
+  width: 5cqw;
+  height: 5cqw;
+}
+[data-game='yoidama'] .hud .pb,
+[data-game='yoidama'] .hud .pb b {
+  color: #ffda95;
+}
+[data-game='yoidama'] .stage {
+  aspect-ratio: 2/3;
+}
+[data-game='yoidama'] .panel {
+  background: radial-gradient(ellipse at top, #192e52, #061225 78%);
+  color: #ffebc6;
+  gap: 3.3cqw;
+}
+[data-game='yoidama'] #intro {
+  justify-content: flex-end;
+  isolation: isolate;
+  padding: 5% 6% 6%;
+}
+[data-game='yoidama'] .panel .poster {
+  width: 100%;
+  height: 61%;
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: 0;
+  object-position: 83% 50%;
+}
+[data-game='yoidama'] #intro:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, #061225 39%, #061225ee 43%, #06122500 70%);
+}
+.introCopy {
+  margin-bottom: 2cqw;
+}
+.introCopy small {
+  font-size: 3.2cqw;
+  letter-spacing: 0.36em;
+  color: #ffdd9b;
+  text-shadow: 0 0 5px #061225;
+}
+[data-game='yoidama'] .panel h1 {
+  font-size: 11.4cqw;
+  line-height: 1.42;
+  margin-bottom: 3cqw;
+  text-shadow: 0 1px 10px #ff9a4733;
+}
+[data-game='yoidama'] .panel p {
+  color: #f8f3e5;
+  font-size: 4cqw;
+  line-height: 1.8;
+}
+[data-game='yoidama'] .panel .primary,
+[data-game='yoidama'] .load {
+  color: #351c0d;
+  background: linear-gradient(115deg, #ffe6b3, #f2be6c);
+  box-shadow: 0 3px 0 #885421;
+}
+[data-game='yoidama'] .load {
+  padding: 2cqw;
+  width: 94%;
+  font-size: 4cqw;
+  color: #ffe4ad;
+  background: #223148;
+  border: 1px solid #fdde97;
+  border-radius: 12px;
+  box-shadow: none;
+}
+.helpLink {
+  font-size: 4cqw;
+  color: #ffe3b3;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  padding: 1.5cqw 7cqw;
+}
+[data-game='yoidama'] .result-scores div {
+  background: #ffffff12;
+  color: #fff;
+}
+[data-game='yoidama'] .result-scores .pb {
+  background: #e7b45e20;
+  color: #ffdf9d;
+}
+[data-game='yoidama'] #record,
+[data-game='yoidama'] .next {
+  color: #ffda95;
+}
+[data-game='yoidama'] #summary {
+  margin-bottom: 4cqw;
+}
+[data-game='yoidama'] .share {
+  background: #020712;
+  border: 1px solid #fffa;
+}
+#help {
+  max-height: 85svh;
+  max-width: min(94vw, 440px);
+}
+#help .primary {
+  width: 100%;
+}
+.steps {
+  padding: 0 0 0 1.35em;
+  font-size: 15px;
+  font-weight: 480;
+  line-height: 1.8;
+  color: #424862;
+}
+.steps li {
+  margin: 12px 0;
+  padding-left: 0.15em;
+}
+.steps li::marker {
+  font-weight: 750;
+  color: #6756dc;
+}
+#chime[aria-pressed='true'] .mute,
+#chime[aria-pressed='false'] .sound {
+  display: none;
+}
+@media (max-width: 760px) {
+  .hero h1 {
+    font-size: 35px;
+  }
+  .hero p {
+    max-width: 200px;
+  }
+  .hero img {
+    object-position: 60% 50%;
+  }
+}
+@media (max-width: 560px) {
+  .hero:before {
+    background: linear-gradient(0deg, #061225 48%, transparent 71%);
+  }
+  .hero img {
+    aspect-ratio: 1.94;
+    object-position: 84% center;
+  }
+  .hero > div {
+    margin-top: -17px;
+  }
+  .hero p {
+    max-width: none;
+  }
+  .hero h1 {
+    font-size: 32px;
+  }
+}
+.bookRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6cqw;
+}
+.bookLink {
+  font-size: 4cqw;
+  color: #ffdf9f;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  padding: 1.5cqw 2cqw;
+}
+#shelf {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px 7px;
+  text-align: center;
+  font-size: 14px;
+  margin: 22px 0;
+}
+#shelf canvas {
+  height: auto;
+  width: 100%;
+  max-width: 84px;
+  margin: auto;
+  touch-action: auto;
+}
+#album {
+  background: #07142d;
+  border: 1px solid #ffda95;
+  color: #ffe6ab;
+  max-height: 92svh;
+}
+#album p {
+  font-size: 14px;
+  color: white;
+}
+#album .primary {
+  width: 100%;
+  background: #f8d192;
+  color: #30201a;
+}
+#chime {
+  margin-left: auto;
+}
+@media (max-width: 560px) {
+  .hero > div {
+    margin-top: 3px;
+  }
 }
