@@ -1,8 +1,10 @@
-export const c = document.querySelector('canvas').getContext('2d')
-c.scale(2, 2)
-c.lineJoin = 'round'
-c.lineCap = 'round'
-export const ink = '#44271d',
+export const c = document.querySelector('canvas')?.getContext('2d')
+if (c) {
+  c.scale(2, 2)
+  c.lineJoin = 'round'
+  c.lineCap = 'round'
+}
+export const ink = '#191e39',
   red = '#ff594c',
   gold = '#ffca3b',
   mint = '#57dabe',
@@ -36,22 +38,16 @@ export function poly(points, color, line = 2.5) {
   fill(color, line)
 }
 export function label(str, x, y, size = 18, color = ink) {
-  c.font = '800 ' + size + 'px maru,sans-serif'
+  c.font = '800 ' + size + 'px jp,sans-serif'
   c.textBaseline = 'middle'
   c.textAlign = 'center'
   c.fillStyle = color
   c.fillText(str, x, y, 344)
 }
-export function face(x, y, s = 1) {
-  for (const k of [-1, 1]) {
-    dot(x + k * 10 * s, y, 2.2 * s, ink, 0, 3 * s)
-    dot(x + k * 14 * s, y + 5 * s, 3 * s, '#ff8f80', 0, 2 * s)
-  }
-  c.beginPath()
-  c.arc(x, y + 2 * s, 4 * s, 0.35, 2.8)
-  c.strokeStyle = ink
-  c.lineWidth = 2 * s
-  c.stroke()
+export function shine(x, y, s = 1) {
+  // Two-tone highlights on food and objects.
+  box(x - 10 * s, y - 4 * s, 8 * s, 3 * s, '#ffffffaa', 0, 0)
+  box(x + 2 * s, y - 4 * s, 3 * s, 3 * s, '#ffffffaa', 0, 0)
 }
 export function background(color = '#ffe9bd') {
   c.fillStyle = color
@@ -86,7 +82,9 @@ export function cat(x, y) {
   )
   dot(x, y, 31, cream, 2.5, 22)
   dot(x - 14, y - 12, 9, '#ffba60')
-  face(x, y, 1.25)
+  dot(x - 8, y, 2.5, ink)
+  dot(x + 8, y, 2.5, ink)
+  dot(x, y + 5, 2, ink)
 }
 export function fish(x, y, bad) {
   const color = bad ? '#4b3435' : '#ffac39'
@@ -131,7 +129,7 @@ export function truck(y, t, v) {
       dot(0, -40, 20, '#c45a21', 2.5, 6)
       dot(0, -49, 8, cream, 2)
       dot(3, -56, 5, red, 2)
-      face(0, -21)
+      shine(0, -21)
     })
   })
 }

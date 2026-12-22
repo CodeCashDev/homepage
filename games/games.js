@@ -1,3 +1,4 @@
+import { neon } from './neon.js'
 import {
   c,
   ink,
@@ -12,12 +13,12 @@ import {
   dot,
   poly,
   label,
-  face,
+  shine,
   button,
   cat,
   fish,
   truck,
-} from './paint.js'
+} from './paint.js?v=2'
 const { min, max, abs, round, floor, sin } = Math
 const clamp = (v, a, b) => min(b, max(a, v))
 const list = (n, f) => Array.from({ length: n }, (_, i) => f(i))
@@ -30,12 +31,18 @@ function pudding(g) {
   let distance = 0,
     h = 0,
     v = 0,
-    cones = [470]
+    cones = [470],
+    extra = true,
+    shield = false,
+    cherries = 0,
+    fruit = 470,
+    height = 103
   return {
     bg: '#98e2ff',
     tap() {
-      if (!h) {
-        v = 480
+      if (!h || extra) {
+        if (h) extra = false
+        v = h ? 355 : 480
         g.beep(390)
       }
     },
@@ -43,13 +50,30 @@ function pudding(g) {
       const delta = dt * min(395, 207 + g.t * 5)
       h = max(0, h + v * dt)
       v = h ? v - 1170 * dt : 0
+      if (!h) extra = true
       distance += delta
+      if (fruit - distance < 50) {
+        fruit = cones.find((x) => x > distance + 160) ?? distance + 350
+        height = g.int(2) ? 100 : 150
+      }
+      if (abs(fruit - distance - 80) < 30 && abs(h - height) < 30) {
+        fruit = -1
+        g.beep(890)
+        if (++cherries === 3) {
+          shield = true
+          cherries = 0
+        }
+      }
       g.score = floor(distance / 12)
       if (cones.at(-1) - distance < 390)
         cones.push(cones.at(-1) + 310 + g.int(155))
       if (cones[0] < distance - 25) cones.shift()
-      if (cones.some((x) => abs(x - distance - 92) < 47 && h < 29))
-        g.finish('プリンが飛び出した！')
+      if (cones.some((x) => abs(x - distance - 92) < 47 && h < 29)) {
+        if (!shield) return g.finish('プリンが飛び出した！')
+        shield = false
+        cones.shift()
+        g.beep(220)
+      }
     },
     draw() {
       for (let i = 0; i < 4; i++) {
@@ -59,7 +83,7 @@ function pudding(g) {
         dot(x + 5, y - 12, 23, cream)
       }
       dot(308, 57, 28, '#ffe460')
-      face(308, 57)
+      shine(308, 57)
       box(0, 232, 360, 96, '#30b4ea', 0, 0)
       for (let i = 0; i < 6; i++) {
         const x = ((110 * i + 660 - ((distance * 0.25) % 660)) % 660) - 90
@@ -95,7 +119,16 @@ function pudding(g) {
         box(x - 15, 342, 30, 6, red, 2)
       }
       dot(92, 348, 43 - h / 6, '#34273b50', 0, 6)
+      if (fruit > 0) {
+        const x = fruit - distance
+        box(x, 295 - height, 3, 12, '#007f59', 1, 0)
+        dot(x, 308 - height, 9, red, 2)
+        dot(x - 3, 305 - height, 3, cream)
+      }
+      if (shield) dot(92, 300 - h, 65, '#62fff98a', 2)
       truck(346 - h, g.t, v)
+      label(shield ? 'バリア ON' : 'チェリー ' + cherries + ' / 3', 84, 30, 16)
+      label(extra ? '2段ジャンプ可' : '着地待ち', 282, 30, 15)
       if (g.t < 1.1) button('タップでジャンプ！', 180, 135, 204, 44)
     },
   }
@@ -104,7 +137,10 @@ function sushi(g) {
   let stack = [{ x: 180, w: 146 }],
     x = 55,
     dir = 1,
-    drop = null
+    drop = null,
+    streak = 0,
+    rescue = false,
+    wind = 0
   function piece(x, y, w) {
     box(x - w / 2, y, w, 31, cream, 10)
     box(x - w / 2 - 2, y - 5, w + 4, 14, '#ff8066', 7)
@@ -118,7 +154,7 @@ function sushi(g) {
         '#ffd4a7',
         0,
       )
-    face(x, y + 18, min(0.8, w / 40))
+    shine(x, y + 18, min(0.8, w / 40))
   }
   return {
     bg: '#ffd4c2',
@@ -136,13 +172,28 @@ function sushi(g) {
         }
       } else {
         drop += 1150 * dt
+        x = clamp(x + wind * dt, prev.w / 2 + 4, 356 - prev.w / 2)
         if (drop < 342 - min(7, stack.length) * 36) return
         const diff = abs(x - prev.x),
           w = prev.w - diff
         if (w < 10) {
+          if (rescue) {
+            rescue = false
+            drop = null
+            x = 180
+            streak = 0
+            g.beep(250)
+            return
+          }
           g.finish('本日のおすし、完売！')
           return
         }
+        if (diff < 9) {
+          if (++streak === 2) {
+            rescue = true
+            streak = 0
+          }
+        } else streak = 0
         stack.push(
           diff < 6
             ? {
@@ -152,6 +203,7 @@ function sushi(g) {
             : { x: (prev.x + x) / 2, w },
         )
         g.score++
+        wind = g.score >= 5 ? (g.int(3) - 1) * 80 : 0
         g.beep(410 + g.score * 20)
         drop = null
         x = stack.at(-1).w / 2 + 4
@@ -159,7 +211,11 @@ function sushi(g) {
       }
     },
     draw() {
-      title('タップでおすしを落とそう')
+      title(
+        rescue ? '救済あり' : streak ? 'あと1回で救済' : 'タップで落とす',
+        28,
+      )
+      if (wind) label(wind > 0 ? '風 →' : '← 風', 300, 28, 16)
       box(0, 374, 360, 46, '#db9864', 0)
       box(31, 368, 298, 18, cream)
       const view = stack.slice(-7)
@@ -193,6 +249,12 @@ function soda(g) {
     },
     tick(dt) {
       if (phase === 'pour' || phase === 'coast') {
+        if (phase === 'pour' && n >= 2)
+          speed = clamp(
+            speed + Math.sin(level * 0.11 + n) * 2 * dt * 60,
+            30,
+            103,
+          )
         level = min(110, level + speed * dt)
         if (phase === 'coast') speed = max(0, speed - dt * 220)
         if (!speed || level === 110) {
@@ -224,7 +286,13 @@ function soda(g) {
             cream,
           )
       }
-      face(180, 242, 2)
+      label(n >= 2 ? '変速' : '等速', 300, 270, 16)
+      label(
+        phase === 'done' ? level.toFixed(1) + '%' : Math.round(speed) + ' /秒',
+        180,
+        242,
+        20,
+      )
       box(87, 320 - target * 2.1, 186, 4, red, 2, 0)
       label('目標', 55, 322 - target * 2.1, 16)
       button(
@@ -247,7 +315,8 @@ function donuts(g) {
   const cells = grid(3, 4, 82, 94, 98, 89),
     deck = g.shuffle(list(12, (i) => i % 6)),
     done = new Set()
-  let open = [],
+  let chain = 0,
+    open = [],
     wait = 0
   return {
     limit: 45,
@@ -261,19 +330,22 @@ function donuts(g) {
         if (deck[open[0]] === deck[i]) {
           open.forEach((n) => done.add(n))
           open = []
-          g.score += 100
+          g.score += 100 + 20 * chain++
           if (done.size === 12) {
             g.score += floor((45 - g.t) * 10)
             g.finish('全ペア発見！')
           }
-        } else wait = g.t + 0.68
+        } else {
+          chain = 0
+          wait = g.t + 0.68
+        }
       }
     },
     tick() {
       if (open.length === 2 && g.t >= wait) open = []
     },
     draw() {
-      title('見つけたペア　' + done.size / 2 + ' / 6', 29)
+      title('ペア ' + done.size / 2 + ' / 6　' + chain + ' 連続', 29)
       cells.forEach(([x, y], i) => {
         if (!done.has(i) && !open.includes(i))
           return button('？', x, y, 83, 76, '#ffacc0', 32)
@@ -290,6 +362,8 @@ function donuts(g) {
 }
 function taiyaki(g) {
   let pos = 180,
+    streak = 0,
+    fever = 0,
     items = [],
     next = 0
   const move = (x) => (pos = clamp(x, 30, 330))
@@ -311,23 +385,37 @@ function taiyaki(g) {
       items = items.filter((f) => {
         f.y += dt * f.v
         if (abs(pos - f.x) < 42 && f.y > 310 && f.y < 350) {
-          g.score = max(0, g.score + (f.bad ? -2 : 1))
+          if (f.bad) streak = 0
+          else if (++streak === 5) {
+            fever = g.t + 4
+            streak = 0
+          }
+          g.score = max(0, g.score + (f.bad ? -2 : g.t < fever ? 2 : 1))
           g.beep(f.bad ? 160 : 690)
           return false
         }
+        if (f.y >= 430 && !f.bad) streak = 0
         return f.y < 430
       })
     },
     draw() {
       box(0, 375, 360, 45, '#74cb73', 0)
       cat(pos, 354)
-      label('左右に動かす ・ 黒は −2', 180, 396, 16)
+      label(
+        g.t < fever
+          ? '2倍！ 残り ' + (fever - g.t).toFixed(1) + '秒'
+          : '連続 ' + streak + ' / 5　黒は −2',
+        180,
+        396,
+        16,
+      )
       items.forEach((f) => fish(f.x, f.y, f.bad))
     },
   }
 }
 function toast(g) {
-  let start = null
+  let start = null,
+    mid = null
   return {
     bg: '#ffdab6',
     tap() {
@@ -336,8 +424,15 @@ function toast(g) {
         g.beep()
       } else {
         const elapsed = g.t - start
-        g.score = max(0, 1000 - abs(round(elapsed * 100) - 1000))
-        g.finish(elapsed.toFixed(2) + ' 秒の焼き上がり！')
+        if (mid === null) {
+          mid = elapsed
+          g.beep(720)
+          return
+        }
+        g.score =
+          max(0, 500 - abs(round(elapsed * 100) - 1000)) +
+          max(0, 500 - abs(round(mid * 100) - 500))
+        g.finish(mid.toFixed(2) + '秒 ／ ' + elapsed.toFixed(2) + '秒')
       }
     },
     tick() {
@@ -345,17 +440,17 @@ function toast(g) {
     },
     draw() {
       const elapsed = start === null ? 0 : g.t - start
-      title('10秒で取り出そう')
+      title(mid === null ? '5秒で裏返す' : '通算10秒で取り出す')
       label(elapsed < 3 ? elapsed.toFixed(2) : '？？？', 180, 103, 42)
       const y = start === null ? 147 : 207
       box(121, y, 118, 140, '#d2803c', 33)
       box(129, y + 8, 102, 130, '#ffe6a2', 28, 0)
-      face(180, y + 33, 1.9)
+      shine(180, y + 33, 1.9)
       box(73, 254, 214, 75, red, 20)
       dot(241, 291, 17, cream, 3)
       box(98, 284, 87, 9, ink)
       button(
-        start === null ? 'タップで焼く' : '今だ！ 取り出す',
+        start === null ? 'タップで焼く' : mid === null ? '裏返す' : '取り出す',
         180,
         372,
         220,
@@ -399,14 +494,24 @@ function melon(g) {
       box(0, 276, 360, 144, '#ffe4a7', 0)
       dot(180, 225, 91, '#55c769', 4)
       for (const i of [-1, 1]) box(170 + i * 54, 167, 20, 115, '#148764', 10, 0)
-      face(180, 223, 2)
+      shine(180, 223, 2)
       button(
-        wait ? note : go ? 'いま！' : '待って…',
+        wait
+          ? note
+          : go
+            ? 'いま！'
+            : n > 0 && at - g.t < 0.95 && at - g.t > 0.57
+              ? 'まだ！'
+              : '待って…',
         180,
         361,
         240,
         58,
-        go ? red : cream,
+        go
+          ? red
+          : n > 0 && at - g.t < 0.95 && at - g.t > 0.57 && !wait
+            ? pink
+            : cream,
         27,
       )
     },
@@ -426,7 +531,8 @@ function ice(g) {
     tap(x, y) {
       const i = hit(cells, x, y, 135)
       if (i < 0 || showing()) return
-      if (i !== seq[index]) return g.finish('注文と違うみたい！')
+      if (i !== seq[seq.length % 3 === 0 ? seq.length - index - 1 : index])
+        return g.finish('注文と違うみたい！')
       g.beep(350 + 130 * i)
       last = i
       flash = g.t + 0.23
@@ -439,7 +545,11 @@ function ice(g) {
     },
     draw() {
       const t = g.t - start
-      title(showing() ? '光る順番を覚えてね' : '同じ順番でタップ！', 31)
+      title(
+        (showing() ? '記憶中　' : '入力　') +
+          (seq.length % 3 === 0 ? '逆順で！' : '光った順に'),
+        31,
+      )
       label(index + ' / ' + seq.length, 180, 66, 16)
       const on =
         g.t < flash
@@ -466,7 +576,7 @@ function ice(g) {
           '#de9951',
         )
         dot(x, y - 12, on === i ? 49 : 38, palette[i], 3)
-        face(x, y - 14, 1.4)
+        shine(x, y - 14, 1.4)
         label(i + 1, x, y - 40, 15)
       })
     },
@@ -476,13 +586,14 @@ function rice(g) {
   const cells = grid(3, 3, 70, 109, 110, 113)
   let where = -1,
     bad = false,
+    special = false,
     next = 0
   return {
     limit: 15,
     bg: '#bef09d',
     tap(x, y) {
       if (where >= 0 && where === hit(cells, x, y, 100, 100)) {
-        g.score = max(0, g.score + (bad ? -1 : 1))
+        g.score = max(0, g.score + (bad ? -1 : special ? 3 : 1))
         g.beep(bad ? 120 : 740)
         where = -1
         next = g.t + 0.13
@@ -492,11 +603,12 @@ function rice(g) {
       if (g.t >= next) {
         where = g.int(9)
         bad = g.random() < 0.2
-        next = g.t + 0.86 - 0.03 * g.t
+        special = !bad && g.int(5) === 0
+        next = g.t + (special ? 0.42 : 0.86 - 0.03 * g.t)
       }
     },
     draw() {
-      title('梅干しはさわらないで！', 31)
+      title('金は＋3　梅は−1', 31)
       cells.forEach(([x, y], i) => {
         dot(x, y + 16, 47, '#986143', 3, 25)
         if (i !== where) return
@@ -504,8 +616,8 @@ function rice(g) {
           dot(x, y - 1, 31, red, 3)
           label('×', x, y, 34, cream)
         } else {
-          box(x - 33, y - 38, 66, 72, cream, 26)
-          face(x, y - 11, 1.2)
+          box(x - 33, y - 38, 66, 72, special ? gold : cream, 26)
+          shine(x, y - 11, 1.2)
           box(x - 14, y + 9, 28, 25, '#235049', 4)
         }
       })
@@ -520,7 +632,7 @@ function dango(g) {
     note
   const buttons = grid(3, 1, 70, 365, 110)
   function reset() {
-    n = 8 + g.int(3) * 4 + 1 + g.int(3)
+    n = 8 + g.int(3) * 4 + 1 + g.int(3) + (stage % 2 === 0 ? 1 : 0)
     phase = 'you'
     note = '何個取る？'
   }
@@ -534,8 +646,9 @@ function dango(g) {
     wait = g.t + 0.9
     if (!n) {
       phase = 'done'
-      note = player ? 'あなたの勝ち！' : 'ねこの勝ち！'
-      if (player) g.score++
+      const won = stage % 2 === 0 ? !player : player
+      note = won ? 'あなたの勝ち！' : 'ねこの勝ち！'
+      if (won) g.score++
       wait = g.t + 1.35
     }
   }
@@ -546,8 +659,10 @@ function dango(g) {
       if (phase === 'you' && count && count <= n) take(count)
     },
     tick() {
-      if (g.t >= wait && phase === 'cat')
-        take(n <= 3 ? n : n % 4 && g.int(5) < stage ? n % 4 : 1 + g.int(3))
+      if (g.t >= wait && phase === 'cat') {
+        const takeBest = (n - (stage % 2 === 0 ? 1 : 0)) % 4
+        take(takeBest && g.int(5) < stage ? takeBest : 1 + g.int(min(3, n)))
+      }
       if (g.t >= wait && phase === 'done') {
         if (++stage > 5) g.finish('5戦おつかれさま！')
         else reset()
@@ -555,12 +670,13 @@ function dango(g) {
     },
     draw() {
       title('第' + stage + '戦　残り ' + n + ' 個')
-      cat(180, 98)
+      cat(99, 98)
+      label(stage % 2 === 0 ? '最後で負け' : '最後で勝ち', 222, 94, 18)
       for (let i = 0; i < n; i++) {
         const x = 43 + (i % 7) * 46,
           y = 161 + floor(i / 7) * 46
         dot(x, y, 21, [pink, cream, mint][i % 3], 2)
-        face(x, y, 0.76)
+        shine(x, y, 0.76)
       }
       title(note, 300)
       buttons.forEach(([x, y], i) =>
@@ -577,7 +693,7 @@ function dango(g) {
   }
 }
 function coffee(g) {
-  let path, cells, order, size
+  let path, cells, order, size, checkpoint
   function reset() {
     size = 3 + g.score
     const step = 295 / size
@@ -600,6 +716,7 @@ function coffee(g) {
       return swap ? x * size + y : y * size + x
     })
     path = [order[0]]
+    checkpoint = order[floor(order.length / 2)]
   }
   reset()
   return {
@@ -625,6 +742,11 @@ function coffee(g) {
       )
         return
       if (i === order.at(-1) && path.length !== cells.length - 1) return
+      if (
+        g.score > 0 &&
+        (i === checkpoint) !== (path.length === floor(order.length / 2))
+      )
+        return
       path.push(i)
       g.beep(370 + path.length * 18)
       if (path.length === cells.length) {
@@ -633,7 +755,16 @@ function coffee(g) {
       }
     },
     draw() {
-      title('豆をすべて通ってカップへ', 28)
+      title(
+        g.score === 0
+          ? '豆をすべて通ってカップへ'
+          : '星は' +
+              floor(order.length / 2) +
+              '歩目　今 ' +
+              (path.length - 1) +
+              '歩',
+        28,
+      )
       const w = 295 / size - 5
       cells.forEach(([x, y], i) =>
         box(x - w / 2, y - w / 2, w, w, path.includes(i) ? '#d8925b' : cream),
@@ -646,12 +777,14 @@ function coffee(g) {
       cells.forEach(([x, y], i) => {
         if (i === path.at(-1)) {
           dot(x, y, 19, gold, 2)
-          face(x, y, 0.8)
+          shine(x, y, 0.8)
         } else if (i === order.at(-1)) {
           dot(x + 15, y, 8, cream, 3)
           box(x - 16, y - 11, 32, 28, cream, 8)
           dot(x, y - 9, 15, '#80452f', 2, 5)
-        } else if (!path.includes(i)) {
+        } else if (g.score && i === checkpoint && !path.includes(i))
+          label('★', x, y, 26, '#cb7813')
+        else if (!path.includes(i)) {
           dot(x, y, 12, '#915339', 2, 16)
           label('∫', x, y, 24, cream)
         }
@@ -667,18 +800,23 @@ function pancake(g) {
   do {
     g.shuffle(cakes)
   } while (solved())
-  let moves = 0
+  let moves = 0,
+    flawless = true
   return {
     limit: 60,
     bg: '#bfe8ff',
     tap(x, y) {
       const i = hit(cells, x, y, 320, 47)
       if (i <= 0) return
+      if (cakes.slice(i).every((v, k) => v === i + k + 1)) flawless = false
       cakes.splice(0, i + 1, ...cakes.slice(0, i + 1).reverse())
       moves++
       g.beep(430 + i * 40)
       if (solved()) {
-        g.score = 500 + max(0, 300 - moves * 10) + floor((60 - g.t) * 5)
+        g.score =
+          (flawless ? 700 : 500) +
+          max(0, 300 - moves * 10) +
+          floor((60 - g.t) * 5)
         g.finish(moves + '手で完成！')
       }
     },
@@ -692,16 +830,22 @@ function pancake(g) {
         box(180 - w / 2, y - 19, w, 30, '#ffd36a', 17)
         label(v, 180, y - 4, 20)
       })
-      label(moves + ' 手', 180, 397)
+      label(
+        moves + ' 手　' + (flawless ? '整列キープ ＋200' : '整列ボーナスなし'),
+        180,
+        397,
+        16,
+      )
     },
   }
 }
 function bento(g) {
   const cells = grid(3, 3, 73, 153, 107, 94)
-  let prices, target, selected
+  let prices, target, selected, needed
   function reset() {
     prices = g.shuffle(list(17, (i) => 40 + i * 10)).slice(0, 9)
-    target = prices.slice(0, 3 + g.int(2)).reduce((a, b) => a + b)
+    needed = 3 + g.int(2)
+    target = prices.slice(0, needed).reduce((a, b) => a + b)
     g.shuffle(prices)
     selected = new Set()
   }
@@ -716,14 +860,17 @@ function bento(g) {
       if (selected.has(i)) selected.delete(i)
       else selected.add(i)
       g.beep()
-      if (sum() === target) {
+      if (sum() === target && selected.size === needed) {
         g.score++
         g.beep(910)
         reset()
       }
     },
     draw() {
-      title('予算 ' + target + ' 円', 32)
+      title(
+        '予算 ' + target + '円　' + selected.size + ' / ' + needed + '品',
+        32,
+      )
       label(
         '合計 ' + sum() + ' 円',
         180,
@@ -736,11 +883,11 @@ function bento(g) {
         if (i % 3 === 0) fish(x - 3, y - 12, false)
         if (i % 3 === 1) {
           box(x - 27, y - 29, 54, 33, '#ffad46')
-          face(x, y - 15)
+          shine(x, y - 15)
         }
         if (i % 3 === 2) {
           dot(x, y - 12, 20, red, 2)
-          face(x, y - 15)
+          shine(x, y - 15)
         }
         label(prices[i] + '円', x, y + 23, 16)
       })
@@ -756,7 +903,10 @@ function popcorn(g) {
     lives = 3,
     launch
   const cells = grid(6, 5, 40, 72, 56, 32),
-    gone = new Set()
+    gone = new Set(),
+    armor = new Set([2, 3, 8, 9, 14, 15]),
+    drops = []
+  let wide = 0
   function reset() {
     x = paddle
     y = 345
@@ -772,6 +922,15 @@ function popcorn(g) {
     move,
     tap: move,
     tick(dt) {
+      for (const d of drops) {
+        d.y += dt * 133
+        if (abs(d.y - 360) < 11 && abs(paddle - d.x) < (g.t < wide ? 70 : 46)) {
+          wide = g.t + 7
+          d.y = 500
+          g.beep(800)
+        }
+      }
+      while (drops.length && drops[0].y > 420) drops.shift()
       if (g.t < launch) {
         x = paddle
         return
@@ -787,8 +946,13 @@ function popcorn(g) {
         y = 9
         vy = abs(vy)
       }
-      if (vy > 0 && prev < 353 && y >= 353 && abs(x - paddle) < 49) {
-        vx = (x - paddle) * 4.8
+      if (
+        vy > 0 &&
+        prev < 353 &&
+        y >= 353 &&
+        abs(x - paddle) < (g.t < wide ? 72 : 49)
+      ) {
+        vx = clamp((x - paddle) * 4.8, -235, 235)
         vy = -Math.sqrt(82000 - vx * vx)
         g.beep(420)
       }
@@ -803,6 +967,11 @@ function popcorn(g) {
       if (i >= 0) {
         if (abs(prev - cells[i][1]) >= 21) vy *= -1
         else vx *= -1
+        if (armor.delete(i)) {
+          g.beep(185)
+          return
+        }
+        if (i % 5 === 2) drops.push({ x: cells[i][0], y: cells[i][1] })
         gone.add(i)
         g.score++
         g.beep(600 + g.score * 9)
@@ -814,9 +983,11 @@ function popcorn(g) {
       cells.forEach(([a, b], i) => {
         if (!gone.has(i)) {
           box(a - 25, b - 13, 50, 26, palette[floor(i / 6)], 7, 2)
-          face(a, b - 1, 0.6)
+          if (armor.has(i)) label('Ⅱ', a, b, 14)
         }
       })
+      for (const d of drops) label('＋', d.x, d.y, 23)
+      if (g.t < wide) box(paddle - 66, 359, 132, 14, mint)
       box(paddle - 42, 362, 84, 32, cream, 8)
       for (let i = -1; i <= 1; i++)
         box(paddle + i * 25 - 6, 364, 12, 28, red, 1, 0)
@@ -828,14 +999,21 @@ function popcorn(g) {
 }
 function candy(g) {
   const cells = grid(4, 4, 69, 116, 74)
-  let board
+  let board, diagonal
   function toggle(i) {
     for (let j = 0; j < 16; j++)
-      if (abs((i % 4) - (j % 4)) + abs(floor(i / 4) - floor(j / 4)) <= 1)
+      if (
+        diagonal
+          ? i === j ||
+            (abs((i % 4) - (j % 4)) === 1 &&
+              abs(floor(i / 4) - floor(j / 4)) === 1)
+          : abs((i % 4) - (j % 4)) + abs(floor(i / 4) - floor(j / 4)) <= 1
+      )
         board[j] = !board[j]
   }
   function reset() {
     do {
+      diagonal = g.score % 2 === 1
       board = Array(16).fill(false)
       g.shuffle(list(16, (i) => i))
         .slice(0, 2 + g.score)
@@ -863,10 +1041,10 @@ function candy(g) {
         if (board[i]) {
           dot(x, y, 26, palette[i % 6], 2)
           dot(x - 7, y - 15, 6, cream)
-          face(x, y + 3)
+          shine(x, y + 3)
         } else dot(x, y, 5, '#50959a')
       })
-      label('タップで上下左右も反転', 180, 394, 16)
+      label(diagonal ? '× 斜め4方向も反転' : '＋ 上下左右も反転', 180, 394, 16)
     },
   }
 }
@@ -896,7 +1074,14 @@ function cake(g) {
       g.beep(380 + pts * 4)
       wait = g.t + 1.25
     },
-    tick() {
+    tick(dt) {
+      if (!wait && n >= 2) {
+        const dx =
+          clamp(x + dt * (42 + n * 14) * Math.cos(g.t * (n - 1)), 10, 350 - w) -
+          x
+        x += dx
+        berries = berries.map((v) => v + dx)
+      }
       if (wait && g.t >= wait) {
         if (n === 5) g.finish('5つ切れたよ！')
         else reset()
@@ -913,8 +1098,8 @@ function cake(g) {
         dot(b, 137, 9, '#65ba61', 1, 4)
         dot(b - 5, 150, 3, cream)
       })
-      face(x + w * 0.24, 267, 1.2)
-      face(x + w * 0.78, 267, 1.2)
+      shine(x + w * 0.24, 267, 1.2)
+      shine(x + w * 0.78, 267, 1.2)
       if (wait) {
         box(cut - 2, 119, 4, 191, ink, 1, 0)
         const percent = round(((cut - x) / w) * 1000) / 10
@@ -929,6 +1114,7 @@ function cake(g) {
   }
 }
 export const games = {
+  neon,
   pudding,
   sushi,
   soda,
