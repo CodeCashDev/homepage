@@ -1,4 +1,4 @@
-import { verified } from './replay.js?v=3'
+import { verified } from './replay.js?v=5'
 const $ = (s) => document.querySelector(s)
 export const get = (k, d = null) => {
   try {
@@ -155,7 +155,7 @@ window.addEventListener('pageshow', (e) => {
   if (e.persisted) refresh()
 })
 if ($('#machine'))
-  import('./engine.js?v=3').catch(() => {
+  import('./engine.js?v=5').catch(() => {
     $('#start').disabled = false
     $('#start').textContent = '再読み込み'
     $('#start').onclick = () => location.reload()

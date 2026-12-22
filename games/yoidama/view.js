@@ -1,4 +1,13 @@
-import { radii, LEFT, RIGHT, LINE, FLOOR, FUSE, HANDS } from './model.js'
+import {
+  launchPoints,
+  radii,
+  LEFT,
+  RIGHT,
+  LINE,
+  FLOOR,
+  FUSE,
+  HANDS,
+} from './model.js?v=5'
 import { sound } from './sound.js'
 const TAU = Math.PI * 2,
   { sin, cos, min, max, PI } = Math
@@ -453,6 +462,35 @@ export function createView(c, collect = () => {}) {
         i < v.charge ? (armed ? '#a2542a' : gold) : '#455069',
       )
     fireworks(t)
+    if (v.fire && !g.legacy) {
+      const groups = Array(7).fill(0)
+      for (const b of r.balls) groups[b.k]++
+      groups.forEach((count, k) => {
+        const x = 36 + 48 * k,
+          hit = v.goal === k
+        rect(
+          x - 23,
+          65,
+          46,
+          60,
+          10,
+          '#07172df9',
+          hit ? gold : '#5b6781',
+          hit ? 2 : 1,
+        )
+        c.save()
+        if (!count) c.globalAlpha = 0.25
+        paintOrb(c, x, 85, k, 14)
+        c.restore()
+        text(
+          count ? '+' + launchPoints(k, count, v.goal) : '—',
+          x,
+          111,
+          11,
+          hit ? gold : paper,
+        )
+      })
+    }
     rect(9, 10, 84, 45, 14, '#07172ddd', '#ffd89566')
     text('お題', 33, 24, 11, paper)
     text('×3', 33, 40, 14, gold)
@@ -465,7 +503,9 @@ export function createView(c, collect = () => {}) {
       : danger
         ? 'あふれるまで ' + ((1 - danger) * 2.5).toFixed(1) + '秒'
         : v.fire
-          ? '玉をタップして点火'
+          ? g.legacy
+            ? '玉をタップして点火'
+            : '色を選んで打ち上げ'
           : notice && notice.end >= t
             ? notice.t
             : v.turn === 0

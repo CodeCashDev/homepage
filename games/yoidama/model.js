@@ -9,6 +9,8 @@ export const LEFT = 22,
 const { max, min, abs, sqrt, round } = Math
 const fit = (x, r) => max(LEFT + r, min(RIGHT - r, x))
 const mass = (r) => r * r
+export const launchPoints = (k, count, goal) =>
+  count * (20 + 20 * 2 ** k) * (k === goal ? 3 : 1)
 export function yoidama(g) {
   const balls = [],
     queue = [],
@@ -110,7 +112,7 @@ export function yoidama(g) {
   function launch(ball) {
     const group = balls.filter((b) => b.k === ball.k)
     const hit = ball.k === goal
-    const pts = group.length * (20 + 20 * 2 ** ball.k) * (hit ? 3 : 1)
+    const pts = launchPoints(ball.k, group.length, goal)
     if (hit) {
       goal = goal === 3 ? 4 : goal === 4 ? 5 : 3
       orders++
@@ -149,6 +151,11 @@ export function yoidama(g) {
       return
     }
     if (fire) {
+      if (!g.legacy && y >= 65 && y < 126 && x >= 12 && x < 348) {
+        const selected = balls.find((b) => b.k === Math.floor((x - 12) / 48))
+        if (selected) launch(selected)
+        return
+      }
       let selected,
         short = Infinity
       for (const b of balls) {

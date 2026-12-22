@@ -1,12 +1,18 @@
 // Replay exactly the same ticks and integer inputs for play and record verification.
-import { games } from './games.js?v=3'
+import { games } from './games.js?v=5'
 export const hz = 120
 const maxTicks = (id) => hz * (id === 'yoidama' ? 900 : 180),
   maxInputs = 8000
 const uint = (v, max) => Number.isInteger(v) && v >= 0 && v <= max
 export const daySeed = (day, id) =>
   [...(day + id)].reduce((s, l) => (s * 31 + l.charCodeAt(0)) >>> 0, 1)
-export function createRun(id, seed, beep = () => {}, watch = false) {
+export function createRun(
+  id,
+  seed,
+  beep = () => {},
+  watch = false,
+  legacy = false,
+) {
   let s = seed,
     frame = 0,
     held = false,
@@ -31,6 +37,7 @@ export function createRun(id, seed, beep = () => {}, watch = false) {
     shuffle,
     beep,
     watch,
+    legacy,
     finish: (message = 'タイムアップ！') => {
       end ??= message
     },
@@ -98,7 +105,14 @@ export function createRun(id, seed, beep = () => {}, watch = false) {
     get end() {
       return end
     },
-    record: () => ({ id, seed, frame, inputs, value: g.score }),
+    record: () => ({
+      id,
+      seed,
+      frame,
+      inputs,
+      value: g.score,
+      ...(legacy ? {} : { rules: 5 }),
+    }),
   }
 }
 function playback(id, record, day) {
@@ -114,7 +128,14 @@ function playback(id, record, day) {
     (day && (record.day !== day || record.seed !== daySeed(day, id)))
   )
     return null
-  const run = createRun(id, record.seed)
+  if (record.rules !== undefined && record.rules !== 5) return null
+  const run = createRun(
+    id,
+    record.seed,
+    undefined,
+    false,
+    record.rules === undefined,
+  )
   const advance = (f) => {
     while (run.frame < f && !run.end) run.step()
     return run.frame === f

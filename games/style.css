@@ -1027,3 +1027,91 @@ article[data-id='yoidama'] h3 {
     margin-top: 3px;
   }
 }
+#duel {
+  background: #ffde63;
+  padding: 1.35cqw;
+  color: #131433;
+  text-align: center;
+  font-size: 4cqw;
+  font-weight: 800;
+}
+#machine:has(#duel:not([hidden])) {
+  width: min(100%, 66svh);
+}
+#machine[data-game='yoidama']:has(#duel:not([hidden])) {
+  width: min(100%, 54svh);
+}
+#machine #result {
+  gap: 2.2cqw;
+  padding: 3.5%;
+}
+#machine #summary {
+  margin: 0 0 1cqw;
+  font-size: 3.75cqw;
+  line-height: 1.35;
+}
+#result .next {
+  margin-top: 0;
+  font-size: 3.5cqw;
+}
+#result .share,
+#result .primary {
+  padding: 2.7cqw;
+}
+#tools {
+  display: flex;
+  gap: 2cqw;
+  width: 94%;
+}
+#tools button {
+  font-size: 3.75cqw;
+  font-weight: 750;
+  background: #eff0ff;
+  color: #4133bd;
+  padding: 2.5cqw 0;
+  border-radius: 10px;
+  flex: 1;
+}
+[data-game='yoidama'] #tools button {
+  background: #203759;
+  color: #ffdc98;
+}
+#manual {
+  width: 92%;
+  font-size: 3.5cqw;
+}
+#result:has(#manual:not([hidden])) .next {
+  display: none;
+}
+#machine:not([data-game='yoidama']) #intro img {
+  object-position: center;
+  min-height: 0;
+}
+.rank {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 1cqw;
+  line-height: 1.35;
+}
+#badge {
+  font-size: 3.8cqw;
+  color: #874800;
+}
+[data-game='yoidama'] #badge {
+  color: #ffde63;
+}
+@media (min-width: 761px) {
+  .hero {
+    background: #080836;
+  }
+  .hero img {
+    width: 73%;
+    left: auto;
+    object-position: 60% 54%;
+    mask-image: linear-gradient(90deg, transparent, #000 29%);
+  }
+  .hero:before {
+    background: linear-gradient(90deg, #0c0e33 10%, transparent 62%);
+  }
+}
