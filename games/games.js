@@ -1,3 +1,4 @@
+import { yoidama } from './yoidama/model.js'
 import { neon } from './neon.js'
 import {
   c,
@@ -1114,6 +1115,7 @@ function cake(g) {
   }
 }
 export const games = {
+  yoidama,
   neon,
   pudding,
   sushi,

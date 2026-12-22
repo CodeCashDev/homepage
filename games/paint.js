@@ -1,4 +1,4 @@
-export const c = document.querySelector('canvas')?.getContext('2d')
+export const c = globalThis.document?.querySelector('canvas')?.getContext('2d')
 if (c) {
   c.scale(2, 2)
   c.lineJoin = 'round'

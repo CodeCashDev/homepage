@@ -1,12 +1,12 @@
 // Replay exactly the same ticks and integer inputs for play and record verification.
-import { games } from './games.js?v=2'
+import { games } from './games.js?v=3'
 export const hz = 120
-const maxTicks = hz * 180,
+const maxTicks = (id) => hz * (id === 'yoidama' ? 900 : 180),
   maxInputs = 8000
 const uint = (v, max) => Number.isInteger(v) && v >= 0 && v <= max
 export const daySeed = (day, id) =>
   [...(day + id)].reduce((s, l) => (s * 31 + l.charCodeAt(0)) >>> 0, 1)
-export function createRun(id, seed, beep = () => {}) {
+export function createRun(id, seed, beep = () => {}, watch = false) {
   let s = seed,
     frame = 0,
     held = false,
@@ -30,12 +30,13 @@ export function createRun(id, seed, beep = () => {}) {
     int,
     shuffle,
     beep,
+    watch,
     finish: (message = 'タイムアップ！') => {
       end ??= message
     },
   }
   const round = games[id](g)
-  const limit = Math.min(maxTicks, (round.limit ?? 180) * hz)
+  const limit = Math.min(maxTicks(id), (round.limit ?? 900) * hz)
   const inputs = []
   function step() {
     if (end) return
@@ -44,15 +45,41 @@ export function createRun(id, seed, beep = () => {}) {
     if (frame >= limit) g.finish()
   }
   function input(type, x = 0, y = 0) {
-    if (end || !uint(x, 360) || !uint(y, 420) || inputs.length >= maxInputs)
+    if (
+      end ||
+      !uint(x, 360) ||
+      !uint(y, id === 'yoidama' ? 540 : 420) ||
+      inputs.length >= maxInputs
+    )
       return false
     if (type === 0 && !held && frame - last >= 5) {
       last = frame
       held = true
       round.tap?.(x, y)
-    } else if (type === 1 && held && round.move && frame - moved >= 3) {
+    } else if (
+      type === 1 &&
+      held &&
+      round.move &&
+      (id === 'yoidama' || frame - moved >= 3)
+    ) {
+      // Only the final aiming position affects a drop. Keep the release pixel
+      // even when the last pointermove happened on this same simulation tick.
+      if (id === 'yoidama' && inputs.at(-1)?.[1] === 1) inputs.pop()
       moved = frame
       round.move(x, y)
+    } else if (
+      type === 4 &&
+      !held &&
+      round.bank &&
+      x === 0 &&
+      y === 0 &&
+      !round.view.stop &&
+      round.view.turn > 0
+    ) {
+      round.bank()
+    } else if (type === 3 && held && round.cancel && x === 0 && y === 0) {
+      held = false
+      round.cancel()
     } else if (type === 2 && held && x === 0 && y === 0) {
       held = false
       round.release?.()
@@ -74,12 +101,12 @@ export function createRun(id, seed, beep = () => {}) {
     record: () => ({ id, seed, frame, inputs, value: g.score }),
   }
 }
-export function verified(id, record, day) {
+function playback(id, record, day) {
   if (
     !record ||
     id !== record.id ||
     !Object.hasOwn(games, id) ||
-    !uint(record.frame, maxTicks) ||
+    !uint(record.frame, maxTicks(id)) ||
     !uint(record.seed, 0xffffffff) ||
     !uint(record.value, 1e7) ||
     !Array.isArray(record.inputs) ||
@@ -102,7 +129,17 @@ export function verified(id, record, day) {
     )
       return null
   }
-  if (!advance(record.frame) || !run.end || run.g.score !== record.value)
+  if (!advance(record.frame) || run.g.score !== record.value) return null
+  return run
+}
+export function verified(id, record, day) {
+  return playback(id, record, day)?.end ? record : null
+}
+export function continueRun(record, day) {
+  const run = playback('yoidama', record, day)
+  if (!run || run.end || run.round.view.stop || !run.round.view.turn)
     return null
-  return record
+  run.input(3)
+  run.g.watch = true
+  return run
 }

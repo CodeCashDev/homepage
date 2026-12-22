@@ -25,18 +25,14 @@ const icon = (k) =>
 const go = (slug, text) =>
   `<a class="primary" href="/games/${slug}/">${icon('play')}${text}</a>`
 const logo = `<a class="logo" href="/games/"><img src="/games/art/logo.svg?v=2" width="50" height="50" alt=""><span>${brand}</span></a>`
-const image = (id) =>
-  id === 'neon'
-    ? 'neon'
-    : 'cover-' + (catalog.findIndex((g) => g[0] === id) - 1)
 const card = ([id, name, , , , unit]) =>
-  `<article data-id="${id}" data-unit="${unit}"><a href="/games/${id}/"><img src="/games/art/${image(id)}.png" alt="" width="768" height="448"><div><h3>${name}</h3><small class="best" hidden></small></div></a><button class="like" aria-label="${name}のお気に入りを切り替え" aria-pressed="false">${icon('heart')}</button></article>`
+  `<article data-id="${id}" data-unit="${unit}"><a href="/games/${id}/"><img src="/games/covers/${id}.webp" alt="" width="768" height="448"><div><h3>${name}</h3><small class="best" hidden></small></div></a><button class="like" aria-label="${name}のお気に入りを切り替え" aria-pressed="false">${icon('heart')}</button></article>`
 const urls = []
 const pitch =
   '<a class="sponsor" href="/games/partners/">広告掲載・ゲーム制作のご相談 ↗</a>'
-function page(slug, title, desc, content, art = 'neon', game = null) {
+function page(slug, title, desc, content, art = 'yoidama', game = null) {
   const url = base + slug,
-    img = base + 'art/' + art + '.png'
+    img = base + 'covers/' + art + '.webp'
   urls.push(url)
   mkdirSync('games/' + slug, { recursive: true })
   write(
@@ -50,10 +46,10 @@ function page(slug, title, desc, content, art = 'neon', game = null) {
 <meta property="og:site_name" content="${brand}"><meta property="og:title" content="${title}">
 <meta property="og:description" content="${desc}"><meta property="og:image" content="${img}">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#f7f8fc">
-<link rel="preload" href="/games/art/jp.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/games/style.css?v=2">
+<link rel="preload" href="/games/art/jp.woff2?v=3" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/games/style.css?v=3">
 ${game ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'VideoGame', name: game[1], description: desc, genre: game[2], playMode: 'SinglePlayer', url, image: img, gamePlatform: 'Web browser', inLanguage: 'ja', isAccessibleForFree: true })}</script>` : ''}
-<script type="module" src="/games/ui.js?v=2"></script></head>
+<script type="module" src="/games/ui.js?v=3"></script></head>
 <body><header><div class="wrap">${logo}<nav>
 <a href="/games/#list">${icon('grid')}<span>ゲーム一覧</span></a><a href="/games/#likes">${icon('heart')}<span>お気に入り</span></a>
 <a href="/games/#records">${icon('cup')}<span>自己ベスト</span></a>
@@ -69,20 +65,25 @@ ${game ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'htt
 page(
   '',
   brand + '｜無料で遊べるブラウザゲーム',
-  '登録不要で今すぐ遊べる無料のブラウザゲーム集。ネオンシフト、プリン輸送株式会社ほか、スマホとPCに対応。',
+  '登録不要で今すぐ遊べる無料のブラウザゲーム集。宵玉花火、ネオンシフトほか、スマホとPCに対応。',
   `
 <section class="hero">
-<img src="/games/art/neon.png" width="1152" height="384" alt="夜のビル街を飛ぶジェット" fetchpriority="high">
-<div><b class="pick"><i></i> PICK UP</b><h1>ネオンシフト</h1><p>${catalog[0][3]}</p>${go('neon', '今すぐ遊ぶ')}</div>
+<img src="/games/covers/yoidama.webp" width="1640" height="656" alt="川辺の花火と、光を閉じ込めたガラス玉" fetchpriority="high">
+<div><b class="pick"><i></i> 新作</b><h1>宵玉花火</h1><p>${catalog[0][3]}</p>${go('yoidama', '今すぐ遊ぶ')}</div>
 </section>
 <section id="list"><div class="listHead"><h2><span>ゲーム一覧</span> <small id="count">${catalog.length}</small></h2>
-<a class="daily" href="/games/neon/?daily=1">${icon('star')}今日のチャレンジ</a></div>
+<a class="daily" href="/games/yoidama/?daily=1">${icon('star')}今日のチャレンジ</a></div>
 <div class="grid">${catalog.map(card).join('')}</div>
 <p id="empty" hidden></p><a class="sub" id="all" href="#list" hidden>一覧に戻る</a>
 </section>
 ${partner}
 <section class="note"><h2>スキマ時間に、ひと勝負。</h2><p>全${catalog.length}本が無料。登録もインストールも不要です。お気に入りと自己ベストはこのブラウザに保存されます。日替わりのチャレンジは日本時間の午前0時に更新します。</p><button id="opt" hidden>プレイ状況の分析に協力する</button>${pitch}</section>${ad}`,
 )
+const instructions = `<ol class="steps"><li>左右に動かし、離して落とします。タップだけでもOK。同じ玉を重ねると、ひと回り大きな玉に変わります。</li>
+<li>左下で、次の玉と毎回一度だけ入れ替えられます。</li>
+<li>合体で火薬が満ちたら「打ち上げる」を押し、玉をひとつ選択。同じ色が一斉に消えます。左上のお題の色なら打ち上げ点が3倍。</li>
+<li>最後の金色まで育てると自動で大輪が開き、5,000点のボーナス。連鎖中は合体点が最大5倍になります。</li>
+<li>赤い線を2.5秒超えるか、100玉を使い切ると終了。一時停止から途中で得点を確定できます。上限は15分です。</li></ol>`
 catalog.forEach((game, i) => {
   const [id, name, cat, desc, how, unit] = game
   const related = catalog
@@ -98,20 +99,32 @@ catalog.forEach((game, i) => {
 <div class="crumb"><a href="/games/#list">${icon('back')} 一覧へ</a><button class="daily" id="mode">今日のチャレンジ</button></div>
 <div class="playpage">
 <section id="machine" data-game="${id}" data-unit="${unit}">
-<div class="hud"><div>今回 <b id="score">0${unit}</b></div><div class="pb"><span class="pblabel">自己ベスト</span> <b id="personal">—</b></div><span id="time"></span><button id="pause" disabled aria-label="一時停止">Ⅱ</button></div>
-<div class="stage"><canvas width="720" height="840" aria-label="${name}のゲーム画面"></canvas>
+<div class="hud"><div>今回 <b id="score">0${unit}</b></div><div class="pb"><span class="pblabel">自己ベスト</span> <b id="personal">—</b></div><span id="time"></span>${id === 'yoidama' ? '<button id="chime" aria-label="効果音の切り替え" aria-pressed="false">' + icon('sound') + icon('mute') + '</button>' : ''}<button id="pause"  disabled aria-label="一時停止">Ⅱ</button></div>
+<div class="stage"><canvas width="720" height="${id === 'yoidama' ? 1080 : 840}" aria-label="${name}のゲーム画面"></canvas>
 ${id === 'neon' ? '<img id="city" src="/games/art/city.png" hidden alt=""><img id="jet" src="/games/art/jet.png" hidden alt="">' : ''}
-<div class="panel" id="intro"><img src="/games/art/${image(id)}.png" alt=""><h1>${name}</h1><p>${how}</p><button class="primary" id="start" disabled>${icon('play')}スタート</button></div>
-<div class="panel" id="paused" hidden><h2>一時停止中</h2><button class="primary" id="resume">続ける</button><button class="sub retry">やり直す</button></div>
+${
+  id === 'yoidama'
+    ? `<img id="river" alt="" hidden src="/games/yoidama/river.webp">
+<div class="panel" id="intro">
+<img class="poster" src="/games/covers/yoidama.webp" alt="">
+<div class="introCopy"><small>よいだまはなび</small><h1>宵玉花火</h1>
+<p>同じ色の玉を合わせて、大きく育てる。<br>火薬が満ちたら、好きな色を夜空へ。</p></div>
+<button class="primary" id="start" disabled>${icon('play')}はじめる</button>
+<button class="load" hidden id="continue">続きから遊ぶ</button>
+<div class="bookRow"><button class="helpLink">遊び方</button><button class="bookLink"></button></div></div>`
+    : `<div class="panel" id="intro"><img src="/games/covers/${id}.webp" alt=""><h1>${name}</h1><p>${how}</p><button class="primary" id="start" disabled>${icon('play')}スタート</button></div>`
+}
+<div class="panel" id="paused" hidden><h2>一時停止中</h2><button class="primary" id="resume">続ける</button>${id === 'yoidama' ? '<button id="bank" class="sub">ここまでの得点で終える</button>' : ''}${id === 'yoidama' ? '<button class="helpLink">遊び方</button>' : ''}<button class="sub retry">やり直す</button></div>
 <div class="panel" aria-live="polite" id="result" hidden>
 <h2 id="message"></h2>
 <div class="result-scores"><div>今回の記録<strong id="total"></strong></div><div class="pb"><span class="pblabel">自己ベスト</span><strong id="high"></strong></div></div>
-<span id="record"></span><button class="primary retry">もう一度遊ぶ</button><a class="share" id="share" target="_blank" rel="noopener noreferrer">X で結果をシェア</a>
+<span id="record"></span>${id === 'yoidama' ? '<p id="summary"></p><button class="bookLink"></button>' : ''}<button class="primary retry">もう一度遊ぶ</button><a class="share" id="share" target="_blank" rel="noopener noreferrer">X で結果をシェア</a>
 <a class="next" href="/games/${next[0]}/">次のゲーム　${next[1]} →</a>
 </div></div></section>
-<section class="guide"><h2>${name}</h2><p>${desc}</p><h3>遊び方</h3><p>${how}</p></section></div>
+<section class="guide"><h2>${name}</h2><p>${desc}</p><h3>遊び方</h3>${id === 'yoidama' ? instructions : `<p>${how}</p>`}</section></div>
+${id === 'yoidama' ? `<dialog id="album"><h2>花火帳</h2><p>「打ち上げる」で選んだ色を集めよう。最後の一つは、最大の玉を作ると開く特別な花火。</p><div id="shelf"></div><form method="dialog"><button class="primary">閉じる</button></form></dialog><dialog id="help"><h2>宵玉花火の遊び方</h2>${instructions}<form method="dialog"><button class="primary">閉じる</button></form></dialog>` : ''}
 <h2>ほかのゲーム</h2><div class="grid">${related.map(card).join('')}</div>${pitch}`,
-    image(id),
+    id,
     game,
   )
 })
@@ -130,12 +143,12 @@ for (const [id, title, body] of [
   [
     'terms',
     '利用規約',
-    '<h2>遊び方と共有</h2><p>個人で無料で遊べます。スコアを共有する際は、ゲーム名とページへのリンクを添えてください。</p><h2>お願い</h2><p>イラストやプログラムの無断転載・再配布、運営を妨げるアクセスはご遠慮ください。ゲームの更新・終了に伴い、記録が利用できなくなる場合があります。記録に金銭的な価値はありません。</p><h2>使用フォント</h2><p>Noto Sans JP の一部を使用しています。<a href="/games/art/OFL.txt">SIL Open Font License</a></p>',
+    '<h2>遊び方と共有</h2><p>個人で無料で遊べます。スコアを共有する際は、ゲーム名とページへのリンクを添えてください。</p><h2>お願い</h2><p>イラストやプログラムの無断転載・再配布、運営を妨げるアクセスはご遠慮ください。ゲームの更新・終了に伴い、記録が利用できなくなる場合があります。記録に金銭的な価値はありません。</p><h2>使用フォント</h2><p>Noto Sans JP と <a href="/games/yoidama/OFL.txt">Noto Serif JP</a> の一部を使用しています。<a href="/games/art/OFL.txt">SIL Open Font License</a></p>',
   ],
   [
     'privacy',
     'プライバシーポリシー',
-    '<p>CodeTas が運営するスキマプレイ（/games/ 以下）での情報の扱いです。</p><h2>ブラウザに保存する情報</h2><p>ベスト記録、その検算用のゲーム内の操作履歴、お気に入り、音と計測の設定はブラウザのローカルストレージに保存します。検算用の操作履歴はブラウザ内でのみ使用します。サイトデータを消去すると記録も削除されます。共有はご自身の操作で行います。</p><h2>配信とアクセス解析</h2><p>ページの配信には <a href="https://docs.github.com/ja/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a> を使用し、配信元がIPアドレス等を扱います。許可を選んだ場合に限り、Google アナリティクスを読み込み、Cookie を使用して閲覧ページ、端末情報、ゲームの開始・終了・得点・共有操作などを Google に送信し、利用状況の把握とサービス改善に使います。下部の計測設定でいつでも変更できます。<a href="https://policies.google.com/technologies/partner-sites?hl=ja">Google による情報の利用</a></p><h2>お問い合わせ</h2><p>メールの情報はお問い合わせへの対応に利用します。連絡先は <a href="mailto:support@codetas.com">support@codetas.com</a> です。</p>',
+    '<p>CodeTas が運営するスキマプレイ（/games/ 以下）での情報の扱いです。</p><h2>ブラウザに保存する情報</h2><p>ベスト記録、その検算用と中断再開用のゲーム内の操作履歴、お気に入り、音と計測の設定はブラウザのローカルストレージに保存します。検算用の操作履歴はブラウザ内でのみ使用します。サイトデータを消去すると記録も削除されます。共有はご自身の操作で行います。</p><h2>配信とアクセス解析</h2><p>ページの配信には <a href="https://docs.github.com/ja/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a> を使用し、配信元がIPアドレス等を扱います。許可を選んだ場合に限り、Google アナリティクスを読み込み、Cookie を使用して閲覧ページ、端末情報、ゲームの開始・終了・得点・共有操作などを Google に送信し、利用状況の把握とサービス改善に使います。下部の計測設定でいつでも変更できます。<a href="https://policies.google.com/technologies/partner-sites?hl=ja">Google による情報の利用</a></p><h2>お問い合わせ</h2><p>メールの情報はお問い合わせへの対応に利用します。連絡先は <a href="mailto:support@codetas.com">support@codetas.com</a> です。</p>',
   ],
 ])
   page(
