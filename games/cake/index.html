@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>はんぶんケーキ｜おやつゲーム部 | CodeTas</title><meta name="description" content="ふたりで仲良く、ケーキをまっぷたつ。 切りたい位置を直接タップ。長さや場所が変わるケーキを、左右同じ大きさになるように5回切ろう。">
+<link rel="canonical" href="https://www.codetas.com/games/cake/"><link rel="icon" href="/games/art/logo.svg">
+<meta property="og:type" content="website"><meta property="og:url" content="https://www.codetas.com/games/cake/">
+<meta property="og:site_name" content="おやつゲーム部"><meta property="og:title" content="はんぶんケーキ｜おやつゲーム部">
+<meta property="og:description" content="ふたりで仲良く、ケーキをまっぷたつ。 切りたい位置を直接タップ。長さや場所が変わるケーキを、左右同じ大きさになるように5回切ろう。"><meta property="og:image" content="https://www.codetas.com/games/art/15.webp">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#fffbef">
+<link rel="preload" href="/games/art/rounded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/games/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"はんぶんケーキ","description":"ふたりで仲良く、ケーキをまっぷたつ。 切りたい位置を直接タップ。長さや場所が変わるケーキを、左右同じ大きさになるように5回切ろう。","genre":"タイミング","playMode":"SinglePlayer","url":"https://www.codetas.com/games/cake/","image":"https://www.codetas.com/games/art/15.webp","gamePlatform":"Web browser","inLanguage":"ja","isAccessibleForFree":true}</script>
+<script type="module" src="/games/ui.js"></script></head>
+<body><header><div class="wrap"><a class="logo" href="/games/"><img src="/games/art/logo.svg" width="50" height="50" alt=""><span>おやつゲーム部<small>by CodeTas</small></span></a><nav>
+<a href="/games/#list"><svg class="i grid" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>ゲーム一覧</span></a><a href="/games/#likes"><svg class="i heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.6 12.6C-3 5.5 6 0 12 6.7 18 0 27 5.5 20.4 12.6Z"/></svg><span>お気に入り</span></a>
+<a href="/games/#records"><svg class="i cup" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v7a5 5 0 0 1-10 0zM7 5H2q0 7 5 7m10-7h5q0 7-5 7m-5 3v6m-4 0h8"/></svg><span>きろく</span></a>
+<button id="sound" aria-label="効果音" aria-pressed="false"><svg class="i sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg><svg class="i mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></svg></button>
+</nav></div></header>
+<main class="wrap">
+<div class="crumb"><a href="/games/#list"><svg class="i back" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg> 一覧に戻る</a><button class="daily" id="mode">今日のチャレンジ</button></div>
+<div class="playpage">
+<section id="machine" data-game="cake" data-unit="点">
+<div class="hud"><span id="score">0点</span><span id="time"></span><button id="pause" disabled>一時停止</button></div>
+<div class="stage"><canvas width="720" height="840" aria-label="はんぶんケーキのゲーム画面"></canvas>
+<div class="panel" id="intro"><img src="/games/art/15.webp" alt=""><h1>はんぶんケーキ</h1><p>切りたい位置を直接タップ。長さや場所が変わるケーキを、左右同じ大きさになるように5回切ろう。</p><button class="primary" id="start"><svg class="i play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 20 12 6 20z"/></svg>スタート</button></div>
+<div class="panel" id="paused" hidden><h2>ひとやすみ</h2><button class="primary" id="resume">つづける</button><button class="sub retry">やり直す</button></div>
+<div class="panel" aria-live="polite" id="result" hidden><h2 id="message"></h2><strong id="total"></strong><span id="record"></span><div class="row"><button class="primary retry">もう一度</button><button class="sub" id="share">結果をシェア</button></div><a href="/games/sushi/">次は「おすしタワー」→</a><button id="consent">アクセス解析へのご協力のお願い</button></div>
+</div></section>
+<section class="guide"><small class="tag t1">タイミング</small><h2>はんぶんケーキ</h2><p>ふたりで仲良く、ケーキをまっぷたつ。</p><h3>遊び方</h3><p>切りたい位置を直接タップ。長さや場所が変わるケーキを、左右同じ大きさになるように5回切ろう。</p><h3>高得点のコツ</h3><p>いちごの数に惑わされず、スポンジの両端に注目して中心を探そう。</p><details><summary>どこを切ってもいい？</summary><p>ケーキの横幅に入る位置をタップしてね。ど真ん中なら1回100点だよ。</p></details><p id="personal"></p></section></div>
+<h2>ほかのゲーム</h2><div class="grid"><article data-id="sushi" data-kind="タイミング"><a href="/games/sushi/"><img src="/games/art/1.webp" alt="" width="378" height="250" ><div><small class="tag t1">タイミング</small><h3>おすしタワー</h3><small class="best"></small></div></a><button class="like" aria-label="おすしタワーのお気に入りを切り替え" aria-pressed="false"><svg class="i heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.6 12.6C-3 5.5 6 0 12 6.7 18 0 27 5.5 20.4 12.6Z"/></svg></button></article><article data-id="soda" data-kind="タイミング"><a href="/games/soda/"><img src="/games/art/2.webp" alt="" width="378" height="250" ><div><small class="tag t1">タイミング</small><h3>ラムネぴったり</h3><small class="best"></small></div></a><button class="like" aria-label="ラムネぴったりのお気に入りを切り替え" aria-pressed="false"><svg class="i heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.6 12.6C-3 5.5 6 0 12 6.7 18 0 27 5.5 20.4 12.6Z"/></svg></button></article><article data-id="toast" data-kind="タイミング"><a href="/games/toast/"><img src="/games/art/5.webp" alt="" width="378" height="250" loading="lazy"><div><small class="tag t1">タイミング</small><h3>10秒トースト</h3><small class="best"></small></div></a><button class="like" aria-label="10秒トーストのお気に入りを切り替え" aria-pressed="false"><svg class="i heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.6 12.6C-3 5.5 6 0 12 6.7 18 0 27 5.5 20.4 12.6Z"/></svg></button></article><article data-id="pudding" data-kind="アクション"><a href="/games/pudding/"><img src="/games/art/0.webp" alt="" width="378" height="250" ><div><small class="tag t0">アクション</small><h3>プリン輸送株式会社</h3><small class="best"></small></div></a><button class="like" aria-label="プリン輸送株式会社のお気に入りを切り替え" aria-pressed="false"><svg class="i heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.6 12.6C-3 5.5 6 0 12 6.7 18 0 27 5.5 20.4 12.6Z"/></svg></button></article></div></main>
+<footer><div class="wrap"><a class="logo" href="/games/"><img src="/games/art/logo.svg" width="50" height="50" alt=""><span>おやつゲーム部<small>by CodeTas</small></span></a><div><a href="/games/about/">運営・お問い合わせ</a><a href="/games/terms/">利用規約</a><a href="/games/privacy/">プライバシー</a><button id="settings">計測設定</button></div><a href="/">© CodeTas</a></div></footer>
+<dialog id="prefs"><form method="dialog"><h2>アクセス解析の設定</h2><p>ゲームの改善に役立てるため、Google アナリティクスで閲覧やプレイの状況を計測してもいいですか？ 選択はこのブラウザに保存されます。</p><a href="/games/privacy/">プライバシーポリシー</a><div class="row"><button class="sub" value="no">許可しない</button><button class="primary" value="yes">許可する</button></div></form></dialog>
+<noscript>遊ぶにはブラウザのJavaScriptを有効にしてください。</noscript>
+</body></html>
