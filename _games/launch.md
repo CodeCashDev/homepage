@@ -1,4 +1,10 @@
-# おやつゲーム部の公開後の運用
+# スキマプレイの公開後の運用
+
+## 直接協賛と制作相談
+
+[問い合わせ窓口](https://www.codetas.com/games/partners/) から CodeTas の既存の窓口で相談を受けます。掲載面、期間、料金、リンク先、表記を合意してから `_games/partner.json` に企業名 name、HTTPS の url、掲載開始 start と終了 end を設定します。日付は YYYY-MM-DD で、両端を含む日本時間です。未契約時は4項目を空文字のままにします。生成・公開後、一覧下部に広告表示が出ます。外部リンクに sponsored を設定し、ゲーム操作中には表示しません。
+
+計測の許可があるユーザーについて、sponsor_view は掲載相談へのリンク操作、sponsor_contact はメール起動リンクの操作、sponsor_click は掲載中の広告リンク操作を表します。実際の問い合わせや成約数は別に集計してください。share は X の投稿画面を開く操作です。X のリンク経由の訪問は utm_source=x、utm_medium=social、utm_campaign=score_ゲームID で区別します。
 
 ## 広告の審査と配信
 

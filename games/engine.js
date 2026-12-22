@@ -1,33 +1,34 @@
-import { today, get, set, track, beep } from './ui.js'
-import { games } from './games.js'
-import { c, background } from './paint.js'
+import { today, get, set, track, beep } from './ui.js?v=2'
+import { createRun, daySeed, hz, verified } from './replay.js'
+import { c, background } from './paint.js?v=2'
 const $ = (s) => document.querySelector(s)
 const machine = $('#machine'),
   { game: id, unit } = machine.dataset
 const daily = new URLSearchParams(location.search).get('daily') === '1'
-const bestKey = 'best.' + id
+const mode = $('#mode'),
+  canvas = $('canvas')
 let state = 'intro',
-  g,
-  round,
+  run,
   day,
   last,
   raf,
-  pointer
-const seed = () =>
-  [...(day + id)].reduce((s, l) => (s * 31 + l.charCodeAt(0)) >>> 0, 1)
+  pointer,
+  remainder = 0
+const key = daily ? 'daily2.' + id : 'best2.' + id
 const events = (name, extra = {}) =>
   track(name, { game_id: id, mode: daily ? 'daily' : 'free', ...extra })
-const mode = $('#mode')
-mode.textContent = daily ? '★ 日替わり挑戦中｜通常に戻る' : '今日のチャレンジ'
+mode.textContent = daily ? '日替わり挑戦中　通常に戻る' : '今日のチャレンジ'
 mode.onclick = () => {
   location.search = daily ? '' : 'daily=1'
 }
+if (daily)
+  for (const el of document.querySelectorAll('.pblabel'))
+    el.textContent = '日替ベスト'
+const score = (n) => (n == null ? '—' : n.toLocaleString('ja-JP') + unit)
+const readBest = () =>
+  verified(id, get(key), daily ? day || today() : null)?.value
 function personal() {
-  const best = get(bestKey),
-    record = get('day.' + id)
-  $('#personal').textContent =
-    (best ? '自己ベスト ' + best.value + unit : '') +
-    (record?.day === today() ? '　今日の挑戦 ' + record.value + unit : '')
+  $('#personal').textContent = score(readBest())
 }
 personal()
 function panel(next) {
@@ -37,149 +38,178 @@ function panel(next) {
   $('#pause').disabled = state !== 'playing'
   mode.disabled = state === 'playing'
 }
-function finish(message = 'タイムアップ！') {
+function finish() {
   if (state !== 'playing') return
   panel('result')
   beep(720, 0.35)
-  const value = g.score,
-    best = get(bestKey),
-    high = Math.max(best?.value ?? 0, value)
-  const saved = set(bestKey, { value: high, unit })
-  const prev = get('day.' + id)
-  if (daily)
-    set('day.' + id, {
-      day,
-      value: Math.max(value, prev?.day === day ? prev.value : 0),
-    })
-  $('#total').textContent = value + unit
-  $('#message').textContent = message
-  $('#record').textContent = !saved
-    ? '記録を保存できませんでした'
-    : !best || best.value < value
-      ? '★ 自己ベスト更新！'
-      : '自己ベスト ' + high + unit
-  $('#share').textContent = '結果をシェア'
-  $('#consent').hidden = !!get('stats')
+  const record = run.record()
+  if (daily) record.day = day
+  const ok = verified(id, record, daily ? day : null)
+  const best = readBest(),
+    value = record.value
+  const improved = best == null || value > best
+  const saved = ok && (!improved || set(key, record))
+  const high = improved && saved ? value : best
+  $('#score').textContent = $('#total').textContent = score(value)
+  $('#message').textContent = run.end
+  $('#high').textContent = score(high)
+  $('#record').textContent = !ok
+    ? '記録を確認できませんでした'
+    : !saved
+      ? 'このブラウザに保存できませんでした'
+      : best == null
+        ? '初記録！'
+        : improved
+          ? '自己ベスト更新！ ＋' + score(value - best)
+          : best === value
+            ? '自己ベストタイ！'
+            : '自己ベストまで あと' + score(best - value)
+  $('#record').classList.toggle('new', !!saved && improved)
+  const share = $('#share')
+  share.hidden = !ok
+  if (ok) {
+    const title = $('h1').textContent
+    const url = new URL(location.origin + location.pathname)
+    if (daily) url.searchParams.set('daily', '1')
+    url.searchParams.set('utm_source', 'x')
+    url.searchParams.set('utm_medium', 'social')
+    url.searchParams.set('utm_campaign', 'score_' + id)
+    const text =
+      '「' +
+      title +
+      '」で' +
+      score(value) +
+      '！' +
+      (daily ? '（' + day + ' 日替わり）' : '') +
+      (high == null
+        ? ''
+        : '\n' +
+          (daily ? '日替ベスト' : '自己ベスト') +
+          (best != null && improved && saved
+            ? 'を' + score(high) + 'に更新！'
+            : 'は' + score(high))) +
+      '\nこの記録を超えられる？\n'
+    share.href =
+      'https://x.com/intent/tweet?' +
+      new URLSearchParams({
+        text,
+        url: url.href,
+        hashtags:
+          'スキマプレイ,' +
+          title.replace(/[^\p{L}\p{N}]/gu, '') +
+          ',ブラウザゲーム',
+      })
+  }
   personal()
-  events('game_end', { score: value, seconds: Math.floor(g.t) })
+  if (ok)
+    events('game_end', {
+      score: value,
+      seconds: Math.floor(run.g.t),
+      new_best: !!saved && improved,
+    })
 }
-function frame(now) {
-  if (state !== 'playing') return
-  const delta = Math.max(0, (now - last) / 1000)
+function advance(now) {
+  const delta = Math.max(0, now - last)
   last = now
-  if (delta > 1) {
+  if (delta > 1000) {
     pause()
     return
   }
-  // Substep fast moving objects even on low refresh rate displays.
-  let remain = delta
-  while (remain > 0 && state === 'playing') {
-    const dt = Math.min(1 / 120, remain)
-    g.t += dt
-    remain -= dt
-    round.tick?.(dt)
-    if (g.t >= round.limit) finish()
+  remainder += delta * hz
+  while (remainder >= 1000 && !run.end) {
+    run.step()
+    remainder -= 1000
   }
+  if (run.end) finish()
+}
+function frame() {
+  if (state !== 'playing') return
+  advance(performance.now())
+  const { g, round } = run
   if (state === 'playing') {
     c.save()
     background(round.bg)
     round.draw()
     c.restore()
-    if (state === 'playing') raf = requestAnimationFrame(frame)
+    raf = requestAnimationFrame(frame)
   }
-  $('#score').textContent = g.score + unit
+  $('#score').textContent = score(g.score)
   $('#time').textContent = round.limit
-    ? Math.max(0, Math.ceil(round.limit - g.t)) + ' 秒'
+    ? Math.max(0, Math.ceil(round.limit - g.t)) + '秒'
     : daily
-      ? '日替わり'
+      ? '日替'
       : ''
 }
-function run() {
+function resume() {
   cancelAnimationFrame(raf)
   panel('playing')
   pointer = null
   machine.scrollIntoView({ block: 'center', behavior: 'instant' })
   last = performance.now()
-  frame(last)
+  frame()
 }
 function start() {
   const retry = state !== 'intro'
   day = today()
-  let s = daily ? seed() : Math.floor(Math.random() * 4294967296)
-  const random = () =>
-    (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296
-  const int = (n) => Math.floor(random() * n)
-  function shuffle(a) {
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = int(i + 1)
-      ;[a[i], a[j]] = [a[j], a[i]]
-    }
-    return a
-  }
-  g = { random, int, shuffle, finish, beep, score: 0, t: 0 }
-  round = games[id](g)
+  run = createRun(
+    id,
+    daily ? daySeed(day, id) : crypto.getRandomValues(new Uint32Array(1))[0],
+    beep,
+  )
+  remainder = 0
+  personal()
   beep()
   events(retry ? 'game_retry' : 'game_start')
-  run()
+  resume()
 }
 function pause() {
   if (state !== 'playing') return
   cancelAnimationFrame(raf)
   panel('paused')
-  if (pointer != null) round.release?.()
+  if (pointer != null) run.input(2)
   pointer = null
 }
 $('#pause').onclick = pause
-$('#resume').onclick = run
+$('#resume').onclick = resume
 $('#start').onclick = start
+$('#start').disabled = false
 for (const b of document.querySelectorAll('.retry')) b.onclick = start
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause()
 })
-const canvas = $('canvas')
-function point(e) {
+function send(e, type) {
+  if (!e.isTrusted || state !== 'playing') return false
+  advance(performance.now())
+  if (state !== 'playing') return false
   const r = canvas.getBoundingClientRect()
-  return [
-    ((e.clientX - r.left) * 360) / r.width,
-    ((e.clientY - r.top) * 420) / r.height,
-  ]
+  const coord = (v, size) => Math.max(0, Math.min(size, Math.round(v * size)))
+  const accepted =
+    type === 2
+      ? run.input(2)
+      : run.input(
+          type,
+          coord((e.clientX - r.left) / r.width, 360),
+          coord((e.clientY - r.top) / r.height, 420),
+        )
+  if (run.end) finish()
+  return accepted
 }
 canvas.onpointerdown = (e) => {
-  if (state !== 'playing' || pointer != null || e.button !== 0) return
+  if (pointer != null || e.button !== 0 || !send(e, 0)) return
   pointer = e.pointerId
   canvas.setPointerCapture(pointer)
-  round.tap?.(...point(e))
 }
 canvas.onpointermove = (e) => {
-  if (state === 'playing' && pointer === e.pointerId) round.move?.(...point(e))
+  if (pointer === e.pointerId) send(e, 1)
 }
 canvas.onlostpointercapture =
   canvas.onpointercancel =
   canvas.onpointerup =
     (e) => {
-      if (pointer !== e.pointerId) return
-      pointer = null
-      if (state === 'playing') round.release?.()
+      if (e.isTrusted && pointer === e.pointerId) {
+        send(e, 2)
+        pointer = null
+      }
     }
 canvas.oncontextmenu = (e) => e.preventDefault()
-$('#share').onclick = async () => {
-  const text =
-    $('h1').textContent +
-    'で' +
-    g.score +
-    unit +
-    '！ ' +
-    (daily ? day + 'のチャレンジ ' : '') +
-    '#おやつゲーム部'
-  const url = location.origin + location.pathname + (daily ? '?daily=1' : '')
-  try {
-    if (navigator.share) await navigator.share({ text, url })
-    else {
-      await navigator.clipboard.writeText(text + ' ' + url)
-      $('#share').textContent = 'コピーしました'
-    }
-    events('share', { score: g.score })
-  } catch (e) {
-    if (e.name !== 'AbortError') prompt('コピーしてシェア', text + ' ' + url)
-  }
-}
+$('#share').onclick = () => events('share', { score: run.g.score, method: 'x' })

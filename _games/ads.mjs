@@ -39,3 +39,30 @@ export function prepareAds(config) {
  <ins class="adsbygoogle" style="display:block" data-ad-client="${publisher}" data-ad-slot="${catalogSlot}" data-ad-format="auto" data-full-width-responsive="true"></ins></aside>`
     : ''
 }
+
+// Published only after an operator has entered an agreed campaign.
+export function placement({ name, url, start, end }) {
+  if (!name && !url && !start && !end) return ''
+  const date = (s) =>
+    /^\d{4}-\d\d-\d\d$/.test(s) &&
+    Number.isFinite(Date.parse(s)) &&
+    new Date(s).toISOString().startsWith(s)
+  if (
+    !date(start) ||
+    !date(end) ||
+    start > end ||
+    !name?.trim() ||
+    name.length > 70
+  )
+    throw Error('Invalid sponsor dates or name')
+  const target = new URL(url)
+  if (target.protocol !== 'https:' || target.username || target.password)
+    throw Error('HTTPS sponsor URL required')
+  const safe = (s) =>
+    s
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+  return `<aside id="partner" data-start="${start}" data-end="${end}" hidden><span>広告</span> 今日のチャレンジ協賛　<a href="${safe(target.href)}" target="_blank" rel="sponsored noopener noreferrer">${safe(name)} ↗</a></aside>`
+}

@@ -1,3 +1,4 @@
+import { verified } from './replay.js'
 const $ = (s) => document.querySelector(s)
 export const get = (k, d = null) => {
   try {
@@ -42,11 +43,14 @@ $('#settings').onclick = () => {
   prefs.returnValue = ''
   prefs.showModal()
 }
-if ($('#consent')) $('#consent').onclick = $('#settings').onclick
+if ($('#opt')) {
+  $('#opt').hidden = !!get('stats')
+  $('#opt').onclick = $('#settings').onclick
+}
 prefs.onclose = () => {
   if (!prefs.returnValue) return
   set('stats', prefs.returnValue)
-  if ($('#consent')) $('#consent').hidden = true
+  if ($('#opt')) $('#opt').hidden = true
   window['ga-disable-' + analytics] = prefs.returnValue !== 'yes'
   enable()
 }
@@ -77,49 +81,61 @@ speaker.onclick = () => {
 const cards = [...document.querySelectorAll('article')]
 const likes = () => location.hash === '#likes',
   records = () => location.hash === '#records'
-function render(filter = 'すべて') {
+function render() {
   let count = 0
   for (const card of cards) {
-    const id = card.dataset.id,
-      liked = get('like.' + id, false),
-      best = get('best.' + id)
-    card.querySelector('.like').setAttribute('aria-pressed', liked)
-    card.querySelector('.best').textContent = best
-      ? 'ベスト ' + best.value + best.unit
-      : ''
+    const { id, unit } = card.dataset
+    const best = verified(id, get('best2.' + id)),
+      day = verified(id, get('daily2.' + id), today())
+    card
+      .querySelector('.like')
+      .setAttribute('aria-pressed', !!get('like.' + id))
+    const pb = card.querySelector('.best')
+    const badges = []
+    if (best)
+      badges.push('自己ベスト ' + best.value.toLocaleString('ja-JP') + unit)
+    if (day) badges.push('日替わり ' + day.value.toLocaleString('ja-JP') + unit)
+    pb.hidden = !badges.length
+    pb.textContent = badges.join('　')
     if (!$('#list')) continue
     card.hidden =
-      (likes() && !liked) ||
-      (records() && !best) ||
-      (filter !== 'すべて' && filter !== card.dataset.kind)
+      (likes() && !get('like.' + id)) || (records() && !badges.length)
     if (!card.hidden) count++
   }
   if (!$('#list')) return
+  $('.hero').hidden = likes() || records()
   $('#list h2 span').textContent = likes()
     ? 'お気に入り'
     : records()
-      ? 'きろく'
+      ? '自己ベスト'
       : 'ゲーム一覧'
-  $('#count').textContent = count + '本'
+  $('#count').textContent = count
   $('#empty').hidden = !!count
   $('#empty').textContent = likes()
-    ? 'ハートを押すと、ここにゲームが並びます。'
-    : 'ゲームを最後まで遊ぶと、ベスト記録がここに並びます。'
-  $('#filters').hidden = likes() || records()
-  $('#all').hidden = !$('#filters').hidden
-  for (const btn of document.querySelectorAll('#filters button')) {
-    btn.setAttribute('aria-pressed', btn.textContent === filter)
-    btn.onclick = () => render(btn.textContent)
-  }
+    ? 'ハートを押したゲームがここに並びます。'
+    : 'プレイ後に、このブラウザでの最高記録が表示されます。'
+  $('#all').hidden = !likes() && !records()
 }
-for (const card of cards)
+for (const card of cards) {
+  const { id } = card.dataset
   card.querySelector('.like').onclick = () => {
-    const k = 'like.' + card.dataset.id
+    const k = 'like.' + id
     if (!set(k, !get(k, false)))
-      return alert('保存にはブラウザのサイトデータを有効にしてください。')
+      return alert('記録の保存にはサイトデータを有効にしてください。')
     beep()
-    render($('#filters [aria-pressed=true]')?.textContent)
+    render()
   }
+  card.querySelector('a').onclick = () =>
+    track('select_game', {
+      game_id: id,
+      source: $('#list') ? 'catalog' : 'related',
+    })
+}
+for (const link of document.querySelectorAll(
+  'a[href="/games/partners/"],#lead',
+))
+  link.onclick = () =>
+    track(link.id === 'lead' ? 'sponsor_contact' : 'sponsor_view', {})
 function refresh() {
   soundState()
   render()
@@ -128,14 +144,17 @@ function refresh() {
       cards[
         Math.floor(Date.parse(today()) / 86400000) % cards.length
       ].querySelector('a').href + '?daily=1'
-    if (likes() || records()) $('#list').scrollIntoView()
+    if (likes() || records()) window.scrollTo(0, 0)
   }
 }
 refresh()
 window.addEventListener('hashchange', refresh)
-window.addEventListener('pageshow', refresh)
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) refresh()
+})
 if ($('#machine'))
-  import('./engine.js').catch(() => {
+  import('./engine.js?v=2').catch(() => {
+    $('#start').disabled = false
     $('#start').textContent = '再読み込み'
     $('#start').onclick = () => location.reload()
   })
@@ -150,4 +169,17 @@ if (prod && slot) {
     slot.dataset.adClient
   document.head.append(script)
   ;(window.adsbygoogle = window.adsbygoogle || []).push({})
+}
+
+const partner = $('#partner')
+if (partner) {
+  const show = () => {
+    const now = today()
+    partner.hidden = now < partner.dataset.start || now > partner.dataset.end
+  }
+  show()
+  setInterval(show, 30000)
+  window.addEventListener('pageshow', show)
+  partner.querySelector('a').onclick = () =>
+    track('sponsor_click', { campaign: partner.dataset.start })
 }

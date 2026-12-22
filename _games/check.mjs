@@ -72,6 +72,10 @@ for (let seed = 1; seed <= 40; seed++) {
     const end = cells.findIndex(
       ([x, y]) => x === cup[1] && Math.abs(y - cup[2] - 9) < 0.01,
     )
+    const star = calls.find(([op, t]) => op === 'fillText' && t === '★')
+    const checkpoint = star
+      ? cells.findIndex(([x, y]) => star[2] === x && star[3] === y)
+      : -1
     const walk = (path) => {
       if (path.length === cells.length) return path
       const last = path.at(-1)
@@ -80,6 +84,8 @@ for (let seed = 1; seed <= 40; seed++) {
           i < 0 ||
           i >= n * n ||
           path.includes(i) ||
+          (star &&
+            (checkpoint === i) !== (path.length === Math.floor((n * n) / 2))) ||
           Math.abs((i % n) - (last % n)) +
             Math.abs(Math.floor(i / n) - Math.floor(last / n)) !==
             1 ||
@@ -104,25 +110,26 @@ for (let seed = 1; seed <= 40; seed++) {
         0,
       )
     assert(board)
-    // Chase the lights for each possible first row.
-    for (let row = 0; row < 16; row++) {
-      let b = board,
-        taps = []
-      for (let i = 0; i < 16; i++)
-        if (i < 4 ? (row >> i) & 1 : (b >> (i - 4)) & 1) {
-          taps.push(i)
-          b ^= 1 << i
-          if (i >= 4) b ^= 1 << (i - 4)
-          if (i < 12) b ^= 1 << (i + 4)
-          if (i % 4) b ^= 1 << (i - 1)
-          if (i % 4 < 3) b ^= 1 << (i + 1)
-        }
-      if (!b) {
-        for (const i of taps)
-          candy.r.tap(69 + (i % 4) * 74, 116 + Math.floor(i / 4) * 74)
-        break
+    // Try a set of up to six toggles, including diagonal levels.
+    const changes = Array.from({ length: 16 }, (_, i) => {
+      let bits = 1 << i
+      for (let j = 0; j < 16; j++) {
+        const x = Math.abs((i % 4) - (j % 4)),
+          y = Math.abs((i >> 2) - (j >> 2))
+        if (stage % 2 ? x * y === 1 : x + y === 1) bits |= 1 << j
+      }
+      return bits
+    })
+    function solve(b, from, moves) {
+      if (!b) return moves
+      if (moves.length >= stage + 2) return
+      for (let i = from; i < 16; i++) {
+        const solution = solve(b ^ changes[i], i + 1, [...moves, i])
+        if (solution) return solution
       }
     }
+    for (const i of solve(board, 0, []))
+      candy.r.tap(69 + (i % 4) * 74, 116 + (i >> 2) * 74)
     assert.equal(candy.g.score, stage + 1)
   }
   const pancake = play('pancake', seed)
@@ -140,11 +147,17 @@ for (let seed = 1; seed <= 40; seed++) {
   const bento = play('bento', seed)
   const price = bento
     .draw()
-    .filter(([op, v]) => op === 'fillText' && String(v).endsWith('円'))
+    .filter(([op, v]) => op === 'fillText' && String(v).includes('円'))
     .map(([, v]) => Number(v.match(/\d+/)[0]))
+  const needed = Number(
+    calls
+      .find(([op, t]) => op === 'fillText' && t.includes?.('予算'))[1]
+      .match(/(\d+)品/)[1],
+  )
   const target = price.shift()
   price.shift()
   for (let mask = 1; mask < 512; mask++) {
+    if (mask.toString(2).split('1').length - 1 !== needed) continue
     if (price.reduce((a, v, i) => a + ((mask >> i) & 1 ? v : 0), 0) !== target)
       continue
     for (let i = 0; i < 9; i++)
@@ -158,10 +171,68 @@ for (let seed = 1; seed <= 40; seed++) {
     const n = dango
       .draw()
       .filter(([op, , , w]) => op === 'ellipse' && w === 21).length
-    if (n % 4) dango.r.tap(70 + ((n % 4) - 1) * 110, 365)
+    const count =
+      (n -
+        Number(
+          calls.some(([op, t]) => op === 'fillText' && t === '最後で負け'),
+        )) %
+      4
+    if (count > 0) dango.r.tap(70 + (count - 1) * 110, 365)
     dango.g.t += 2
     dango.r.tick()
   }
   assert.equal(dango.g.score, 5)
 }
-console.log('16 games and 40 seeds per puzzle passed')
+console.log('17 games and 40 seeds per puzzle passed')
+
+const { createRun, verified, daySeed } = await import('../games/replay.js')
+const day = '2026-12-22'
+for (const [id] of catalog) {
+  const run = createRun(id, daySeed(day, id))
+  while (!run.end) {
+    if (run.frame % 91 === 0) run.input(0, 70, 365)
+    if (run.frame % 91 === 2) run.input(2)
+    if (!run.end) run.step()
+  }
+  const record = { ...run.record(), day }
+  assert(verified(id, record, day), id)
+  for (const change of [
+    { value: record.value + 1 },
+    { value: -1 },
+    { frame: record.frame - 1 },
+    { frame: 1e10 },
+    { seed: -1 },
+    { seed: record.seed + 1 },
+    { day: '2000-01-01' },
+    { inputs: [[0, 0, -1, 10]] },
+    { inputs: [[0, 2, 0, 0]] },
+    {
+      inputs: [
+        [0, 0, 1, 1],
+        [0, 2, 0, 0],
+        [1, 0, 4, 5],
+      ],
+    },
+    {
+      inputs: [
+        [0, 0, 50, 60],
+        [1, 1, 800, 9],
+      ],
+    },
+    { inputs: Array(8001).fill(null) },
+  ]) {
+    assert.equal(verified(id, { ...record, ...change }, day), null, id)
+  }
+}
+console.log('17 replay checks and 204 invalid records passed')
+const { placement } = await import('./ads.mjs')
+const campaign = {
+  name: 'テスト & テスト',
+  url: 'https://example.org/',
+  start: '2026-12-01',
+  end: '2026-12-31',
+}
+assert.equal(placement({}), '')
+assert.match(placement(campaign), /テスト &amp; テスト/)
+assert.throws(() => placement({ ...campaign, end: '2026-12-00' }))
+assert.throws(() => placement({ ...campaign, url: 'http://example.org/' }))
