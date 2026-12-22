@@ -47,7 +47,7 @@ function page(slug, title, desc, content, art = 'yoidama', game = null) {
 <meta property="og:description" content="${desc}"><meta property="og:image" content="${img}">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#f7f8fc">
 <link rel="preload" href="/games/art/jp.woff2?v=3" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/games/style.css?v=3">
+<link rel="stylesheet" href="/games/style.css?v=${slug === 'yoidama/' ? 4 : 3}">
 ${game ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'VideoGame', name: game[1], description: desc, genre: game[2], playMode: 'SinglePlayer', url, image: img, gamePlatform: 'Web browser', inLanguage: 'ja', isAccessibleForFree: true })}</script>` : ''}
 <script type="module" src="/games/ui.js?v=3"></script></head>
 <body><header><div class="wrap">${logo}<nav>

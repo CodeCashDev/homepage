@@ -497,9 +497,6 @@ canvas {
   padding: 3.3cqw 6cqw;
   width: 94%;
 }
-#result {
-  background: #ffffff;
-}
 .result-scores {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -892,6 +889,11 @@ article[data-id='yoidama'] h3 {
   border: 1px solid #fdde97;
   border-radius: 12px;
   box-shadow: none;
+}
+[data-game='yoidama'] #paused .sub {
+  background: #223148;
+  color: #ffe4ad;
+  border: 1px solid #ffda9555;
 }
 .helpLink {
   font-size: 4cqw;
