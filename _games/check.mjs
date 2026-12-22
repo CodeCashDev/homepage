@@ -197,6 +197,7 @@ for (const [id] of catalog) {
   }
   const record = { ...run.record(), day }
   assert(verified(id, record, day), id)
+  if (id !== 'yoidama') assert(run.round.highlight().length, id)
   for (const change of [
     { value: record.value + 1 },
     { value: -1 },
@@ -292,3 +293,71 @@ assert.equal(placement({}), '')
 assert.match(placement(campaign), /テスト &amp; テスト/)
 assert.throws(() => placement({ ...campaign, end: '2026-12-00' }))
 assert.throws(() => placement({ ...campaign, url: 'http://example.org/' }))
+
+const { challenge, invite, achievement } = await import('../games/challenge.js')
+for (const [id, , , , , unit] of catalog) {
+  const seed = daySeed(day, id)
+  const u = invite('https://www.codetas.com/games/' + id + '/', {
+    seed,
+    day,
+    value: 180,
+  })
+  assert.deepEqual(challenge(u.searchParams, seed), {
+    seed,
+    goal: 180,
+    daily: true,
+  })
+  assert.equal(challenge(u.searchParams, seed + 1).daily, false)
+  assert.equal(achievement(id, 0, unit).stars, '☆☆☆')
+  assert(achievement(id, 1000000, unit).title)
+}
+for (const params of [
+  '',
+  'seed=1',
+  'seed=1&goal=-1',
+  'seed=4294967296&goal=1',
+  'seed=1&goal=X',
+]) {
+  assert.equal(challenge(new URLSearchParams(params), 1), null)
+}
+// Holding across several cells must join intervening coffee beans.
+{
+  const { r, draw } = play('coffee')
+  const [, x, y] = draw().find(
+    ([op, , , radius]) => op === 'ellipse' && radius === 19,
+  )
+  r.tap(x, y)
+  r.move(360 - x, y)
+  assert.equal(draw().filter(([op]) => op === 'lineTo').length, 3)
+  r.move(x, y)
+  assert.equal(draw().filter(([op]) => op === 'lineTo').length, 1)
+}
+{
+  const { r, g, draw } = play('donuts')
+  const shown = () =>
+    draw().filter(([op, v]) => op === 'fillText' && typeof v === 'number')
+  const faces = shown()
+  assert.equal(faces.length, 12)
+  r.tap(82, 94)
+  g.t = 2
+  r.tick()
+  assert.equal(shown().length, 0)
+  for (let i = 1; i <= 6; i++)
+    for (const [, v, x, y] of faces) if (i === v) r.tap(x, y - 26)
+  assert(g.done && g.score === 1330)
+}
+{
+  const { r, draw } = play('candy')
+  const before = draw().filter(
+    ([op, , , radius]) => op === 'ellipse' && radius === 26,
+  )
+  r.tap(69, 116)
+  r.tap(290, 390)
+  assert.deepEqual(
+    draw().filter(([op, , , radius]) => op === 'ellipse' && radius === 26),
+    before,
+  )
+}
+console.log(
+  'Challenge links, milestones, drag, memory preview and reset passed',
+)

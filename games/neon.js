@@ -4,7 +4,10 @@ const lanes = [163, 317],
   lime = '#bfff4b',
   danger = '#ff3761'
 export function neon(g) {
-  let lane = 1,
+  let gems = 0,
+    crash = 0,
+    record = 0,
+    lane = 1,
     y = lanes[1],
     distance = 0,
     energy = 0,
@@ -52,11 +55,14 @@ export function neon(g) {
             g.finish('ゲートに衝突')
             return
           }
+          crash++
           bonus += 100
           announce('BREAK  +100')
           g.beep(230)
         } else {
           combo = Math.min(5, combo + 1)
+          gems++
+          record = Math.max(record, combo)
           bonus += 20 * combo
           g.beep(550 + combo * 80)
           announce('COMBO ×' + combo + '   +' + 20 * combo)
@@ -127,6 +133,15 @@ export function neon(g) {
     trail.forEach((v, i) =>
       box(47 - i * 4, v - 2, 5, 5, hot ? lime : cyan, 0, 0),
     )
+    const warning = items.some(
+      (i) =>
+        !i.done &&
+        i.wall &&
+        i.rail === lane &&
+        i.pos - distance > 74 &&
+        i.pos - distance < 175,
+    )
+    if (warning && !hot) label('!', 74, y - 29, 25, '#ffcc35')
     if (jet?.naturalWidth) c.drawImage(jet, -22, y - 16, 122, 29)
     else box(53, y - 8, 39, 16, cyan)
     if (hot) {
@@ -157,6 +172,7 @@ export function neon(g) {
       17,
       '#fff',
     )
+    if (hot) box(0, 54, (360 * (boost - g.t)) / 4, 5, lime, 0, 0)
     if (blink > g.t) label(notice, 180, 84, 19, lime)
     box(0, 383, 360, 38, ink, 0, 0)
     label(
@@ -171,5 +187,13 @@ export function neon(g) {
       hot ? lime : '#fff',
     )
   }
-  return { bg: ink, tap, tick, draw, limit: 60 }
+  return {
+    bg: ink,
+    tap,
+    tick,
+    draw,
+    limit: 60,
+    highlight: () =>
+      'ダイヤ ' + gems + '個　突破 ' + crash + '回　最大 ×' + record,
+  }
 }

@@ -1,10 +1,20 @@
-import { today, get, set, track, beep } from './ui.js?v=3'
-import { createRun, daySeed, hz, verified, continueRun } from './replay.js?v=3'
-import { c, background } from './paint.js?v=2'
+import { today, get, set, track, beep } from './ui.js?v=5'
+import { createRun, daySeed, hz, verified, continueRun } from './replay.js?v=5'
+import {
+  achievement,
+  challenge,
+  invite,
+  comparison,
+  downloadCard,
+} from './challenge.js?v=5'
+import { c, background, label, box, dot, ink, gold } from './paint.js?v=2'
 const $ = (s) => document.querySelector(s)
 const machine = $('#machine'),
   { game: id, unit } = machine.dataset
-const daily = new URLSearchParams(location.search).get('daily') === '1'
+const params = new URLSearchParams(location.search)
+const duel = challenge(params, daySeed(today(), id))
+const daily = duel ? duel.daily : params.get('daily') === '1'
+const friend = duel && !daily
 const mode = $('#mode'),
   canvas = $('canvas')
 let state = 'intro',
@@ -15,11 +25,15 @@ let state = 'intro',
   pointer,
   remainder = 0
 const festival = id === 'yoidama'
-const saveKey = daily ? 'autosave.daily3' : 'autosave.free3'
+const saveKey = friend
+  ? 'autosave.duel'
+  : daily
+    ? 'autosave.daily3'
+    : 'autosave.free3'
 let renderFestival, hover, armSound, makeView
 if (festival) {
   const [visual, audio] = await Promise.all([
-    import('./yoidama/view.js'),
+    import('./yoidama/view.js?v=5'),
     import('./yoidama/sound.js'),
   ])
   armSound = audio.armSound
@@ -74,7 +88,7 @@ if (festival) {
   for (const el of document.querySelectorAll('.helpLink'))
     el.onclick = () => $('#help').showModal()
   const pending = continueRun(get(saveKey), daily ? today() : null)
-  if (pending) {
+  if (pending && (!friend || pending.record().seed === duel.seed)) {
     $('#continue').hidden = false
     $('#continue').textContent =
       '続きから　' + pending.round.view.turn + ' / 100 玉'
@@ -103,19 +117,43 @@ function save() {
   if (daily) record.day = day
   set(saveKey, record)
 }
-const key = daily ? 'daily2.' + id : 'best2.' + id
+const key = friend ? 'duel.' + id : daily ? 'daily2.' + id : 'best2.' + id
 const events = (name, extra = {}) =>
-  track(name, { game_id: id, mode: daily ? 'daily' : 'free', ...extra })
-mode.textContent = daily ? '日替わり挑戦中　通常に戻る' : '今日のチャレンジ'
+  track(name, {
+    game_id: id,
+    via_challenge: duel ? 'yes' : 'no',
+    mode: friend ? 'duel' : daily ? 'daily' : 'free',
+    ...extra,
+  })
+mode.textContent = duel
+  ? '通常に戻る'
+  : daily
+    ? '日替わり挑戦中　通常に戻る'
+    : '今日のチャレンジ'
 mode.onclick = () => {
-  location.search = daily ? '' : 'daily=1'
+  location.search = duel || daily ? '' : 'daily=1'
 }
 if (daily)
   for (const el of document.querySelectorAll('.pblabel'))
     el.textContent = '日替ベスト'
 const score = (n) => (n == null ? '—' : n.toLocaleString('ja-JP') + unit)
-const readBest = () =>
-  verified(id, get(key), daily ? day || today() : null)?.value
+const readBest = () => {
+  const raw = get(key)
+  if (friend && raw?.seed !== duel.seed) return
+  return verified(id, raw, daily ? day || today() : null)?.value
+}
+function target(value) {
+  if (!duel) return
+  $('#duel').hidden = false
+  $('#duel').textContent =
+    value == null
+      ? '同じ条件で挑戦　目標 ' + score(duel.goal)
+      : comparison(value, duel.goal, score)
+}
+if (friend)
+  for (const el of document.querySelectorAll('.pblabel'))
+    el.textContent = '挑戦ベスト'
+target()
 function personal() {
   $('#personal').textContent = score(readBest())
 }
@@ -140,7 +178,8 @@ function finish() {
       ' 回達成' +
       (top === 7 ? '　大輪開花！' : '')
     set(saveKey, null)
-  }
+  } else $('#summary').textContent = run.round.highlight()
+  target(run.g.score)
   panel('result')
   beep(720, 0.35)
   const record = run.record()
@@ -152,8 +191,11 @@ function finish() {
   const saved = ok && (!improved || set(key, record))
   const high = improved && saved ? value : best
   $('#score').textContent = $('#total').textContent = score(value)
+  const badge = achievement(id, value, unit)
+  $('#badge').textContent = badge.label
   $('#message').textContent = run.end
   $('#high').textContent = score(high)
+  const bestLabel = friend ? '挑戦ベスト' : daily ? '日替ベスト' : '自己ベスト'
   $('#record').textContent = !ok
     ? '記録を確認できませんでした'
     : !saved
@@ -161,41 +203,88 @@ function finish() {
       : best == null
         ? '初記録！'
         : improved
-          ? '自己ベスト更新！ ＋' + score(value - best)
+          ? bestLabel + '更新！ ＋' + score(value - best)
           : best === value
-            ? '自己ベストタイ！'
-            : '自己ベストまで あと' + score(best - value)
+            ? bestLabel + 'タイ！'
+            : bestLabel + 'まで あと' + score(best - value)
   $('#record').classList.toggle('new', !!saved && improved)
   const share = $('#share')
+  let shared = false
+  function intent(method) {
+    if (!shared) events('share_intent', { method, score: value })
+    shared = true
+  }
+  share.onclick = () => {
+    intent('x')
+    events('share', { score: value, method: 'x' })
+  }
   share.hidden = !ok
+  $('#manual').hidden = true
+  $('#tools').hidden = !ok
   if (ok) {
     const title = $('h1').textContent
-    const url = new URL(location.origin + location.pathname)
-    if (daily) url.searchParams.set('daily', '1')
+    const link = invite(location.origin + location.pathname, record)
+    const detail = $('#summary').textContent
+    const text =
+      [
+        badge.stars + (badge.title ? ' ' + badge.title : ''),
+        '「' +
+          title +
+          '」で' +
+          score(value) +
+          '！' +
+          (daily ? '（' + day + '）' : ''),
+        detail,
+        high == null
+          ? ''
+          : bestLabel +
+            (improved && best != null && saved ? '更新！ ' : ' ') +
+            score(high),
+        (duel ? comparison(value, duel.goal, score) + ' ' : '') +
+          '同じ条件で挑戦してみて！',
+      ]
+        .filter(Boolean)
+        .join('\n') + '\n'
+    const copy = $('#copy'),
+      picture = $('#picture')
+    copy.textContent = '挑戦リンクをコピー'
+    picture.textContent = '結果画像を保存'
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(link.href)
+        copy.textContent = 'コピーしました'
+      } catch {
+        const input = $('#manual')
+        input.value = link.href
+        input.hidden = false
+        input.select()
+        copy.textContent = 'リンクを選択中'
+      }
+      intent('link')
+      events('challenge_link', { score: value })
+    }
+    picture.onclick = async () => {
+      try {
+        await downloadCard({
+          id,
+          title,
+          score: score(value),
+          detail,
+          day: record.day,
+          link,
+          badge,
+          cover: $('#intro img'),
+        })
+        intent('image')
+        events('save_result', { score: value })
+      } catch {
+        picture.textContent = '画像保存を再試行'
+      }
+    }
+    const url = new URL(link)
     url.searchParams.set('utm_source', 'x')
     url.searchParams.set('utm_medium', 'social')
     url.searchParams.set('utm_campaign', 'score_' + id)
-    const text =
-      '「' +
-      title +
-      '」で' +
-      score(value) +
-      '！' +
-      (daily ? '（' + day + ' 日替わり）' : '') +
-      (high == null
-        ? ''
-        : '\n' +
-          (daily ? '日替ベスト' : '自己ベスト') +
-          (best != null && improved && saved
-            ? 'を' + score(high) + 'に更新！'
-            : 'は' + score(high))) +
-      (festival
-        ? '\n最大' +
-          run.round.view.bestChain +
-          '連鎖！ お題を' +
-          run.round.view.orders +
-          '回達成。\n'
-        : '\nこの記録を超えられる？\n')
     share.href =
       'https://x.com/intent/tweet?' +
       new URLSearchParams({
@@ -229,6 +318,35 @@ function advance(now) {
   }
   if (run.end) finish()
 }
+// Visual feedback never consumes the run's random stream.
+const pops = []
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+function drawPops(t) {
+  while (pops.length && t - pops[0].t > 0.58) pops.shift()
+  for (const p of pops) {
+    const f = (t - p.t) / 0.58
+    const w = 22 + 16 * p.text.length,
+      x = Math.max(w / 2 + 3, Math.min(357 - w / 2, p.x)),
+      y = Math.max(19, p.y - (reduced ? 0 : 34 * f))
+    c.save()
+    c.globalAlpha = Math.min(1, (1 - f) * 4)
+    if (!reduced)
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3,
+          d = 18 + f * 36
+        dot(
+          x + Math.cos(a) * d,
+          y + Math.sin(a) * d,
+          4 * (1 - f),
+          i % 2 ? gold : '#fff',
+          1,
+        )
+      }
+    box(x - w / 2, y - 14, w, 28, p.bad ? '#ad2147' : ink, 11, 0)
+    label(p.text, x, y, 15, p.bad ? '#fff' : '#fff172')
+    c.restore()
+  }
+}
 function frame() {
   if (state !== 'playing') return
   advance(performance.now())
@@ -239,6 +357,7 @@ function frame() {
     else {
       background(round.bg)
       round.draw()
+      drawPops(g.t)
     }
     c.restore()
     raf = requestAnimationFrame(frame)
@@ -262,7 +381,10 @@ function resume() {
   frame()
 }
 function start() {
-  const retry = state !== 'intro'
+  if (duel && daily && daySeed(today(), id) !== duel.seed)
+    return location.reload()
+  target()
+  const previous = state
   day = today()
   if (festival) {
     set(saveKey, null)
@@ -272,14 +394,29 @@ function start() {
   }
   run = createRun(
     id,
-    daily ? daySeed(day, id) : crypto.getRandomValues(new Uint32Array(1))[0],
+    duel?.seed ??
+      (daily
+        ? daySeed(day, id)
+        : crypto.getRandomValues(new Uint32Array(1))[0]),
     beep,
     festival,
   )
+  pops.length = 0
+  run.g.pop = (text, x, y, bad = false) => {
+    pops.push({ text, x, y, bad, t: run.g.t })
+    if (pops.length > 4) pops.shift()
+  }
   remainder = 0
   personal()
   beep()
-  events(retry ? 'game_retry' : 'game_start')
+  events(
+    previous === 'result'
+      ? 'game_retry'
+      : previous === 'paused'
+        ? 'game_restart'
+        : 'game_start',
+  )
+  if (previous === 'intro' && duel) events('challenge_start')
   resume()
 }
 function pause() {
@@ -345,7 +482,6 @@ canvas.onlostpointercapture =
       }
     }
 canvas.oncontextmenu = (e) => e.preventDefault()
-$('#share').onclick = () => events('share', { score: run.g.score, method: 'x' })
 
 if (festival) {
   window.addEventListener('pagehide', save)
