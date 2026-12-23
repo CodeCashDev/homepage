@@ -151,12 +151,11 @@ h1 img {
   background: var(--gold);
   transform: rotate(45deg);
 }
-.gallery, #battle {
+#world, #battle {
   position: relative;
   padding: clamp(60px, 5vw, 94px) 0 85px;
-  background: radial-gradient(ellipse at 50% 60%, #1e4275, transparent 68%);
 }
-.gallery::before, #battle::before {
+#world::before, #battle::before {
   content: "";
   position: absolute;
   left: 0;
@@ -168,87 +167,18 @@ h1 img {
 }
 .label { color: var(--gold); font: 14px Georgia, serif; letter-spacing: .28em; padding-left: .28em }
 h2, .mast h1 { font-size: clamp(30px, 3.2vw, 48px); letter-spacing: .05em; margin: 12px 0 17px }
-.gallery > p, .modes { letter-spacing: .05em; color: #e1ebff }
-.cards {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1.3%;
-  margin: 56px auto 38px;
-  max-width: 1310px;
+.story p, .modes { letter-spacing: .05em; color: #e1ebff }
+#world {
+  background: linear-gradient(90deg, transparent 12%, var(--night) 59%),
+    url(art/world.webp) left 22% / 62% auto no-repeat;
 }
-.cards button {
-  position: relative;
-  width: 17.5%;
-  border: 1px solid #ffe2a3;
-  border-radius: 8px;
-  background: var(--night);
-  box-shadow: 0 8px 32px #0007;
-  transition: transform .28s, box-shadow .28s;
-}
-.cards img { border-radius: inherit; aspect-ratio: 3/4; object-fit: cover }
-.cards button::after {
-  content: "";
-  position: absolute;
-  inset: 4px;
-  border: 1px solid #ffeaab8c;
-  border-radius: 4px;
-}
-.cards span:not([hidden]) {
-  display: block;
-  position: absolute;
-  inset: auto 0 0;
-  background: linear-gradient(transparent, #01091dc9 48%, #01091df5);
-  padding: 20% 0 19%;
-  border-radius: inherit;
+.story { margin-left: 45%; padding: 16px 4vw 8px 0; line-height: 2.1 }
+.story p { font-size: clamp(14px, 1.3vw, 18px) }
+.story h3 {
+  margin: 26px auto 12px;
   color: var(--gold);
-  font-size: 13px;
-  letter-spacing: .12em;
+  font-size: clamp(20px, 1.9vw, 27px);
 }
-.cards strong { position: absolute; inset: auto 0 5%; font-size: min(1.45vw, 19px) }
-.cards button:nth-child(1) { transform: rotate(-5deg) translateY(6%) }
-.cards button:nth-child(2) { transform: rotate(-2deg) translateY(-1%) }
-.cards button:nth-child(3) { transform: translateY(-4%) }
-.cards button:nth-child(4) { transform: rotate(2deg) translateY(-1%) }
-.cards button:nth-child(5) { transform: rotate(5deg) translateY(6%) }
-.cards button:is(:hover,:focus-visible) {
-  z-index: 1;
-  transform: translateY(-6%) scale(1.08);
-  box-shadow: 0 0 32px #88c3ffaa;
-}
-.hint { font-size: 14px }
-dialog {
-  background: var(--night);
-  padding: 0;
-  border: 1px solid var(--gold);
-  border-radius: 8px;
-  width: min(90vw, 440px, 56vh);
-  color: white;
-}
-dialog::backdrop { background: #000819e6 }
-html:has(dialog[open]) { overflow: hidden }
-dialog button {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  border-radius: 50%;
-  background: #031130e6;
-  border: 1px solid var(--gold);
-  width: 44px;
-  height: 44px;
-}
-dialog button::before, dialog button::after {
-  content: "";
-  position: absolute;
-  inset: 50% 25% auto;
-  height: 2px;
-  transform: rotate(45deg);
-  background: white;
-}
-dialog button::after { transform: rotate(-45deg) }
-dialog div { padding: 18px 6% 24px }
-dialog h3 { font-size: 24px; margin: 8px auto }
-dialog p { text-align: left }
 #battle { background: linear-gradient(180deg, #071331e8, #071434de), url(art/castle.webp) center 36% / cover }
 .rules {
   margin: 46px auto 54px;
@@ -319,7 +249,6 @@ details p { padding-bottom: 22px }
   .elena { left: 78%; top: 13%; height: 92% }
   .slogan { font-size: 3.7vw }
   .genre { font-size: 1.75vw }
-  .cards span:not([hidden]) { font-size: 11px; padding-bottom: 18% }
 }
 @media (max-width: 740px) {
   :root { --header: 60px }
@@ -340,28 +269,24 @@ details p { padding-bottom: 22px }
   .status { font-size: 13px }
   .petals { left: 14%; top: 24%; width: 11vw }
   .petals::before { top: 42vw; left: 62vw }
-  .gallery, #battle { padding: 54px 0 60px }
+  #world, #battle { padding: 54px 0 60px }
   .label { font-size: 12px }
   h2 { font-size: 27px }
-  .gallery > p, .modes { font-size: clamp(12px, 3.4vw, 16px); letter-spacing: 0 }
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 10px;
-    width: min(94%, 530px);
-    margin: 28px auto 22px;
+  .modes { font-size: clamp(12px, 3.4vw, 16px); letter-spacing: 0 }
+  #world {
+    background: linear-gradient(0deg, var(--night) 0 calc(100% - 60vw), transparent calc(100% - 26vw)),
+      url(art/world.webp) center -24vw / 100% auto no-repeat;
+    padding-top: 47vw;
   }
-  .cards button:nth-child(n) { width: 100%; transform: none; grid-column: span 2 }
-  .cards button:nth-child(4) { grid-column: 2/span 2 }
-  .cards strong { font-size: clamp(10px, 2.7vw, 16px); letter-spacing: -.04em; bottom: 7% }
-  .cards span:not([hidden]) { font-size: 10px; padding-bottom: 21% }
+  .story { margin: 0; padding: 0 3%; text-shadow: 0 1px 6px var(--night) }
+  .story p { font-size: clamp(12px, 3.45vw, 16px); letter-spacing: 0 }
   .rules { flex-direction: column; gap: 28px; margin: 28px auto 36px }
   .crests { width: min(74%, 290px) }
   ol { width: 100%; max-width: 480px }
   li { padding-left: 41px }
   li::before { font-size: 24px }
   li h3 { font-size: 18px }
-  li p, article, dialog p { font-size: 15px }
+  li p, article { font-size: 15px }
   footer nav { font-size: 12px; gap: 4vw }
   article { padding: 32px 6% 56px }
 }
