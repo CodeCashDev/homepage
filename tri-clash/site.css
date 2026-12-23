@@ -1,0 +1,375 @@
+@font-face {
+  font-family: Shippori;
+  src: url(art/card-mincho.woff2) format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Zen;
+  src: url(art/japanese.woff2) format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+:root {
+  --gold: #f6d694;
+  --line: #d3ab6d85;
+  --serif: Shippori, 'Yu Mincho', serif;
+  --night: #061127;
+  --header: 76px;
+  color: #fff;
+  background: var(--night);
+  font: 500 16px/1.9 Zen, sans-serif;
+  text-align: center;
+  scroll-behavior: smooth;
+  line-break: strict;
+}
+* { box-sizing: border-box }
+body, p, h1, h2, h3, ol { margin: 0 }
+h1, h2, h3, strong { font: 800 1em/1.5 var(--serif) }
+a { text-decoration: none; color: inherit }
+a, button, summary { touch-action: manipulation; cursor: pointer }
+a:hover, [aria-current] { color: var(--gold) }
+button { padding: 0; color: inherit; font: inherit; border: 0; background: none }
+:focus-visible { outline: 3px solid #37bbf3; outline-offset: 4px }
+img { display: block; height: auto; max-width: 100% }
+header, nav, .brand, .action, .label, .status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+header {
+  position: absolute;
+  z-index: 2;
+  width: 100%;
+  height: var(--header);
+  padding: 0 max(5vw, (100vw - 1440px)/2);
+  justify-content: space-between;
+  background: linear-gradient(#040c20db, #07133280);
+  border-bottom: 1px solid var(--line);
+  text-shadow: 0 1px 4px #03091a;
+}
+.brand {
+  gap: 10px;
+  font: bold 22px Georgia, serif;
+  letter-spacing: .09em;
+  color: #fff1cc;
+}
+nav { gap: clamp(22px, 3vw, 56px); font-size: 15px; letter-spacing: .08em }
+nav a { padding-block: 10px }
+.hero {
+  height: clamp(680px, 54vw, 950px);
+  position: relative;
+  isolation: isolate;
+}
+.scene, .scene::before, .scene::after {
+  position: absolute;
+  inset: 0;
+}
+.scene {
+  z-index: -1;
+  overflow: hidden;
+  background: #0c2452 url(art/castle.webp) center 19% / cover no-repeat;
+}
+.scene::before {
+  content: "";
+  background:
+    linear-gradient(90deg, #020c21cc, #09143896 32%, transparent 65%),
+    linear-gradient(0deg, #061028a8, transparent 60%);
+}
+.elena {
+  position: absolute;
+  height: 100%;
+  max-width: none;
+  width: auto;
+  top: 8%;
+  left: 73%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 0 18px #fff1d666);
+  mask-image: linear-gradient(90deg, transparent, black 13% 95%, transparent),
+              linear-gradient(0deg, transparent, black 23%);
+  mask-composite: intersect;
+}
+.scene::after {
+  content: "";
+  background: linear-gradient(0deg, var(--night), transparent 14%);
+}
+.petals, .petals::before, .petals::after {
+  position: absolute;
+  background: url(art/petals.webp) 50% 9% / 300% auto no-repeat;
+  width: 5.5vw;
+  aspect-ratio: 1.5;
+}
+.petals { left: 52%; top: 35%; transform: rotate(-14deg); filter: drop-shadow(0 0 7px #fff5) }
+.petals::before, .petals::after { content: "" }
+.petals::before { left: 26vw; top: 26vw; transform: rotate(79deg) scale(1.4); filter: blur(1.8px) }
+.petals::after { left: -52vw; top: 4vw; transform: rotate(53deg) scale(.72) }
+.intro {
+  position: absolute;
+  width: min(43%, 740px);
+  left: 7%;
+  top: 54%;
+  transform: translateY(-50%);
+  text-shadow: 0 2px 6px #03091f, 0 0 16px #081332;
+}
+h1 img {
+  width: 90%;
+  margin: 0 auto;
+  filter: drop-shadow(0 6px 18px #0006);
+}
+.slogan {
+  margin: clamp(20px, 2vw, 34px) 0 7px;
+  padding-left: .5em;
+  font: 800 clamp(32px, 3.45vw, 60px)/1.5 var(--serif);
+  letter-spacing: .04em;
+}
+.genre { font-size: clamp(15px, 1.28vw, 21px); letter-spacing: .075em }
+.action {
+  position: relative;
+  gap: 18px;
+  margin: clamp(26px, 2.6vw, 44px) auto 17px;
+  width: clamp(235px, 18vw, 320px);
+  min-height: 58px;
+  font: 800 19px var(--serif);
+  color: #21192a;
+  background: linear-gradient(#fff1c1, #eabe71);
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
+  text-shadow: 0 1px 1px #fff9;
+  transition: filter .2s, transform .2s;
+}
+.action::before {
+  content: "";
+  position: absolute;
+  inset: 4px 13px;
+  border-block: 1px solid #896135a8;
+}
+.action:hover { color: #241829; filter: brightness(1.12); transform: translateY(-2px) }
+.status { gap: 12px; font-size: 14px; letter-spacing: .12em }
+.status::before, .status::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+.gallery, #battle {
+  position: relative;
+  padding: clamp(60px, 5vw, 94px) 0 85px;
+  background: radial-gradient(ellipse at 50% 60%, #1e4275, transparent 68%);
+}
+.gallery::before, #battle::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -27px;
+  height: 54px;
+  background: url(art/star.svg) center / contain no-repeat,
+    linear-gradient(90deg, transparent, var(--line) 25%, var(--gold) 47%, transparent 47% 53%, var(--gold) 53%, var(--line) 75%, transparent) center / 100% 1px no-repeat;
+}
+.label { color: var(--gold); font: 14px Georgia, serif; letter-spacing: .28em; padding-left: .28em }
+h2, .mast h1 { font-size: clamp(30px, 3.2vw, 48px); letter-spacing: .05em; margin: 12px 0 17px }
+.gallery > p, .modes { letter-spacing: .05em; color: #e1ebff }
+.cards {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.3%;
+  margin: 56px auto 38px;
+  max-width: 1310px;
+}
+.cards button {
+  position: relative;
+  width: 17.5%;
+  border: 1px solid #ffe2a3;
+  border-radius: 8px;
+  background: var(--night);
+  box-shadow: 0 8px 32px #0007;
+  transition: transform .28s, box-shadow .28s;
+}
+.cards img { border-radius: inherit; aspect-ratio: 3/4; object-fit: cover }
+.cards button::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid #ffeaab8c;
+  border-radius: 4px;
+}
+.cards span:not([hidden]) {
+  display: block;
+  position: absolute;
+  inset: auto 0 0;
+  background: linear-gradient(transparent, #01091dc9 48%, #01091df5);
+  padding: 20% 0 19%;
+  border-radius: inherit;
+  color: var(--gold);
+  font-size: 13px;
+  letter-spacing: .12em;
+}
+.cards strong { position: absolute; inset: auto 0 5%; font-size: min(1.45vw, 19px) }
+.cards button:nth-child(1) { transform: rotate(-5deg) translateY(6%) }
+.cards button:nth-child(2) { transform: rotate(-2deg) translateY(-1%) }
+.cards button:nth-child(3) { transform: translateY(-4%) }
+.cards button:nth-child(4) { transform: rotate(2deg) translateY(-1%) }
+.cards button:nth-child(5) { transform: rotate(5deg) translateY(6%) }
+.cards button:is(:hover,:focus-visible) {
+  z-index: 1;
+  transform: translateY(-6%) scale(1.08);
+  box-shadow: 0 0 32px #88c3ffaa;
+}
+.hint { font-size: 14px }
+dialog {
+  background: var(--night);
+  padding: 0;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  width: min(90vw, 440px, 56vh);
+  color: white;
+}
+dialog::backdrop { background: #000819e6 }
+html:has(dialog[open]) { overflow: hidden }
+dialog button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border-radius: 50%;
+  background: #031130e6;
+  border: 1px solid var(--gold);
+  width: 44px;
+  height: 44px;
+}
+dialog button::before, dialog button::after {
+  content: "";
+  position: absolute;
+  inset: 50% 25% auto;
+  height: 2px;
+  transform: rotate(45deg);
+  background: white;
+}
+dialog button::after { transform: rotate(-45deg) }
+dialog div { padding: 18px 6% 24px }
+dialog h3 { font-size: 24px; margin: 8px auto }
+dialog p { text-align: left }
+#battle { background: linear-gradient(180deg, #071331e8, #071434de), url(art/castle.webp) center 36% / cover }
+.rules {
+  margin: 46px auto 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(88%, 960px);
+}
+.crests {
+  width: 39%;
+  aspect-ratio: 340/315;
+  position: relative;
+  background: radial-gradient(closest-side, #3e75c699, transparent);
+}
+.crests svg { width: 100% }
+.crests img { position: absolute; width: 30%; filter: drop-shadow(0 5px 9px #0009) }
+.crests img:first-of-type { left: 35%; top: 0 }
+.crests img:nth-of-type(2) { right: 0; bottom: 5% }
+.crests img:nth-of-type(3) { left: 0; bottom: 5% }
+.crests img:last-child { left: 39%; top: 45%; width: 22% }
+ol { width: 52%; text-align: left; padding: 0; list-style: none; counter-reset: rule }
+li { position: relative; padding-left: 56px; counter-increment: rule }
+li + li { margin-top: 24px }
+li::before { content: counter(rule, decimal-leading-zero); font: italic 30px Georgia, serif; position: absolute; left: 0; color: var(--gold) }
+li h3 { font-size: 22px; color: #ffecbc; margin-bottom: 6px }
+li p { font-size: 15px }
+.modes { border-top: 1px solid var(--line); width: min(90%, 820px); margin: auto; padding-top: 28px }
+footer { border-top: 1px solid var(--line); padding: 38px 0; color: #eef2ff }
+footer img { margin: auto }
+footer nav { margin-block: 16px; font-size: 14px }
+footer small { letter-spacing: .08em; color: var(--gold) }
+.mast {
+  padding: calc(var(--header) + 52px) 0 50px;
+  background: linear-gradient(#06132c88, #06132cce), url(art/castle.webp) center 26% / cover;
+}
+.mast h1 { font-size: clamp(21px, 5vw, 40px); margin-bottom: 8px }
+.mast p { font-size: 14px }
+.info main { background: #faf8f3 }
+article {
+  margin: auto;
+  max-width: 760px;
+  color: #182744;
+  text-align: left;
+  padding: 48px 5% 80px;
+  box-sizing: content-box;
+  overflow-wrap: anywhere;
+  line-height: 2;
+}
+article h2 {
+  font-size: clamp(20px, 4vw, 26px);
+  border-bottom: 1px solid #c29f69;
+  padding-bottom: 10px;
+  margin: 1.65em 0 .7em;
+}
+article a { text-underline-offset: 4px; text-decoration: underline; color: #165394 }
+article a:hover { color: #744517 }
+article p + p { margin-top: 1em }
+article .email { font-size: 1.25em }
+summary { padding: 18px 32px 18px 0; position: relative; list-style: none; font-weight: bold }
+summary::-webkit-details-marker { display: none }
+summary::after { content: "+"; position: absolute; right: 0; color: #755423; font-size: 23px; line-height: 1.4 }
+details[open] summary::after { content: "−" }
+details { border-bottom: 1px solid #d9cdb9 }
+details p { padding-bottom: 22px }
+@media (max-width: 970px) {
+  .hero { height: 600px }
+  .intro { width: 50%; left: 2% }
+  .elena { left: 78%; top: 13%; height: 92% }
+  .slogan { font-size: 3.7vw }
+  .genre { font-size: 1.75vw }
+  .cards span:not([hidden]) { font-size: 11px; padding-bottom: 18% }
+}
+@media (max-width: 740px) {
+  :root { --header: 60px }
+  header { padding-inline: 4% }
+  .brand { font-size: 15px; letter-spacing: .03em; gap: 5px }
+  .brand img { width: 26px }
+  nav { font-size: 12px; gap: 4vw; letter-spacing: 0 }
+  .hero { height: clamp(662px, 163vw, 880px) }
+  .scene { background-size: 118% auto; background-position: center 0 }
+  .scene::before { background: linear-gradient(180deg, transparent 35%, var(--night) 90%) }
+  .elena { left: 52%; top: 8%; height: 66% }
+  .scene::after { background: linear-gradient(0deg, var(--night) 3%, #081932eb 27%, #071434b8 38%, transparent 55%) }
+  .intro { width: 100%; left: 0; top: auto; bottom: 7%; transform: none }
+  h1 img { width: min(76%, 390px) }
+  .slogan { margin: 10px auto 2px; font-size: clamp(25px, 6.6vw, 34px) }
+  .genre { font-size: clamp(12px, 3.4vw, 16px); letter-spacing: .04em }
+  .action { min-height: 50px; width: 205px; font-size: 17px; margin: 20px auto 9px }
+  .status { font-size: 13px }
+  .petals { left: 14%; top: 24%; width: 11vw }
+  .petals::before { top: 42vw; left: 62vw }
+  .gallery, #battle { padding: 54px 0 60px }
+  .label { font-size: 12px }
+  h2 { font-size: 27px }
+  .gallery > p, .modes { font-size: clamp(12px, 3.4vw, 16px); letter-spacing: 0 }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    width: min(94%, 530px);
+    margin: 28px auto 22px;
+  }
+  .cards button:nth-child(n) { width: 100%; transform: none; grid-column: span 2 }
+  .cards button:nth-child(4) { grid-column: 2/span 2 }
+  .cards strong { font-size: clamp(10px, 2.7vw, 16px); letter-spacing: -.04em; bottom: 7% }
+  .cards span:not([hidden]) { font-size: 10px; padding-bottom: 21% }
+  .rules { flex-direction: column; gap: 28px; margin: 28px auto 36px }
+  .crests { width: min(74%, 290px) }
+  ol { width: 100%; max-width: 480px }
+  li { padding-left: 41px }
+  li::before { font-size: 24px }
+  li h3 { font-size: 18px }
+  li p, article, dialog p { font-size: 15px }
+  footer nav { font-size: 12px; gap: 4vw }
+  article { padding: 32px 6% 56px }
+}
+@media (max-width: 370px) {
+  .brand img { display: none }
+  nav, footer nav { font-size: 11px; gap: 3vw }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto }
+  * { transition: none !important }
+}
