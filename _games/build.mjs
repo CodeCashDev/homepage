@@ -10,6 +10,10 @@ const partner = placement(JSON.parse(read('_games/partner.json', 'utf8')))
 const base = 'https://www.codetas.com/games/',
   brand = 'スキマプレイ'
 const paths = {
+  arrow: 'M4 12h16m-7-7 7 7-7 7',
+  close:'M5 5 19 19M19 5 5 19',
+  pause: 'M8 5v14M16 5v14',
+  clip: 'M4 5h16v14H4zM10 9l5 3-5 3z',
   heart: 'M12 21 3.6 12.6C-3 5.5 6 0 12 6.7 18 0 27 5.5 20.4 12.6Z',
   grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   cup: 'M7 3h10v7a5 5 0 0 1-10 0zM7 5H2q0 7 5 7m10-7h5q0 7-5 7m-5 3v6m-4 0h8',
@@ -22,19 +26,18 @@ const paths = {
 }
 const icon = (k) =>
   `<svg class="i ${k}" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]}"/></svg>`
-const go = (slug, text) =>
-  `<a class="primary" href="/games/${slug}/">${icon('play')}${text}</a>`
-const logo = `<a class="logo" href="/games/"><img src="/games/art/logo.svg?v=2" width="50" height="50" alt=""><span>${brand}</span></a>`
-const card = ([id, name, , , , unit]) =>
-  `<article data-id="${id}" data-unit="${unit}"><a href="/games/${id}/"><img src="/games/covers/${id}.webp?v=5" alt="" width="768" height="448"><div><h3>${name}</h3><small class="best" hidden></small></div></a><button class="like" aria-label="${name}のお気に入りを切り替え" aria-pressed="false">${icon('heart')}</button></article>`
-// Standalone pages keep their own layout and game loop.
-const gallery = [...standalone, ...catalog]
-const urls = standalone.map(([id]) => base + id + '/')
+const logo = `<a class="logo" href="/games/"><img src="/games/art/logo.svg?v=6" width="38" height="34" alt=""><span>${brand}</span></a>`
+const card = ([id, name, , , , unit], i) =>
+  `<article data-id="${id}" data-unit="${unit}"><a href="/games/${id}/"><div class="cover"><img src="/games/covers/${id}.webp?v=6" alt="" width="506" height="334" loading="${i<3?'eager':'lazy'}"></div><div class="meta"><h3>${name}</h3><small class="best" hidden></small></div></a><button class="like" aria-label="${name}のお気に入りを切り替え" aria-pressed="false">${icon('heart')}</button></article>`
+// Standalone games manage their own pages and scores. Keep the three
+// featured releases together without rebuilding the standalone pages.
+const gallery=[...catalog.slice(0,3), ...standalone, ...catalog.slice(3)]
+const urls=standalone.map(([id])=>base+id+'/')
 const pitch =
   '<a class="sponsor" href="/games/partners/">広告掲載・ゲーム制作のご相談 ↗</a>'
-function page(slug, title, desc, content, art = 'yoidama', game = null) {
+function page(slug, title, desc, content, art = 'haul', game = null) {
   const url = base + slug,
-    img = base + 'covers/' + art + '.webp?v=5'
+    img = base + 'covers/' + art + '.webp?v=6'
   urls.push(url)
   mkdirSync('games/' + slug, { recursive: true })
   write(
@@ -43,18 +46,19 @@ function page(slug, title, desc, content, art = 'yoidama', game = null) {
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${title} | CodeTas</title><meta name="description" content="${desc}">
-<link rel="canonical" href="${url}"><link rel="icon" href="/games/art/logo.svg?v=2">
+<link rel="canonical" href="${url}"><link rel="icon" href="/games/art/logo.svg?v=6">
 <meta property="og:type" content="website"><meta property="og:url" content="${url}">
 <meta property="og:site_name" content="${brand}"><meta property="og:title" content="${title}">
 <meta property="og:description" content="${desc}"><meta property="og:image" content="${img}">
-<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#f7f8fc">
-<link rel="preload" href="/games/art/jp.woff2?v=5" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/games/style.css?v=5">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#101317">
+<link rel="preload" href="/games/art/jp.woff2?v=6" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/showcase.css?v=6"><link rel="stylesheet" href="/games/style.css?v=6">
+${!slug?'<script src="/assets/showcase.js?v=6" defer></script>':''}
 ${game ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'VideoGame', name: game[1], description: desc, genre: game[2], playMode: 'SinglePlayer', url, image: img, gamePlatform: 'Web browser', inLanguage: 'ja', isAccessibleForFree: true })}</script>` : ''}
-<script type="module" src="/games/ui.js?v=5${slug ? "" : "-iiwake"}"></script></head>
-<body><header><div class="wrap">${logo}<nav>
-<a href="/games/#list">${icon('grid')}<span>ゲーム一覧</span></a><a href="/games/#likes">${icon('heart')}<span>お気に入り</span></a>
-<a href="/games/#records">${icon('cup')}<span>自己ベスト</span></a>
+<script type="module" src="/games/ui.js?v=6"></script></head>
+<body class="${game?'game':slug?'document':'catalog'}"><header><div class="wrap">${logo}<nav aria-label="メニュー">
+<a href="/games/#list" aria-label="ゲーム一覧">${icon('grid')}<span>ゲーム一覧</span></a><a href="/games/#likes" aria-label="お気に入り">${icon('heart')}<span>お気に入り</span></a>
+<a href="/games/#records" aria-label="自己ベスト">${icon('cup')}<span>自己ベスト</span></a>
 <button id="sound" aria-label="効果音" aria-pressed="false">${icon('sound')}${icon('mute')}</button>
 </nav></div></header>
 <main class="wrap">${content}</main>
@@ -64,15 +68,54 @@ ${game ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'htt
 </body></html>\n`,
   )
 }
+const keyboardHelp={
+  brake:'← → で強さを調整。Shift を押しながらで微調整。空白キーで次の駅へ。',
+  haul:'← → で移動、空白キーで落下、Z で回転、X でパス。Enter で出発し、空白キーを長押しして減速。',
+  guard:'矢印で移動し、空白キーで描画の開始・終了。Backspace で消去、Enter で防衛開始。',
+}
+const releases={
+  brake:[
+    '車内のコーヒーをこぼさず、終電を止めよう。',
+    '白い三角は停止線で止まるための目安。画面のどこでも左右に動かせます。右で強く、左で弱く。指を離しても強さは変わりません。',
+    '停止予測の黄色い印を中央の緑の範囲に合わせます。急な操作や止まる瞬間の衝撃で、コーヒーがこぼれます。',
+    '1駅1,000点満点で、停車位置とコーヒーの残量を採点。3駅目は残り15mで予測が消えます。',
+  ],
+  haul:[
+    '何個積んでも運賃は到着払い。',
+    '左右に動かし、指を離すと荷物が落ちます。荷物は回転でき、1個だけパスできます。',
+    '好きなところで出発。9個積むか、44秒経つと自動で出発します。',
+    '道中は長押しで減速します。使える時間は合計3.5秒。4つの段差を越え、届けた荷物の金額を競います。',
+  ],
+  guard:[
+    'たった一筆で、国宝を守り切れるか。',
+    '点線は石の軌道です。壺の周りに一筆で壁を描きます。金色のゲージが、あと引ける線の長さです。',
+    '何度でも描き直せます。「守る」を押すか14秒経つと石が動き出します。石を金の鈴へ跳ね返すと500万円加算。',
+    '短い線で無傷のまま守るほど高得点。全5室を終えるか、石が3回当たると終了です。',
+  ],
+}
+const premieres=['haul','brake','guard'].map(id=>catalog.find(entry=>entry[0]===id))
+const carousel=`<section class="hero" data-showcase aria-label="新作ゲーム" aria-roledescription="カルーセル">
+${premieres.map(([id,name,,desc],i)=>`<div class="scene${i?'':' current'}"${i?' inert aria-hidden="true"':''}>
+<img src="/assets/${id}.webp" width="1958" height="800" alt="" fetchpriority="${i?'low':'high'}">
+<div class="scene-copy"><strong>NEW RELEASE</strong><h2 class="scene-title">${name}</h2>
+<p>${desc}</p><div class="scene-actions"><a class="play-now" href="/games/${id}/">${icon('play')}今すぐ遊ぶ</a></div></div></div>`).join('')}
+<div class="slider-controls" hidden>
+<span class="current-no">01</span><div class="slide-index">${premieres.map(([,name],i)=>`<button aria-pressed="${!i}" aria-label="${name}"></button>`).join('')}</div>
+<span class="last-no">03</span><div class="slide-arrows">
+<button aria-label="前の作品" class="prev">${icon('arrow')}</button><button aria-label="次の作品" class="next">${icon('arrow')}</button>
+</div></div></section>`
+const clipDialog=`<dialog id="clip" aria-label="プレイのハイライト">
+<form method="dialog"><div><h2>ハイライト</h2><button aria-label="閉じる">${icon('close')}</button></div></form>
+<canvas id="clipScreen" width="720" height="1280"></canvas>
+<p id="clipStatus" role="status"></p>
+<div class="row"><button id="clipAgain" class="sub">もう一度再生</button><a id="saveClip" class="primary" hidden>動画を保存</a></div>
+</dialog>`
 page(
   '',
   brand + '｜無料で遊べるブラウザゲーム',
-  '登録不要で今すぐ遊べる無料のブラウザゲーム集。宵玉花火、ネオンシフトほか、スマホとPCに対応。',
+  '登録不要で今すぐ遊べる無料のブラウザゲーム集。終電ブレーキ、限界引越し、国宝防衛線ほか、スマホとPCに対応。',
   `
-<section class="hero">
-<img src="/games/covers/festival.webp" width="1536" height="1024" alt="夜空に弾ける花火と色とりどりの玉" fetchpriority="high">
-<div><b class="pick"><i></i> 新作</b><h1>宵玉花火</h1><p>${catalog[0][3]}</p>${go('yoidama', '今すぐ遊ぶ')}</div>
-</section>
+<h1 class="sr-only">スキマプレイ　無料ブラウザゲーム</h1>${carousel}
 <section id="list"><div class="listHead"><h2><span>ゲーム一覧</span> <small id="count">${gallery.length}</small></h2>
 <a class="daily" href="/games/yoidama/?daily=1">${icon('star')}今日のチャレンジ</a></div>
 <div class="grid">${gallery.map(card).join('')}</div>
@@ -88,6 +131,8 @@ const instructions = `<ol class="steps"><li>左右に動かし、離して落と
 <li>赤い線を2.5秒超えるか、100玉を使い切ると終了。一時停止から途中で得点を確定できます。上限は15分です。</li></ol>`
 catalog.forEach((game, i) => {
   const [id, name, cat, desc, how, unit] = game
+  const feature=Object.hasOwn(releases,id)
+  const tall=feature||id==='yoidama'
   const related = catalog
     .filter((g) => g !== game)
     .sort((a, b) => Number(b[2] === cat) - Number(a[2] === cat))
@@ -98,36 +143,40 @@ catalog.forEach((game, i) => {
     name + '｜' + brand,
     desc + ' ' + how,
     `
-<div class="crumb"><a href="/games/#list">${icon('back')} 一覧へ</a><button class="daily" id="mode">今日のチャレンジ</button></div>
+<div class="crumb"><a href="/games/#list" aria-label="ゲーム一覧">${icon('back')} 一覧へ</a><button class="daily" id="mode">今日のチャレンジ</button></div>
 <div class="playpage">
-<section id="machine" data-game="${id}" data-unit="${unit}">
-<div id="duel" hidden></div><div class="hud"><div>今回 <b id="score">0${unit}</b></div><div class="pb"><span class="pblabel">自己ベスト</span> <b id="personal">—</b></div><span id="time"></span>${id === 'yoidama' ? '<button id="chime" aria-label="効果音の切り替え" aria-pressed="false">' + icon('sound') + icon('mute') + '</button>' : ''}<button id="pause"  disabled aria-label="一時停止">Ⅱ</button></div>
-<div class="stage"><canvas width="720" height="${id === 'yoidama' ? 1080 : 840}" aria-label="${name}のゲーム画面"></canvas>
+<section id="machine" class="${tall?'tall':''}" data-state="intro" data-game="${id}" data-unit="${unit}">
+<div id="duel" hidden></div><div class="finish-heading"><img src="/games/covers/${id}.webp?v=6" alt=""><span>RESULT</span><b>${name}</b></div>
+<div class="hud"><div><span>今回の記録</span> <b id="score">0${unit}</b></div><div class="pb"><span class="pblabel">自己ベスト</span> <b id="personal">—</b></div><span id="time"></span>${tall ? '<button id="chime" aria-label="効果音の切り替え" aria-pressed="false">' + icon('sound') + icon('mute') + '</button>' : ''}<button id="pause"  disabled aria-label="一時停止">${icon('pause')}</button></div>
+<div class="stage"><canvas tabindex="0" width="720" height="${tall ? 1080 : 840}" aria-label="${name}のゲーム画面"></canvas>
 ${id === 'neon' ? '<img id="city" src="/games/art/city.png" hidden alt=""><img id="jet" src="/games/art/jet.png" hidden alt="">' : ''}
 ${
   id === 'yoidama'
     ? `<img id="river" alt="" hidden src="/games/yoidama/river.webp">
 <div class="panel" id="intro">
-<img class="poster" src="/games/covers/festival.webp" alt="">
+<img class="poster" src="/games/covers/yoidama.webp?v=6" alt="">
 <div class="introCopy"><small>よいだまはなび</small><h1>宵玉花火</h1>
 <p>同じ色の玉を合わせて、大きく育てる。<br>火薬が満ちたら、好きな色を夜空へ。</p></div>
 <button class="primary" id="start" disabled>${icon('play')}はじめる</button>
 <button class="load" hidden id="continue">続きから遊ぶ</button>
 <div class="bookRow"><button class="helpLink">遊び方</button><button class="bookLink"></button></div></div>`
-    : `<div class="panel" id="intro"><img src="/games/covers/${id}.webp?v=5" alt=""><h1>${name}</h1><p>${how}</p><button class="primary" id="start" disabled>${icon('play')}スタート</button></div>`
+    : `<div class="panel" id="intro"><img class="poster" src="/games/covers/${id}.webp?v=6" alt="" fetchpriority="high"><div class="introCopy"><h1>${name}</h1><p>${feature?desc:how}</p></div><button class="primary" id="start" disabled>${icon('play')}スタート</button></div>`
 }
 <div class="panel" id="paused" hidden><h2>一時停止中</h2><button class="primary" id="resume">続ける</button>${id === 'yoidama' ? '<button id="bank" class="sub">ここまでの得点で終える</button>' : ''}${id === 'yoidama' ? '<button class="helpLink">遊び方</button>' : ''}<button class="sub retry">やり直す</button></div>
 <div class="panel" aria-live="polite" id="result" hidden>
 <h2 id="message"></h2>
 <div class="result-scores"><div>今回の記録<strong id="total"></strong></div><div class="pb"><span class="pblabel">自己ベスト</span><strong id="high"></strong></div></div>
-<div class="rank"><span id="record"></span><b id="badge"></b></div><p id="summary"></p>${id === 'yoidama' ? '<button class="bookLink"></button>' : ''}<button class="primary retry">もう一度遊ぶ</button><a class="share" id="share" target="_blank" rel="noopener noreferrer">X で結果をシェア</a>
+<div class="rank"><span id="record"></span><b id="badge"></b></div>${feature?'<div id="breakdown"></div>':''}<p id="summary"></p>${id === 'yoidama' ? '<button class="bookLink"></button>' : ''}<button class="primary retry">もう一度遊ぶ</button><a class="share" id="share" target="_blank" rel="noopener noreferrer">X で結果をシェア</a>
+${feature?'<button class="clipButton" id="clipOpen" hidden>'+icon('clip')+'ハイライトを見る</button>':''}
 <div id="tools"><button id="copy">挑戦リンクをコピー</button><button id="picture">結果画像を保存</button></div>
 <input id="manual" readonly hidden aria-label="挑戦リンク">
 <a class="next" href="/games/${next[0]}/">次のゲーム　${next[1]} →</a>
 </div></div></section>
-<section class="guide"><h2>${name}</h2><p>${desc}</p><h3>遊び方</h3>${id === 'yoidama' ? instructions : `<p>${how}</p>`}</section></div>
+<section class="guide"><small>HOW TO PLAY</small><h2>${name}</h2><p>${feature?releases[id][0]:desc}</p>
+<h3>遊び方</h3>${feature?`<ol class="steps">${releases[id].slice(1).map(t=>`<li>${t}</li>`).join('')}</ol>`:id === 'yoidama' ? instructions : `<p>${how}</p>`}${feature?`<details class="keys"><summary>キーボード操作</summary><p>${keyboardHelp[id]}</p></details>`:''}</section></div>
+${feature?clipDialog:''}
 ${id === 'yoidama' ? `<dialog id="album"><h2>花火帳</h2><p>「打ち上げる」で選んだ色を集めよう。最後の一つは、最大の玉を作ると開く特別な花火。</p><div id="shelf"></div><form method="dialog"><button class="primary">閉じる</button></form></dialog><dialog id="help"><h2>宵玉花火の遊び方</h2>${instructions}<form method="dialog"><button class="primary">閉じる</button></form></dialog>` : ''}
-<h2>ほかのゲーム</h2><div class="grid">${related.map(card).join('')}</div>${pitch}`,
+<h2 class="related">ほかのゲーム</h2><div class="grid">${related.map(card).join('')}</div>${pitch}`,
     id,
     game,
   )
@@ -147,12 +196,12 @@ for (const [id, title, body] of [
   [
     'terms',
     '利用規約',
-    '<h2>遊び方と共有</h2><p>個人で無料で遊べます。結果画像はSNSなどで共有できます。挑戦リンクや画像のQRコードを開くと、同じ初期条件で遊べます。目標の得点はリンクに記載された値で、公式記録ではありません。</p><h2>お願い</h2><p>イラストやプログラムの無断転載・再配布、運営を妨げるアクセスはご遠慮ください。ゲームの更新・終了に伴い、記録が利用できなくなる場合があります。記録に金銭的な価値はありません。</p><h2>使用フォント</h2><p>Noto Sans JP と <a href="/games/yoidama/OFL.txt">Noto Serif JP</a> の一部を使用しています。<a href="/games/art/OFL.txt">SIL Open Font License</a></p>',
+    '<h2>遊び方と共有</h2><p>個人で無料で遊べます。結果画像やプレイ動画はSNSなどで共有できます。挑戦リンクや画像のQRコードを開くと、同じ初期条件で遊べます。目標の得点はリンクに記載された値で、公式記録ではありません。</p><h2>お願い</h2><p>イラストやプログラムの無断転載・再配布、運営を妨げるアクセスはご遠慮ください。ゲームの更新・終了に伴い、記録が利用できなくなる場合があります。記録に金銭的な価値はありません。</p><h2>使用フォント</h2><p><a href="/assets/outfit-OFL.txt">Outfit</a>、<a href="/assets/number-OFL.txt">Oswald</a>、Noto Sans JP と <a href="/games/yoidama/OFL.txt">Noto Serif JP</a> の一部を使用しています。<a href="/games/art/OFL.txt">SIL Open Font License</a></p>',
   ],
   [
     'privacy',
     'プライバシーポリシー',
-    '<p>CodeTas が運営するスキマプレイ（/games/ 以下）での情報の扱いです。</p><h2>ブラウザに保存する情報</h2><p>ベスト記録、その検算用と中断再開用のゲーム内の操作履歴、お気に入り、音と計測の設定はブラウザのローカルストレージに保存します。検算用の操作履歴はブラウザ内でのみ使用します。サイトデータを消去すると記録も削除されます。共有はご自身の操作で行います。挑戦リンクと結果画像のQRコードには、ゲームを再現するための初期値と目標の得点が含まれます。</p><h2>「その言い訳、通る？」について</h2><p>ひとりプレイと今日のお題の会話、手札、成績、試遊の集計はブラウザに保存します。設定からプレイデータをリセットできます。回答を運営に自動送信することはありません。友達対戦は別サイトで開き、対戦中の会話をサーバーに一時保存します。詳しくは<a href="https://uso-battle-r39x.auralblackbird32.chatgpt.site/privacy" rel="noreferrer">対戦サイトのプライバシーポリシー</a>をご覧ください。</p><h2>配信とアクセス解析</h2><p>ページの配信には <a href="https://docs.github.com/ja/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a> を使用し、配信元がIPアドレス等を扱います。許可を選んだ場合に限り、Google アナリティクスを読み込み、Cookie を使用して閲覧ページ、端末情報、ゲームの開始・終了・得点・共有操作などを Google に送信し、利用状況の把握とサービス改善に使います。下部の計測設定でいつでも変更できます。<a href="https://policies.google.com/technologies/partner-sites?hl=ja">Google による情報の利用</a></p><h2>お問い合わせ</h2><p>メールの情報はお問い合わせへの対応に利用します。連絡先は <a href="mailto:support@codetas.com">support@codetas.com</a> です。</p>',
+    '<p>CodeTas が運営するスキマプレイ（/games/ 以下）での情報の扱いです。</p><h2>ブラウザに保存する情報</h2><p>ベスト記録、その検算用と中断再開用のゲーム内の操作履歴、お気に入り、音と計測の設定はブラウザのローカルストレージに保存します。検算用の操作履歴はブラウザ内でのみ使用します。サイトデータを消去すると記録も削除されます。結果画像やプレイ動画はブラウザ内で作成します。カメラやマイクは使いません。共有はご自身の操作で行います。挑戦リンクと結果画像のQRコードには、ゲームを再現するための初期値と目標の得点が含まれます。</p><h2>「その言い訳、通る？」について</h2><p>ひとりプレイと今日のお題の会話、手札、成績、試遊の集計はブラウザに保存します。設定からプレイデータをリセットできます。回答を運営に自動送信することはありません。友達対戦は別サイトで開き、対戦中の会話をサーバーに一時保存します。詳しくは<a href="https://uso-battle-r39x.auralblackbird32.chatgpt.site/privacy" rel="noreferrer">対戦サイトのプライバシーポリシー</a>をご覧ください。</p><h2>配信とアクセス解析</h2><p>ページの配信には <a href="https://docs.github.com/ja/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a> を使用し、配信元がIPアドレス等を扱います。許可を選んだ場合に限り、Google アナリティクスを読み込み、Cookie を使用して閲覧ページ、端末情報、ゲームの開始・終了・得点・共有操作などを Google に送信し、利用状況の把握とサービス改善に使います。下部の計測設定でいつでも変更できます。<a href="https://policies.google.com/technologies/partner-sites?hl=ja">Google による情報の利用</a></p><h2>お問い合わせ</h2><p>メールの情報はお問い合わせへの対応に利用します。連絡先は <a href="mailto:support@codetas.com">support@codetas.com</a> です。</p>',
   ],
 ])
   page(

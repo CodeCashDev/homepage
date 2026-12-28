@@ -29,14 +29,7 @@ export function comparison(value, goal, format) {
       : '目標まであと ' + format(goal - value)
 }
 export async function downloadCard({
-  id,
-  title,
-  score,
-  detail,
-  day,
-  cover,
-  link,
-  badge,
+  id, title, score, detail, day, cover, link, badge, play, message, rows
 }) {
   const { qrcode } = await import('./vendor/qrcode.js')
   const canvas = document.createElement('canvas')
@@ -44,61 +37,66 @@ export async function downloadCard({
   canvas.height = 675
   await Promise.all([document.fonts.ready, cover.decode()])
   const c = canvas.getContext('2d')
-  c.fillStyle = '#151832'
-  c.fillRect(0, 0, 1200, 675)
-  function print(str, x, y, size, fill = '#ffffff', max = 1060) {
-    c.fillStyle = fill
-    c.font = '850 ' + size + 'px jp,sans-serif'
-    c.fillText(str, x, y, max)
+  c.fillStyle = '#10161b'
+  c.fillRect(0,0,1200,675)
+  function print(str,x,y,size,fill='#f7f5f2',max=1060,weight=800) {
+    c.fillStyle=fill
+    c.font=weight+' '+size+'px jp,sans-serif'
+    c.fillText(str,x,y,max)
   }
-  c.save()
-  c.beginPath()
-  c.roundRect(580, 48, 570, 372, 36)
-  c.clip()
-  const scale = Math.max(570 / cover.naturalWidth, 372 / cover.naturalHeight)
-  const w = cover.naturalWidth * scale,
-    h = cover.naturalHeight * scale
-  c.drawImage(cover, 865 - w / 2, 234 - h / 2, w, h)
-  c.restore()
-  print('スキマプレイ', 57, 104, 42, '#75f7d7')
-  print(badge.stars, 368, 104, 48, '#ffde63')
-  print(title, 57, 224, 56, '#ffffff', 485)
-  print(score, 48, 382, 124, '#ffde63', 490)
-  print(detail, 58, 517, 44, '#fff', 852)
-  const code = qrcode(0, 'M')
+  const left=play?483:48
+  if(play) {
+    c.drawImage(play,26,26,415,623)
+  }else{
+    const scale=Math.max(542/cover.naturalWidth,365/cover.naturalHeight)
+    c.save()
+    c.beginPath()
+    c.roundRect(624,29,545,364,8)
+    c.clip()
+    const w=cover.naturalWidth*scale,h=cover.naturalHeight*scale
+    c.drawImage(cover,896-w/2,211-h/2,w,h)
+    c.restore()
+  }
+  c.fillStyle='#ff6041'
+  c.fillRect(left,48,8,34)
+  print('スキマプレイ',left+22,77,34,'#f5f5ef',275)
+  print(badge.stars,left+295,77,39,'#ffd284')
+  print(title,left,174,play?61:60,'#fff',play?683:545)
+  print(score,left-4,296,107,'#ffd284',play?666:526)
+  print(message,left,365,38,'#fff',play?660:530)
+  print(detail,left,442,34,'#cbd4dd',play?676:892,650)
+  const code=qrcode(0,'M')
   code.addData(link.href)
   code.make()
-  const n = code.getModuleCount(),
-    u = Math.floor(210 / (n + 8)),
-    size = (n + 8) * u
-  const left = 1146 - size,
-    top = 646 - size
-  c.fillStyle = '#fff'
-  c.fillRect(left, top, size, size)
-  c.fillStyle = '#101129'
-  for (let row = 0; row < n; row++)
-    for (let col = 0; col < n; col++)
-      if (code.isDark(row, col))
-        c.fillRect(left + (col + 4) * u, top + (row + 4) * u, u, u)
-  c.fillStyle = '#414564'
-  c.fillRect(58, 557, 865, 2)
-  print(
-    badge.title || (day ? day + '　日替わり' : 'codetas.com/games/' + id + '/'),
-    58,
-    623,
-    31,
-    '#a9b5e8',
-    468,
-  )
-  print('同じ条件で挑戦する →', 583, 623, 30, '#fff', 333)
-  const anchor = document.createElement('a')
-  anchor.download = id + '-' + score + '.png'
-  anchor.href = canvas.toDataURL('image/png')
+  const n=code.getModuleCount(),u=Math.floor(180/(n+8)),size=(n+8)*u
+  const x=1164-size,y=646-size
+  c.fillStyle='#fff'
+  c.fillRect(x,y,size,size)
+  c.fillStyle='#0b1219'
+  for(let row=0; row<n;row++)
+    for(let col=0;col<n;col++)
+      if(code.isDark(row,col)) c.fillRect(x+(col+4)*u,y+(row+4)*u,u,u)
+  c.fillStyle='#36414d'
+  c.fillRect(left,482,x-left-32,2)
+  if(rows){
+    rows.forEach((row,i)=> {
+      const w=(x-left-27)/rows.length,p=left+w*i
+      print(row[0],p,526,22,'#adbdce',w-8,600)
+      print(row[1],p,566,25,'#f4ede6',w-10)
+    })
+  }else print(badge.title || (day ? day+'　日替わり' : 'CodeTas'),left,550,32,'#ffbba4',450)
+  print('同じ条件で挑戦する　→',left,631,28,'#f5f5ef',x-left-30)
+  const anchor=document.createElement('a')
+  anchor.download=id+'-'+score+'.png'
+  anchor.href=canvas.toDataURL('image/png')
   anchor.click()
 }
 
 // Set each goal in its game's own units. The last one awards a title.
 const goals = {
+  brake: [800, 1750, 2600, '終電の職人'],
+  haul: [13000, 42500, 76000, '引越しの鉄人'],
+  guard: [2000, 4600, 7600, '国宝守護神'],
   yoidama: [2000, 8000, 18000, '夜空の花火師'],
   neon: [200, 1100, 3000, '光速パイロット'],
   pudding: [60, 220, 450, '海岸線の運び屋'],

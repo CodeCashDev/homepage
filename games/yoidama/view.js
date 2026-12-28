@@ -7,7 +7,7 @@ import {
   FLOOR,
   FUSE,
   HANDS,
-} from './model.js?v=5'
+} from './model.js?v=6'
 import { sound } from './sound.js'
 const TAU = Math.PI * 2,
   { sin, cos, min, max, PI } = Math

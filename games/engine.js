@@ -1,13 +1,13 @@
-import { today, get, set, track, beep } from './ui.js?v=5'
-import { createRun, daySeed, hz, verified, continueRun } from './replay.js?v=5'
+import { today, get, set, track, beep } from './ui.js?v=6'
+import { createRun, daySeed, hz, verified, continueRun, premiere } from './replay.js?v=6'
 import {
   achievement,
   challenge,
   invite,
   comparison,
   downloadCard,
-} from './challenge.js?v=5'
-import { c, background, label, box, dot, ink, gold } from './paint.js?v=2'
+} from './challenge.js?v=6'
+import { c, background, label, box, dot, ink, gold, loadClassic } from './paint.js?v=6'
 const $ = (s) => document.querySelector(s)
 const machine = $('#machine'),
   { game: id, unit } = machine.dataset
@@ -25,6 +25,28 @@ let state = 'intro',
   pointer,
   remainder = 0
 const festival = id === 'yoidama'
+const feature=premiere(id)
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+let scene, movies, effects, keys
+if(feature) {
+ const [graphics,audio,clips,keyboard]=await Promise.all([
+    import('./premiere/view.js?v=6'),
+    import('./premiere/effects.js?v=6'),
+    import('./premiere/reel.js?v=6'),
+    import('./premiere/keys.js?v=6'),
+ ])
+ scene=await graphics.loadScene(id,c,reduced)
+ movies=clips
+ keys=keyboard.controls(id,()=>{
+    if (state!=='playing'||pointer!=null||document.querySelector('dialog[open]'))return
+    advance(performance.now())
+    if(state==='playing')return run
+ },pause)
+ effects=audio.createAudio($('#sound'))
+ $('#sound').addEventListener('click',effects.arm)
+ $('#chime').onclick=()=>$('#sound').click()
+}
+if(!festival&&!feature)await loadClassic(id)
 const saveKey = friend
   ? 'autosave.duel'
   : daily
@@ -33,7 +55,7 @@ const saveKey = friend
 let renderFestival, hover, armSound, makeView
 if (festival) {
   const [visual, audio] = await Promise.all([
-    import('./yoidama/view.js?v=5'),
+    import('./yoidama/view.js?v=6'),
     import('./yoidama/sound.js'),
   ])
   armSound = audio.armSound
@@ -160,6 +182,8 @@ function personal() {
 personal()
 function panel(next) {
   state = next
+  machine.dataset.state=next
+  document.body.classList.toggle('playing',next==='playing')
   for (const el of document.querySelectorAll('.panel'))
     el.hidden = next !== el.id
   $('#pause').disabled = state !== 'playing'
@@ -179,6 +203,7 @@ function finish() {
       (top === 7 ? '　大輪開花！' : '')
     set(saveKey, null)
   } else $('#summary').textContent = run.round.highlight()
+  if(feature)$('#breakdown').replaceChildren()
   target(run.g.score)
   panel('result')
   beep(720, 0.35)
@@ -219,13 +244,39 @@ function finish() {
     events('share', { score: value, method: 'x' })
   }
   share.hidden = !ok
+  if(feature) $('#clipOpen').hidden=true
+  if(!ok)share.removeAttribute('href')
   $('#manual').hidden = true
   $('#tools').hidden = !ok
   if (ok) {
     const title = $('h1').textContent
     const link = invite(location.origin + location.pathname, record)
     const detail = $('#summary').textContent
-    const text =
+    const focus=feature?movies.moment(id,run.round.view,record):null
+    const rows=feature?movies.breakdown(id,run.round.view):null
+    if(feature){
+      const box=$('#breakdown')
+      box.replaceChildren()
+      for(const [name,value] of rows){
+        const cell=document.createElement('div')
+        const top=document.createElement('small')
+        const bottom=document.createElement('b')
+        top.textContent=name
+        bottom.textContent=value
+        cell.append(top,bottom)
+        box.append(cell)
+      }
+      $('#clipOpen').lastChild.textContent=window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream?'ハイライト再生・動画保存':'ハイライト再生'
+    }
+    const resultText=()=>{
+      const action=id==='brake'?'もっとピタッと止められる？':id==='haul'?'この荷物、全部運べる？':'同じ石から国宝を守れる？'
+      return [title+'　'+score(value)+' '+badge.stars,run.end,detail,action].join('\n')+'\n'
+    }
+    if(feature){
+      movies.clipControls({record,focus,title,score:score(value),view:scene,detail,onSave:()=>{intent('video'); events('save_clip',{score:value})}})
+      $('#clipOpen').hidden=false
+    }
+    const text = feature?resultText():
       [
         badge.stars + (badge.title ? ' ' + badge.title : ''),
         '「' +
@@ -273,6 +324,9 @@ function finish() {
           day: record.day,
           link,
           badge,
+          message:run.end,
+          rows,
+          play:feature?movies.still(record,focus,scene):null,
           cover: $('#intro img'),
         })
         intent('image')
@@ -320,7 +374,6 @@ function advance(now) {
 }
 // Visual feedback never consumes the run's random stream.
 const pops = []
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 function drawPops(t) {
   while (pops.length && t - pops[0].t > 0.58) pops.shift()
   for (const p of pops) {
@@ -342,8 +395,8 @@ function drawPops(t) {
           1,
         )
       }
-    box(x - w / 2, y - 14, w, 28, p.bad ? '#ad2147' : ink, 11, 0)
-    label(p.text, x, y, 15, p.bad ? '#fff' : '#fff172')
+    box(x - w / 2, y - 14, w, 28, p.bad ? '#b03227' : ink, 5, 0)
+    label(p.text, x, y, 15, p.bad ? '#fff' : '#ffd48e')
     c.restore()
   }
 }
@@ -353,7 +406,8 @@ function frame() {
   const { g, round } = run
   if (state === 'playing') {
     c.save()
-    if (festival) renderFestival(g, round, hover)
+    if(feature){scene.render(g,round);keys.draw(c,run)}
+    else if (festival) renderFestival(g, round, hover)
     else {
       background(round.bg)
       round.draw()
@@ -362,8 +416,9 @@ function frame() {
     c.restore()
     raf = requestAnimationFrame(frame)
   }
-  $('#score').textContent = score(g.score)
-  $('#time').textContent =
+  const amount=score(g.score)
+  if($('#score').textContent!==amount)$('#score').textContent=amount
+  if(!feature) $('#time').textContent =
     festival && g.t >= 835
       ? Math.max(0, Math.ceil(895 - g.t)) + '秒'
       : round.limit
@@ -377,6 +432,7 @@ function resume() {
   panel('playing')
   pointer = null
   machine.scrollIntoView({ block: 'center', behavior: 'instant' })
+  if(feature) canvas.focus({preventScroll:true})
   last = performance.now()
   frame()
 }
@@ -399,8 +455,13 @@ function start() {
         ? daySeed(day, id)
         : crypto.getRandomValues(new Uint32Array(1))[0]),
     beep,
-    festival,
+    festival||feature||id==='sushi',
   )
+  if(feature){
+    keys.clear()
+    effects.arm()
+    run.g.effect=effects.effect
+  }
   pops.length = 0
   run.g.pop = (text, x, y, bad = false) => {
     pops.push({ text, x, y, bad, t: run.g.t })
@@ -425,7 +486,8 @@ function pause() {
   panel('paused')
   if (festival)
     $('#bank').disabled = !run.round.view.turn || !!run.round.view.stop
-  if (pointer != null) run.input(festival ? 3 : 2)
+  keys?.clear(run)
+  if (pointer != null) run.input(festival || feature ? 3 : 2)
   save()
   pointer = null
 }
@@ -444,18 +506,20 @@ function send(e, type) {
   const r = canvas.getBoundingClientRect()
   const coord = (v, size) => Math.max(0, Math.min(size, Math.round(v * size)))
   const accepted =
-    type >= 2
+    type >= 2 && type !== 5
       ? run.input(type)
       : run.input(
           type,
           coord((e.clientX - r.left) / r.width, 360),
-          coord((e.clientY - r.top) / r.height, festival ? 540 : 420),
+          coord((e.clientY - r.top) / r.height, festival || feature ? 540 : 420),
         )
   if (run.end) finish()
   return accepted
 }
 canvas.onpointerdown = (e) => {
-  if (pointer != null || e.button !== 0 || !send(e, 0)) return
+  if(pointer!=null || e.button!==0 || !e.isTrusted || state!=='playing')return
+  keys?.clear(run)
+  if(!send(e,0))return
   hover = null
   pointer = e.pointerId
   canvas.setPointerCapture(pointer)
@@ -476,12 +540,13 @@ canvas.onlostpointercapture =
     (e) => {
       if (e.isTrusted && pointer === e.pointerId) {
         if (festival && e.type === 'pointerup') send(e, 1)
-        send(e, festival && e.type !== 'pointerup' ? 3 : 2)
+        send(e,e.type==='pointerup'?(feature?5:2):(festival||feature?3:2))
         if (festival) save()
         pointer = null
       }
     }
 canvas.oncontextmenu = (e) => e.preventDefault()
+if(feature)window.addEventListener('blur',pause)
 
 if (festival) {
   window.addEventListener('pagehide', save)

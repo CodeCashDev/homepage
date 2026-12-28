@@ -6,21 +6,23 @@
   <title>CodeTas｜ゲーム開発スタジオ</title>
   <meta name="description" content="CodeTasはブラウザゲームの企画・開発・運営を行うゲーム開発スタジオです。オリジナル作品をスキマプレイで公開中。商品やキャラクターを使ったキャンペーンゲームの制作もご相談ください。">
   <link rel="canonical" href="https://www.codetas.com/">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#0f1114">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ja_JP">
   <meta property="og:site_name" content="CodeTas">
   <meta property="og:title" content="CodeTas｜ゲーム開発スタジオ">
-  <meta property="og:description" content="もう一回、遊びたくなる。CodeTasのオリジナルゲームをブラウザで今すぐプレイ。ゲーム制作のご相談もこちらから。">
+  <meta property="og:description" content="終電ブレーキ、限界引越し、国宝防衛線。CodeTasのゲームを今すぐブラウザで遊べます。ゲーム制作のご相談もこちらから。">
   <meta property="og:url" content="https://www.codetas.com/">
-  <meta property="og:image" content="https://www.codetas.com/ogp.png?v=studio">
+  <meta property="og:image" content="https://www.codetas.com/ogp.png?v=6">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="/favicon.svg?v=studio" type="image/svg+xml">
-  <link rel="preload" href="/assets/studio.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=studio2">
-  <script src="/script.js?v=studio1" defer></script>
+  <link rel="icon" href="/favicon.svg?v=6" type="image/svg+xml">
+  <link rel="preload" href="/assets/studio.woff2?v=6" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/showcase.css?v=6">
+  <script src="/assets/showcase.js?v=6" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=6">
+  <script src="/script.js?v=6" defer></script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-29S2N31R45"></script>
   <script>
     window.dataLayer=window.dataLayer||[]
@@ -46,9 +48,9 @@
 <a class="skip" href="#top" data-en="Skip to content">本文へ移動</a>
 <header class="bar">
  <div class="shell navbar">
-  <a href="/" class="wordmark"><img src="/favicon.svg?v=studio" width="44" height="40" alt="">CodeTas</a>
+  <a href="/" class="wordmark"><img src="/favicon.svg?v=6" width="42" height="34" alt="">CodeTas</a>
   <nav id="nav" aria-label="Menu">
-   <a href="#works" data-en="Games">ゲーム</a>
+   <a href="#works" data-en="Games">ゲーム作品</a>
    <a href="#services" data-en="Development">ゲーム開発</a>
    <a href="#process" data-en="Process">制作の流れ</a>
    <a href="#faq" data-en="FAQ">よくある質問</a>
@@ -59,45 +61,75 @@
  </div>
 </header>
 <main id="top" tabindex="-1">
- <section class="hero" aria-label="CodeTas">
-  <div class="scenery">
-   <img src="/assets/pudding.webp" alt="" fetchpriority="high" class="active">
-   <img src="/assets/yoidama.webp" alt="" loading="lazy">
-   <img src="/assets/neon.webp" alt="" loading="lazy">
-  </div>
-  <div class="shell hero-inner">
-   <div class="copy">
-    <div class="eyebrow">GAME DEVELOPMENT STUDIO</div>
-    <h1><span data-en="Just one">もう一回、</span><span data-en="more game.">遊びたくなる。</span></h1>
-    <p><span data-en="CodeTas is an independent game studio.">CodeTasは、ブラウザで気軽に遊べる</span><br><span data-en="Our games are a click away.">オリジナルゲームをつくる開発スタジオです。</span></p>
-    <a href="/games/" class="cta"><svg class="pad"><use href="#pad"/></svg><span data-en="Play our games">ゲームで遊ぶ</span><svg><use href="#arrow"/></svg></a>
+ <h1 class="sr-only" data-en="CodeTas, independent game studio">CodeTas ゲーム開発スタジオ</h1>
+ <section class="studio-hero" data-showcase aria-label="新作ゲーム / New releases" aria-roledescription="carousel">
+  <div class="scene current">
+   <img src="/assets/brake.webp" alt="" width="1958" height="800" fetchpriority="high">
+   <div class="scene-copy">
+    <strong>CODETAS ORIGINAL</strong>
+    <h2 class="scene-title" data-en="Last Train">終電ブレーキ</h2>
+    <p><span data-en="Bring the last train to a perfect stop.">誤差0cmを狙って、終電を止める。</span><br><span data-en="Try not to spill the coffee.">ただし、車内のコーヒーはこぼさずに。</span></p>
+    <div class="scene-actions">
+     <a class="play-now" href="/games/brake/"><svg aria-hidden="true"><use href="#play"/></svg><span data-en="Play now">今すぐ遊ぶ</span></a>
+     <a class="browse" href="/games/"><span data-en="All games">ゲーム一覧</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
    </div>
-   <div class="hero-foot">
-    <div class="controls" hidden>
-     <button aria-label="前の作品 / Previous game" id="prev"><svg><use href="#arrow"/></svg></button>
-     <div class="dots"><button aria-pressed="true" aria-label="1"></button><button aria-pressed="false" aria-label="2"></button><button aria-pressed="false" aria-label="3"></button></div>
-     <button aria-label="次の作品 / Next game" id="next"><svg><use href="#arrow"/></svg></button>
+  </div>
+  <div class="scene" inert aria-hidden="true">
+   <img src="/assets/haul.webp" alt="" width="1958" height="800" fetchpriority="low">
+   <div class="scene-copy">
+    <strong>CODETAS ORIGINAL</strong>
+    <h2 class="scene-title" data-en="One Last Load">限界引越し</h2>
+    <p><span data-en="A fridge, a couch and a giant tuna.">冷蔵庫、ソファ、あと本マグロ。</span><br><span data-en="How much can one little truck carry?">軽トラ1台で、どこまで運べる？</span></p>
+    <div class="scene-actions">
+     <a class="play-now" href="/games/haul/"><svg aria-hidden="true"><use href="#play"/></svg><span data-en="Play now">今すぐ遊ぶ</span></a>
+     <a class="browse" href="/games/"><span data-en="All games">ゲーム一覧</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
-    <div class="featured" aria-live="polite">
-     <a href="/games/pudding/"><svg><use href="#play"/></svg><span data-en="Pudding Express">プリン輸送株式会社</span></a>
-     <a hidden href="/games/yoidama/"><svg><use href="#play"/></svg><span data-en="Firework Marbles">宵玉花火</span></a>
-     <a hidden href="/games/neon/"><svg><use href="#play"/></svg><span data-en="Neon Shift">ネオンシフト</span></a>
+   </div>
+  </div>
+  <div class="scene" inert aria-hidden="true">
+   <img src="/assets/guard.webp" alt="" width="1958" height="800" fetchpriority="low">
+   <div class="scene-copy">
+    <strong>CODETAS ORIGINAL</strong>
+    <h2 class="scene-title" data-en="The Last Brushstroke">国宝防衛線</h2>
+    <p><span data-en="A national treasure. A shower of rocks.">落ちてくる石と、たった一つの国宝。</span><br><span data-en="Draw a single line to protect the vase.">あなたの一筆で、壺を守り切れ。</span></p>
+    <div class="scene-actions">
+     <a class="play-now" href="/games/guard/"><svg aria-hidden="true"><use href="#play"/></svg><span data-en="Play now">今すぐ遊ぶ</span></a>
+     <a class="browse" href="/games/"><span data-en="All games">ゲーム一覧</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
+   </div>
+  </div>
+  <div class="slider-controls" hidden>
+   <span class="current-no">01</span>
+   <div class="slide-index">
+    <button aria-pressed="true" aria-label="終電ブレーキ / Last Train"></button>
+    <button aria-pressed="false" aria-label="限界引越し / One Last Load"></button>
+    <button aria-pressed="false" aria-label="国宝防衛線 / The Last Brushstroke"></button>
+   </div>
+   <span class="last-no">03</span>
+   <div class="slide-arrows">
+    <button aria-label="前の作品 / Previous game" class="prev"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    <button aria-label="次の作品 / Next game" class="next"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
    </div>
   </div>
  </section>
  <section class="shell block" id="works">
   <div class="section-top">
-   <div><div class="eyebrow">GAMES</div><h2 data-en="Featured games">ピックアップゲーム</h2></div>
-   <a href="/games/" class="more"><span data-en="See all 19 games">全19作品を見る</span><svg><use href="#arrow"/></svg></a>
+   <div><div class="eyebrow">GAMES</div><h2 data-en="Featured games">ピックアップ</h2></div>
+   <a href="/games/" class="more"><span data-en="All 22 games">全22作品を見る</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
   </div>
   <div class="games">
-   <a href="/games/yoidama/"><img src="/games/covers/yoidama.webp?v=5" alt="" width="505" height="339"><h3><span data-en="Firework Marbles">宵玉花火</span><svg><use href="#play"/></svg></h3><p data-en="Merge marbles and launch fireworks.">同じ玉を合体させ、夜空に花火を。</p></a>
-   <a href="/games/neon/"><img src="/games/covers/neon.webp?v=5" alt="" width="505" height="339"><h3><span data-en="Neon Shift">ネオンシフト</span><svg><use href="#play"/></svg></h3><p data-en="Switch lanes and dodge neon gates.">上下にレーンを切り替え、夜の街を疾走。</p></a>
-   <a href="/games/pudding/"><img src="/games/covers/pudding.webp?v=5" alt="" width="505" height="339"><h3><span data-en="Pudding Express">プリン輸送株式会社</span><svg><use href="#play"/></svg></h3><p data-en="Double jump to keep the pudding safe.">二段ジャンプでプリンを守り抜こう。</p></a>
-   <a href="/games/sushi/"><img src="/games/covers/sushi.webp?v=5" alt="" width="505" height="339"><h3><span data-en="Sushi Tower">おすしタワー</span><svg><use href="#play"/></svg></h3><p data-en="Time each drop to stack sushi sky high.">風を読んで、おすしをどこまで積める？</p></a>
+   <a href="/games/haul/"><div><img src="/games/covers/haul.webp?v=6" alt="" width="506" height="334"></div><h3><span data-en="One Last Load">限界引越し</span><svg aria-hidden="true"><use href="#arrow"/></svg></h3></a>
+   <a href="/games/guard/"><div><img src="/games/covers/guard.webp?v=6" alt="" width="506" height="334"></div><h3><span data-en="The Last Brushstroke">国宝防衛線</span><svg aria-hidden="true"><use href="#arrow"/></svg></h3></a>
+   <a href="/games/yoidama/"><div><img src="/games/covers/yoidama.webp?v=6" alt="" width="506" height="334"></div><h3><span data-en="Firework Marbles">宵玉花火</span><svg aria-hidden="true"><use href="#arrow"/></svg></h3></a>
+   <a href="/games/neon/"><div><img src="/games/covers/neon.webp?v=6" alt="" width="506" height="334"></div><h3><span data-en="Neon Shift">ネオンシフト</span><svg aria-hidden="true"><use href="#arrow"/></svg></h3></a>
   </div>
-  <a class="portal" href="/games/"><img src="/games/art/logo.svg?v=2" width="38" height="38" alt=""><strong data-en="Sukima Play">スキマプレイ</strong><span data-en="Free browser games in Japanese. No installation needed.">スマホでもPCでも。インストール不要の無料ゲームサイト</span><svg><use href="#arrow"/></svg></a>
+  <a class="portal" href="/games/">
+   <img src="/games/art/logo.svg?v=6" width="37" height="33" alt="">
+   <strong data-en="Sukima Play">スキマプレイ</strong>
+   <span data-en="All 22 games are free in your browser. No sign-up.">登録不要。全22作品をブラウザで無料で遊べます。</span>
+   <svg aria-hidden="true"><use href="#arrow"/></svg>
+  </a>
   <a class="tri-feature" href="/tri-clash/">
    <img src="/tri-clash/art/banner.webp" width="1050" height="287" loading="lazy" alt="">
    <div>
@@ -113,21 +145,21 @@
    <div class="intro">
     <div class="eyebrow">DEVELOPMENT</div>
     <h2 data-en="Game development">ゲーム開発</h2>
-    <p data-en="Even a single jump feels different when you change the time in the air. We build playable prototypes and tune the controls, visuals and difficulty together.">ジャンプひとつでも、空中にいる時間を変えると遊び心地が変わります。CodeTasでは、まず動く試作品をつくり、実際に遊びながら操作感や演出、難易度を調整します。</p>
+    <p data-en="Even a single jump feels different when you change the time in the air. We build playable prototypes and tune the controls, visuals and difficulty together.">ジャンプひとつでも、空中にいる時間を変えると遊び心地が変わります。CodeTasは、小さな試作とプレイテストを重ねて操作感を磨くゲーム開発スタジオです。</p>
     <h3 data-en="Original browser games">オリジナルゲームの開発・運営</h3>
     <p data-en="We design, build and run the games on Sukima Play, from quick reflex challenges to physics puzzles.">一瞬の反応を競うアクションから、連鎖を狙う物理パズルまで。自社サイト「スキマプレイ」で企画から公開、改善までを手がけています。</p>
     <h3 data-en="Games for brands and events">キャンペーン・イベント向けゲーム制作</h3>
     <p data-en="Turn a product or character into a game that opens from a QR code and lets players share their results.">商品やキャラクターを主役にしたゲームを制作します。会場のQRコードから遊び始め、結果をSNSで共有するところまで設計します。</p>
    </div>
    <div class="lab" hidden>
-    <div class="lab-head"><strong>PLAY LAB</strong><span data-en="Try three different jumps">ジャンプの違いを試そう</span></div>
-    <canvas width="480" height="236" aria-label="ジャンプの軌道 / Jump arc"></canvas>
+    <div class="lab-head"><strong>PLAY LAB</strong><span data-en="Try three different jumps">ジャンプの軌道</span></div>
+    <canvas width="960" height="472" aria-label="ジャンプの軌道 / Jump arc"></canvas>
     <div class="switches">
-     <button aria-pressed="false" data-en="Quick">キビキビ</button>
-     <button aria-pressed="true" data-en="Standard">ふつう</button>
-     <button aria-pressed="false" data-en="Floaty">ふんわり</button>
+     <button aria-pressed="false" data-en="Quick">短い</button>
+     <button aria-pressed="true" data-en="Standard">標準</button>
+     <button aria-pressed="false" data-en="Floaty">長い</button>
     </div>
-    <button class="cta" id="jump"><svg><use href="#play"/></svg><span data-en="Jump">ジャンプ！</span></button>
+    <button class="cta" id="jump"><svg><use href="#play"/></svg><span data-en="Jump">ジャンプ</span></button>
     <output aria-live="polite"></output>
    </div>
   </div>
@@ -162,7 +194,7 @@
  </section>
 </main>
 <footer class="shell">
- <a class="wordmark" href="#top"><img src="/favicon.svg?v=studio" alt="" width="36" height="33">CodeTas</a>
+ <a class="wordmark" href="#top"><img src="/favicon.svg?v=6" alt="" width="36" height="33">CodeTas</a>
  <a href="/games/" data-en="Sukima Play">スキマプレイ</a>
  <a href="/games/partners/" data-en="Partnerships">広告・協賛</a>
  <a href="/games/privacy/" data-en="Game privacy">ゲームのプライバシー</a>

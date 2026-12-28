@@ -1,5 +1,8 @@
-import { yoidama } from './yoidama/model.js?v=5'
-import { neon } from './neon.js?v=5'
+import { brake } from './premiere/brake.js?v=6'
+import { haul } from './premiere/haul.js?v=6'
+import { guard } from './premiere/guard.js?v=6'
+import { yoidama } from './yoidama/model.js?v=6'
+import { neon } from './neon.js?v=6'
 import {
   c,
   ink,
@@ -19,7 +22,8 @@ import {
   cat,
   fish,
   truck,
-} from './paint.js?v=2'
+  sprite, scene, gradient,
+} from './paint.js?v=6'
 const { min, max, abs, round, floor, sin } = Math
 const clamp = (v, a, b) => min(b, max(a, v))
 const list = (n, f) => Array.from({ length: n }, (_, i) => f(i))
@@ -27,7 +31,10 @@ const grid = (cols, rows, left, top, dx, dy = dx) =>
   list(cols * rows, (i) => [left + (i % cols) * dx, top + floor(i / cols) * dy])
 const hit = (cells, x, y, w, h = w) =>
   cells.findIndex(([a, b]) => abs(x - a) <= w / 2 && abs(y - b) <= h / 2)
-const title = (s, y = 38) => label(s, 180, y, 21)
+const title = (s, y = 32) => {
+  box(0,y-34,360,61,'#10151acc',0,0)
+  label(s,180,y,18,'#fff9ef')
+}
 function pudding(g) {
   let collected = 0,
     saves = 0,
@@ -102,60 +109,35 @@ function pudding(g) {
       }
     },
     draw() {
-      for (let i = 0; i < 4; i++) {
-        const x = ((145 * i + 600 - ((distance * 0.09) % 600)) % 600) - 70,
-          y = 50 + (i % 3) * 38
-        dot(x, y, 43, cream, 0, 14)
-        dot(x + 5, y - 12, 23, cream)
+      box(0,296,360,12,'#bbb0a0',0,0)
+      box(0,306,360,114,gradient(0,306,0,420,'#615a5a','#444253','#312f42'),0,0)
+      for(let i=0;i<8;i++){
+        const x=i*68-(distance*.71%68)
+        box(x,265,6,43,'#554f56',0,0)
+        box(x,265,2,43,'#e9e2d1',0,0)
       }
-      dot(308, 57, 28, '#ffe460')
-      shine(308, 57)
-      box(0, 232, 360, 96, '#30b4ea', 0, 0)
-      for (let i = 0; i < 6; i++) {
-        const x = ((110 * i + 660 - ((distance * 0.25) % 660)) % 660) - 90
-        dot(x, 234, 70, '#66cc88', 0, 48 + (i % 3) * 18)
-        box(x, 198, 35, 36, cream, 2, 1.7)
-        poly(
-          [
-            [x - 4, 201],
-            [x + 17, 182],
-            [x + 39, 201],
-          ],
-          red,
-          1.7,
-        )
-        box(x + 10, 214, 10, 19, '#9d604b', 1, 1)
-        box(x + 5, 259 + (i % 3) * 11, 42, 3, '#ffffffab', 2, 0)
+      box(0,267,360,8,'#a19f9c',0,0)
+      box(0,267,360,3,'#fff6dc',0,0)
+      box(0,311,360,3,'#ffebbf',0,0)
+      for(let i=0;i<6;i++)box(i*85-distance%85,373,46,6,'#eee1c5',1,0)
+      box(0,403,360,5,'#e8a757',0,0)
+      for(const pos of cones) {
+        const x=pos-distance
+        dot(x,346,19,'#110e189f',0,4)
+        sprite('cone',x,328,33,42)
       }
-      box(0, 305, 360, 115, '#89d565', 0, 0)
-      box(0, 323, 360, 75, '#77737d', 0)
-      for (let i = 0; i < 6; i++)
-        box(i * 85 - (distance % 85), 369, 46, 6, cream, 2, 0)
-      for (const pos of cones) {
-        const x = pos - distance
-        poly(
-          [
-            [x, 311],
-            [x - 12, 344],
-            [x + 12, 344],
-          ],
-          red,
-        )
-        box(x - 6, 325, 12, 6, cream, 0, 0)
-        box(x - 15, 342, 30, 6, red, 2)
+      dot(92,348,49-h/6,'#15121b90',0,6)
+      if(fruit>0){
+        const x=fruit-distance, y=305-height+Math.sin(g.t*6)*2
+        dot(x,y,21,'#ffefad8a')
+        sprite('cherry',x,y,25,34)
       }
-      dot(92, 348, 43 - h / 6, '#34273b50', 0, 6)
-      if (fruit > 0) {
-        const x = fruit - distance
-        box(x, 295 - height, 3, 12, '#007f59', 1, 0)
-        dot(x, 308 - height, 9, red, 2)
-        dot(x - 3, 305 - height, 3, cream)
-      }
-      if (shield) dot(92, 300 - h, 65, '#62fff98a', 2)
-      truck(346 - h, g.t, v)
-      label(shield ? 'バリア ON' : 'チェリー ' + cherries + ' / 3', 84, 30, 16)
-      label(extra ? '2段ジャンプ可' : '着地待ち', 282, 30, 15)
-      if (g.t < 1.1) button('タップでジャンプ！', 180, 135, 204, 44)
+      if(shield)dot(92,305-h,64,'#a2f7ec66',2)
+      truck(346-h,g.t,v)
+      box(0,0,360,49,'#10151abc',0,0)
+      label(shield?'バリア ON':'チェリー '+cherries+' / 3',80,25,15,shield?mint:cream)
+      label(extra?'2段ジャンプ可':'着地待ち',282,25,14,cream)
+      if(g.t<1.1)button('タップでジャンプ',180,127,186,40)
     },
   }
 }
@@ -169,27 +151,14 @@ function sushi(g) {
     wind = 0,
     perfect = 0,
     saves = 0
-  function piece(x, y, w, index) {
-    box(x - w / 2, y, w, 31, cream, 10)
-    box(
-      x - w / 2 - 2,
-      y - 5,
-      w + 4,
-      14,
-      ['#ff8066', '#f34b61', '#ffc82a', '#fa8262'][index % 4],
-      7,
-    )
-    for (let j = 10; j < w; j += 20)
-      poly(
-        [
-          [x - w / 2 + j, y - 3],
-          [x - w / 2 + j - 6, y + 7],
-          [x - w / 2 + j - 2, y + 7],
-        ],
-        '#ffd4a7',
-        0,
-      )
-    shine(x, y + 18, min(0.8, w / 40))
+  const offcuts=[]
+  function piece(x,y,w,index){
+    c.save()
+    c.beginPath()
+    c.rect(x-w/2,y-7,w,38)
+    c.clip()
+    sprite(['salmon','maguro','egg'][index%3],x,y+12,max(112,w),37)
+    c.restore()
   }
   return {
     bg: '#ffd4c2',
@@ -229,6 +198,11 @@ function sushi(g) {
           g.finish('本日のおすし、完売！')
           return
         }
+        if(g.watch&&diff>=6){
+          const side=Math.sign(x-prev.x)
+          offcuts.push({x:x+side*w/2,y:drop,side,w:diff,index:stack.length,t:g.t})
+          if(offcuts.length>5)offcuts.shift()
+        }
         if (diff < 9) {
           perfect++
           g.pop?.(
@@ -266,9 +240,21 @@ function sushi(g) {
         rescue ? '救済あり' : streak ? 'あと1回で救済' : 'タップで落とす',
         28,
       )
-      if (wind) label(wind > 0 ? '風 →' : '← 風', 300, 28, 16)
-      box(0, 374, 360, 46, '#db9864', 0)
-      box(31, 368, 298, 18, cream)
+      if(wind) {
+        box(262,12,83,31,'#95452b',5,0)
+        label(wind>0?'風 →':'← 風',304,28,15,cream)
+      }
+      box(0,368,360,52,gradient(0,368,0,420,'#9f663d','#3b2319'),0,0)
+      box(30,368,300,15,'#965630',3,0)
+      box(28,368,304,5,'#edbe82',3,0)
+      for(const p of offcuts){
+        const t=g.t-p.t
+        if(t>.9)continue
+        scene(p.x+p.side*t*73,p.y+765*t*t,1,()=>{
+          c.rotate(p.side*t*4)
+          piece(0,0,p.w,p.index)
+        })
+      }
       const view = stack.slice(-7)
       view.forEach((p, i) =>
         piece(p.x, 342 - i * 36, p.w, stack.length - view.length + i),
@@ -276,8 +262,8 @@ function sushi(g) {
       const top = stack.at(-1)
       if (drop === null) {
         const land = 342 - view.length * 36
-        box(top.x - 1, land + 5, 2, 24, '#974532', 1, 0)
-        if (land > 115) dot(x, land + 25, top.w * 0.48, '#84442332', 0, 4)
+        box(top.x-1,land+4,2,24,'#fcd58f',1,0)
+        if (land > 115) dot(x, land + 25, top.w * 0.48, '#ffd67366', 0, 4)
       }
       piece(x, drop ?? 73, top.w, stack.length)
     },
@@ -337,18 +323,27 @@ function soda(g) {
           ? '＋' + pts + '点'
           : n + 1 + ' 杯目 ・ ' + target + '% まで',
       )
-      box(104, 78, 152, 250, cream, 18, 4)
-      const height = level * 2.1
-      if (height > 0) {
-        box(110, 322 - height, 140, height, '#27c7ed', 9, 0)
-        for (let i = 0; i < 16; i++)
-          dot(
-            126 + ((i * 23) % 102),
-            319 - ((g.t * 65 + i * 16) % height),
-            3,
-            cream,
-          )
+      box(0,312,360,108,gradient(0,312,0,420,'#ad7753','#593526'),0,0)
+      dot(180,327,93,'#311e2085',0,15)
+      box(104,78,152,250,gradient(104,0,256,0,'#dfeaf7d6','#d7ebfb86','#a6c6d488','#b0dcf8dd'),17)
+      const height=level*2.1
+      if(height>0) {
+        box(110,322-height,140,height,gradient(0,322-height,0,322,'#66ebed','#00a8da','#147faf'),10,0)
+        for(let i=0;i<23;i++){
+          const y=319-((g.t*61+i*15)%height)
+          dot(116+((i*47)%127),y,min(height*.4,1+i%3),'#d7fdffd9')
+        }
+        dot(180,323-height,68,'#c8fbff',0,4)
       }
+      if(phase==='pour'){
+        box(172,53,16,269-height,'#cdfbffe0',3,0)
+        box(176,53,5,269-height,'#4dcfe2c7',1,0)
+      }
+      dot(180,83,75,'#ffffffab',0,9)
+      dot(180,83,69,'#6287a6a3',0,6)
+      box(115,96,8,208,'#ffffffe0',4,0)
+      box(242,102,2,202,'#ffffff99',1,0)
+      for(let i=0;i<10;i++)box(226,301-i*21,10,1,'#2341559e',0,0)
       if (phase === 'pour' && n < 2) {
         const rest = level + speed * (speed / 440 + 1 / 240)
         const y = 322 - 2.1 * min(rest, 110)
@@ -361,7 +356,8 @@ function soda(g) {
           ink,
           0,
         )
-        label('止まる位置', 311, y, 14)
+        box(272,y-15,82,29,'#192736e9',4,0)
+        label('止まる位置',313,y,13,cream)
       }
       if (phase === 'done') {
         const gap = (level - target).toFixed(1)
@@ -372,11 +368,12 @@ function soda(g) {
           19,
         )
       }
+      box(267,253,66,33,'#13212dee',5,0)
       label(
         (n >= 2 && phase !== 'done') || n > 2 ? '変速' : '等速',
         300,
         270,
-        16,
+        16,cream,
       )
       label(
         phase === 'done' ? level.toFixed(1) + '%' : Math.round(speed) + ' /秒',
@@ -385,7 +382,8 @@ function soda(g) {
         20,
       )
       box(87, 320 - target * 2.1, 186, 4, red, 2, 0)
-      label('目標', 55, 322 - target * 2.1, 16)
+      box(23,307-target*2.1,61,30,'#922b23',4,0)
+      label('目標',53,322-target*2.1,15,cream)
       button(
         {
           ready: '長押しで注ぐ',
@@ -457,14 +455,15 @@ function donuts(g) {
         29,
       )
       cells.forEach(([x, y], i) => {
-        if (!reveal() && !done.has(i) && !open.includes(i))
-          return button('？', x, y, 83, 76, '#ffacc0', 32)
-        box(x - 41, y - 38, 82, 76, done.has(i) ? '#fff9d5' : cream)
-        dot(x, y - 5, 27, '#c06931', 2)
-        dot(x, y - 9, 26, palette[deck[i]], 2)
-        dot(x, y - 9, 9, cream, 2)
-        for (let j = 0; j < 9; j++)
-          dot(x + 18 * sin(j * 0.7), y - 9 + 18 * Math.cos(j * 0.7), 2.5, cream)
+        if(!reveal()&&!done.has(i)&&!open.includes(i)){
+          box(x-42,y-39,84,78,'#ffd691',7,0)
+          box(x-41,y-38,82,76,'#1b3d45',7,0)
+          dot(x,y,22,'#29545b')
+          label('？',x,y,25,'#f9d6a0')
+          return
+        }
+        box(x-41,y-38,82,76,done.has(i)?'#bceacb':cream,7)
+        sprite('ring'+deck[i],x,y-8,52,52)
         label(deck[i] + 1, x, y + 26, 14)
       })
     },
@@ -528,16 +527,16 @@ function taiyaki(g) {
         for (let i = 0; i < 9; i++)
           dot(24 + i * 39, 16 + 8 * sin(g.t * 6 + i), 7, gold, 1)
       }
-      box(0, 375, 360, 45, g.t < fever ? gold : '#74cb73', 0)
-      box(pos - 42, 308, 84, 5, '#12604b88', 2, 0)
-      cat(pos, 354)
+      box(0,375,360,45,g.t<fever?gold:'#161a1ef5',0)
+      box(pos-42,308,84,3,cream,2,0)
+      cat(pos,338)
       label(
         g.t < fever
           ? '2倍！ 残り ' + (fever - g.t).toFixed(1) + '秒'
           : '連続 ' + streak + ' / 5　黒は −2',
         180,
         396,
-        16,
+        16,g.t<fever?ink:cream,
       )
       items.forEach((f) => fish(f.x, f.y, f.bad))
     },
@@ -588,23 +587,26 @@ function toast(g) {
     draw() {
       const elapsed = start === null ? 0 : g.t - start
       title(mid === null ? '5秒で裏返す' : '通算10秒で取り出す')
-      label(elapsed < 3 ? elapsed.toFixed(2) : '？？？', 180, 103, 42)
-      const flip = mid === null ? 1 : min(1, (elapsed - mid) / 0.36)
-      const y = start === null ? 147 : 207 - 90 * sin(flip * Math.PI)
+      box(97,73,166,56,'#18181adc',8,0)
+      label(elapsed<3?elapsed.toFixed(2):'？？？',180,100,35,gold)
+      const flip=mid===null?1:min(1,(elapsed-mid)/.38)
+      const y=start===null?202:246-82*sin(flip*Math.PI)
       c.save()
-      c.translate(180, 0)
-      c.scale(abs(Math.cos(flip * Math.PI)), 1)
-      c.translate(-180, 0)
-      box(121, y, 118, 140, '#d2803c', 33)
-      box(129, y + 8, 102, 130, mid === null ? '#ffe6a2' : '#efa951', 28, 0)
-      shine(180, y + 33, 1.9)
+      c.translate(180,y)
+      c.scale(Math.max(.03,abs(Math.cos(flip*Math.PI))),1)
+      sprite('toast',0,0,121,126)
       c.restore()
-      box(73, 254, 214, 75, red, 20)
-      if (start !== null)
-        for (let j = 0; j < 3; j++)
-          label('∫', 139 + j * 41, 152 + sin(g.t * 6 + j) * 6, 26, '#ffffff')
-      dot(241, 291, 17, cream, 3)
-      box(98, 284, 87, 9, ink)
+      dot(180,322,121,'#180f186b',0,15)
+      sprite('toaster',180,275,236,119)
+      if(start!==null){
+        c.save()
+        for(let j=0;j<3;j++){
+          const t=(g.t*.72+j/3)%1
+          c.globalAlpha=.8*(1-t)
+          label('∫',134+j*45+sin(g.t*5+j)*4,205-t*58,32,cream)
+        }
+        c.restore()
+      }
       button(
         start === null ? 'タップで焼く' : mid === null ? '裏返す' : '取り出す',
         180,
@@ -651,9 +653,9 @@ function melon(g) {
     },
     draw() {
       const go = g.t >= at && !wait
-      if (go) box(0, 0, 360, 420, gold, 0, 0)
+      if(go)box(0,0,360,420,'#ffba2e63',0,0)
       title(n + Number(!wait) + ' / 3 回目')
-      box(0, 276, 360, 144, '#ffe4a7', 0)
+      dot(180,302,110,'#533d2366',0,20)
       if (wait && results.at(-1) >= 0 && results.at(-1) < 1200) {
         const d = min(1, (1.1 - wait + g.t) * 4)
         for (const side of [-1, 1]) {
@@ -663,19 +665,14 @@ function melon(g) {
           c.beginPath()
           c.rect(side === 1 ? 0 : -100, -100, 100, 200)
           c.clip()
-          dot(0, 0, 91, '#16864b', 4)
-          dot(0, 0, 80, cream)
-          dot(0, 0, 74, red)
-          for (let j = 0; j < 6; j++)
-            dot(side * (24 + (j % 2) * 21), j * 19 - 46, 3, ink, 0, 5)
+          sprite('inside',0,0,178,178)
           c.restore()
         }
-      } else {
-        dot(180, 225, 91, '#55c769', 4)
-        for (const i of [-1, 1])
-          box(170 + i * 54, 167, 20, 115, '#148764', 10, 0)
-        shine(180, 223, 2)
-      }
+        for(let j=0;j<27;j++){
+          const r=j*1.41
+          dot(180+Math.sin(r)*86*d,215-Math.cos(r)*63*d-103*d+102*d*d,1+j%4,j%3?red:'#302522')
+        }
+      } else sprite('watermelon',180,217,180,188)
       button(
         wait
           ? note
@@ -749,7 +746,8 @@ function ice(g) {
           (seq.length % 3 === 0 ? '逆順で！' : '光った順に'),
         31,
       )
-      label(index + ' / ' + seq.length, 180, 66, 16)
+      box(145,53,70,27,ink,6,0)
+      label(index+' / '+seq.length,180,66,15,cream)
       const on =
         g.t < flash
           ? last
@@ -757,26 +755,11 @@ function ice(g) {
             ? seq[floor(t / 0.75)]
             : -1
       cells.forEach(([x, y], i) => {
-        box(
-          x - 66,
-          y - 66,
-          132,
-          132,
-          on === i ? gold : cream,
-          20,
-          on === i ? 5 : 2,
-        )
-        poly(
-          [
-            [x - 28, y],
-            [x + 28, y],
-            [x, y + 54],
-          ],
-          '#de9951',
-        )
-        dot(x, y - 12, on === i ? 49 : 38, palette[i], 3)
-        shine(x, y - 14, 1.4)
-        label(i + 1, x, y - 40, 15)
+        const chosen=on===i
+        box(x-66,y-66,132,132,chosen?gold:'#122636ca',10,0)
+        sprite('scoop'+i,x,y+2,chosen?87:73,chosen?119:106)
+        dot(x-45,y-45,12,chosen?ink:'#ffffff2b')
+        label(i+1,x-45,y-45,14,cream)
       })
     },
   }
@@ -832,27 +815,19 @@ function rice(g) {
         31,
       )
       cells.forEach(([x, y], i) => {
-        dot(x, y + 16, 47, '#986143', 3, 25)
-        if (i !== where) return
-        if (bad) {
-          dot(x, y - 1, 31, red, 3)
-          label('×', x, y, 34, cream)
-        } else {
-          if (special) dot(x, y, 46 + sin(g.t * 24) * 4, '#fff3a2')
-          c.save()
-          c.beginPath()
-          c.moveTo(x - 38, y + 12)
-          c.quadraticCurveTo(x, y - 90, x + 38, y + 12)
-          c.quadraticCurveTo(x + 46, y + 40, x, y + 34)
-          c.quadraticCurveTo(x - 46, y + 40, x - 38, y + 12)
-          c.fillStyle = special ? gold : cream
-          c.fill()
-          c.strokeStyle = ink
-          c.lineWidth = 3
-          c.stroke()
-          c.restore()
-          shine(x, y - 11, 1.2)
-          box(x - 14, y + 9, 28, 25, '#235049', 4)
+        dot(x,y+19,47,'#f0b866',1,22)
+        dot(x,y+16,47,'#3b261bd9',1,22)
+        if(i!==where)return
+        if(bad){
+          dot(x,y-1,31,gradient(x-19,y-21,x+20,y+30,'#ff9e74','#cc452e','#80221f'),1)
+          label('×',x,y,33,cream)
+        }else {
+          if(special)dot(x,y,45+sin(g.t*19)*3,gold)
+          sprite('onigiri',x,y-1,77,77)
+          if(special){
+            dot(x+25,y-28,14,gold,1)
+            label('＋3',x+25,y-28,12,ink)
+          }
         }
       })
     },
@@ -907,16 +882,18 @@ function dango(g) {
     },
     draw() {
       title('第' + stage + '戦　残り ' + n + ' 個')
-      if (stage % 2 === 0) box(160, 77, 124, 33, '#ff9e8c', 9, 0)
-      cat(99, 98)
-      label(stage % 2 === 0 ? '最後で負け' : '最後で勝ち', 222, 94, 18)
+      box(150,77,144,35,stage%2===0?'#ad4932':'#244e42',4,0)
+      cat(90, 92)
+      label(stage % 2 === 0 ? '最後で負け' : '最後で勝ち', 222,94,17,cream)
       for (let i = 0; i < n; i++) {
         const x = 43 + (i % 7) * 46,
           y = 161 + floor(i / 7) * 46
-        dot(x, y, 21, [pink, cream, mint][i % 3], 2)
+        const shades=[['#fbe1db','#f8a7a3','#c45e61'],['#fffbed','#fff0cd','#b79368'],['#d7dfa9','#94bd66','#526933']][i%3]
+        dot(x,y+6,20,'#2314157d',0,17)
+        dot(x,y,21,gradient(x-9,y-21,x+12,y+21,...shades),1)
         shine(x, y, 0.76)
       }
-      if (results.length) label(results.join(' '), 247, 63, 17)
+      if (results.length) label(results.join(' '),234,63,15,cream)
       title(
         phase === 'you' && note !== '何個取る？' ? note + '　次はあなた' : note,
         300,
@@ -928,7 +905,7 @@ function dango(g) {
           y,
           94,
           60,
-          phase === 'you' && i < n ? gold : '#e2d7cf',
+          phase==='you'&&i<n?gold:'#92857a',
         ),
       )
     },
@@ -1069,26 +1046,24 @@ function coffee(g) {
       )
       const w = 295 / size - 5
       cells.forEach(([x, y], i) =>
-        box(x - w / 2, y - w / 2, w, w, path.includes(i) ? '#d8925b' : cream),
+        box(x - w / 2, y - w / 2, w, w, path.includes(i)?'#ffbf79':'#f7ecddf0'),
       )
       c.beginPath()
       path.forEach((i) => c.lineTo(...cells[i]))
-      c.lineWidth = 9
-      c.strokeStyle = ink
+      c.lineWidth = 6
+      c.strokeStyle = '#472316'
       c.stroke()
       cells.forEach(([x, y], i) => {
         if (i === path.at(-1)) {
           dot(x, y, 19, gold, 2)
           shine(x, y, 0.8)
         } else if (i === order.at(-1)) {
-          dot(x + 15, y, 8, cream, 3)
-          box(x - 16, y - 11, 32, 28, cream, 8)
-          dot(x, y - 9, 15, '#80452f', 2, 5)
+          dot(x,y-9,15,'#80452f',2,5)
+          sprite('cup',x+4,y,45,40)
         } else if (g.score && i === checkpoint && !path.includes(i))
-          label('★', x, y, 26, '#cb7813')
+          label('★',x,y,29,'#be511b')
         else if (!path.includes(i)) {
-          dot(x, y, 12, '#915339', 2, 16)
-          label('∫', x, y, 24, cream)
+          sprite('bean',x,y,27,33)
         }
       })
       button('ひとつ戻る', 180, 383, 158, 44)
@@ -1140,31 +1115,28 @@ function pancake(g) {
     },
     draw() {
       title('上から 1 → 6 に整えよう')
-      box(21, 353, 318, 18, cream)
+      dot(180,357,165,'#713b2077',0,24)
+      dot(180,353,162,cream,1,16)
       cakes.forEach((v, i) => {
         const y = cells[i][1],
           w = 62 + v * 39
-        box(180 - w / 2, y - 19, w, 40, '#d97632', 17)
-        box(
-          180 - w / 2,
-          y - 19,
-          w,
-          30,
-          i >= 6 - correct()
-            ? mint
-            : g.t < flash && i <= flipped
-              ? pink
-              : '#ffd36a',
-          17,
-        )
-        label(v, 180, y - 4, 20)
-        if (i >= 6 - correct()) label('✓', 180 + w / 2 - 18, y - 4, 15)
+        const fixed=i>=6-correct()
+        const flipping=g.t<flash&&i<=flipped
+        const u=flipping?1-(flash-g.t)/.18:1
+        const stretch=flipping?1-.4*Math.sin(u*Math.PI):1
+        dot(180,y+16,w/2,'#3d1c1466',0,6)
+        sprite('pancake',180,y,w,42*stretch)
+        if(fixed)box(180-w/2+5,y+15,w-10,4,mint,2,0)
+        dot(180,y,15,fixed?mint:'#25160ad6')
+        label(v,180,y,17,fixed?ink:cream)
+        if(fixed)label('✓',180+w/2-24,y,17,ink)
       })
+      box(36,378,288,35,'#111316d6',7,0)
       label(
         moves + ' 手　' + (flawless ? '整列キープ ＋200' : '整列ボーナスなし'),
         180,
         397,
-        16,
+        16,cream,
       )
     },
   }
@@ -1220,6 +1192,7 @@ function bento(g) {
         '予算 ' + target + '円　' + selected.size + ' / ' + needed + '品',
         32,
       )
+      box(27,55,306,40,'#201713db',7,0)
       label(
         '合計 ' +
           sum() +
@@ -1229,21 +1202,15 @@ function bento(g) {
             : '超過 ' + (sum() - target)) +
           '円',
         180,
-        76,
-        25,
-        sum() > target ? '#ac1c21' : ink,
+        75,
+        21,
+        sum()>target?'#ff9677':cream,
       )
       cells.forEach(([x, y], i) => {
         box(x - 48, y - 43, 96, 86, selected.has(i) ? gold : cream)
-        if (i % 3 === 0) fish(x - 3, y - 12, false)
-        if (i % 3 === 1) {
-          box(x - 27, y - 29, 54, 33, '#ffad46')
-          shine(x, y - 15)
-        }
-        if (i % 3 === 2) {
-          dot(x, y - 12, 20, red, 2)
-          shine(x, y - 15)
-        }
+        const meal=['fishcake','tamago','tomato','broccoli','chicken','shrimp','onigiri','egg','salmon'][i]
+        const w=[66,61,37,46,53,48,52,72,71][i]
+        sprite(meal,x,y-12,w,43)
         label(prices[i] + '円', x, y + 23, 16)
       })
     },
@@ -1353,6 +1320,7 @@ function popcorn(g) {
       }
     },
     draw() {
+      box(0,0,360,48,'#0d1520cd',0,0)
       label(
         '残り ' +
           lives +
@@ -1360,29 +1328,31 @@ function popcorn(g) {
           (g.t < wide
             ? 'ワイド ' + Math.ceil(wide - g.t) + '秒'
             : 30 - gone.size + ' 個'),
-        180,
-        26,
+        180,26,17,cream,
       )
       if (g.t < launch)
         for (let j = 1; j <= 6; j++)
-          dot(paddle + j * vx * 0.06, 345 + j * vy * 0.06, 3, ink)
+          dot(paddle + j * vx * 0.06, 345 + j * vy * 0.06, 3, cream)
       else
         for (let j = 1; j <= 5; j++)
           dot(x - vx * j * 0.019, y - vy * j * 0.019, 8 - j, '#ffa71270')
       cells.forEach(([a, b], i) => {
         if (!gone.has(i)) {
-          box(a - 25, b - 13, 50, 26, palette[floor(i / 6)], 7, 2)
+          const shade=palette[floor(i/6)]
+          box(a-25,b-13,50,26,shade,4,1)
+          box(a-22,b-11,44,2,'#fffee7ab',1,0)
+          box(a-23,b+7,46,4,'#0a142641',1,0)
           if (armor.has(i)) label('Ⅱ', a, b, 14)
         }
       })
-      for (const d of drops) label('＋', d.x, d.y, 23)
+      for(const d of drops){dot(d.x,d.y,13,mint);label('＋',d.x,d.y,16,ink)}
       if (g.t < wide) box(paddle - 66, 359, 132, 14, mint)
       box(paddle - 42, 362, 84, 32, cream, 8)
       for (let i = -1; i <= 1; i++)
         box(paddle + i * 25 - 6, 364, 12, 28, red, 1, 0)
       box(paddle - 43, 360, 86, 9, cream)
-      dot(x, y, 10, gold, 2)
-      dot(x - 3, y - 3, 4, cream)
+      dot(x,y,13,'#ffd57d42')
+      sprite('popcorn',x,y,22,22)
     },
   }
 }
@@ -1460,15 +1430,29 @@ function candy(g) {
           y - 34,
           68,
           68,
-          g.t < pulse && lit[i] ? gold : board[i] ? cream : '#81c2c7',
+          g.t<pulse&&lit[i]?gold:board[i]?'#fff3dddf':'#091e21a8',
         )
         if (board[i]) {
-          dot(x, y, 26, palette[i % 6], 2)
-          dot(x - 7, y - 15, 6, cream)
-          shine(x, y + 3)
-        } else dot(x, y, 5, '#50959a')
+          const tint=palette[i%6]
+          dot(x,y,26,gradient(x-24,y-23,x+12,y+23,'#fff5ea',tint,'#622425'),1)
+          c.save()
+          c.translate(x,y)
+          c.rotate(i*1.437)
+          for(let k=0;k<6;k++){
+            c.rotate(Math.PI/3)
+            c.beginPath()
+            c.moveTo(0,0)
+            c.quadraticCurveTo(8,-14,0,-23)
+            c.quadraticCurveTo(8,-23,14,-18)
+            c.quadraticCurveTo(19,-6,0,0)
+            c.fillStyle='#fff6e8db'
+            c.fill()
+          }
+          c.restore()
+          shine(x,y,1.5)
+        }else dot(x,y,4,'#c2d2c36f')
       })
-      label(diagonal ? '× 斜め4方向も反転' : '＋ 上下左右も反転', 115, 394, 16)
+      label(diagonal?'× 斜め4方向も反転':'＋ 上下左右も反転',115,394,16,cream)
       button('やり直す', 291, 392, 112, 38, cream, 16)
     },
   }
@@ -1480,12 +1464,12 @@ function cake(g) {
     cut,
     wait = 0,
     n = 0,
-    pts,
-    berries
+    pts
   function reset() {
     w = g.legacy ? 172 + g.int(127) : max(145, 233 - 22 * n) + g.int(58)
     x = 18 + g.int(324 - w)
-    berries = list(4, (i) => x + (w * (i + 0.25 + g.random() * 0.5)) / 4)
+    // Preserve stage layouts in existing challenges.
+    for(let i=0;i<4;i++)g.random()
     wait = 0
   }
   reset()
@@ -1522,7 +1506,6 @@ function cake(g) {
           clamp(x + dt * (42 + n * 14) * Math.cos(g.t * (n - 1)), 10, 350 - w) -
           x
         x += dx
-        berries = berries.map((v) => v + dx)
       }
       if (wait && g.t >= wait) {
         if (n === 5) g.finish('5つ切れたよ！')
@@ -1531,19 +1514,24 @@ function cake(g) {
     },
     draw() {
       title(wait ? '＋' + pts + ' 点' : n + 1 + ' / 5　半分の位置をタップ')
-      dot(180, 295, 165, cream, 3, 35)
-      box(x, 175, w, 120, '#ffce7a', 9)
-      box(x, 223, w, 25, cream, 0, 1)
-      box(x, 164, w, 33, cream, 10)
-      berries.forEach((b) => {
-        dot(b, 153, 14, red, 2, 19)
-        dot(b, 137, 9, '#65ba61', 1, 4)
-        dot(b - 5, 150, 3, cream)
-      })
-      shine(x + w * 0.24, 267, 1.2)
-      shine(x + w * 0.78, 267, 1.2)
-      if (wait) {
-        box(cut - 2, 119, 4, 191, ink, 1, 0)
+      dot(180,301,166,'#50302578',0,29)
+      dot(180,292,164,cream,1,26)
+      dot(180,290,151,'#e6ceb1',0,20)
+      if(wait){
+        const t=min(1,max(0,(1.25-wait+g.t)*3.2))
+        const gap=t*min(14,x-3,357-x-w)
+        for(const side of [-1,1]){
+          c.save()
+          c.translate(side*gap,0)
+          c.beginPath()
+          c.rect(side<0?x:cut,112,side<0?cut-x:x+w-cut,196)
+          c.clip()
+          sprite('cake',x+w/2,221,w,149)
+          c.restore()
+        }
+        box(cut-1,121,2,182,'#ffd78b',1,0)
+        box(73,58,214,36,'#251818bd',6,0)
+        box(46,347,268,48,'#201715cd',6,0)
         const percent = round(((cut - x) / w) * 1000) / 10
         poly(
           [
@@ -1561,24 +1549,28 @@ function cake(g) {
               : '← もう少し左',
           180,
           77,
-          17,
+          17,cream,
         )
         label(
           percent + '% ／ ' + (100 - percent).toFixed(1) + '%',
           180,
           372,
-          21,
+          21,cream,
         )
-      } else
+      } else {
+        sprite('cake',x+w/2,221,w,149)
+        box(42,348,276,46,'#1e1415d9',6,0)
         label(
-          n >= 2 ? '動くケーキを半分に！' : 'ここだ！と思ったらタップ',
-          180,
-          372,
+          n>=2?'動くケーキを半分に！':'ここだ！と思ったらタップ',180,372,17,cream,
         )
+      }
     },
   }
 }
 export const games = {
+  brake,
+  haul,
+  guard,
   yoidama,
   neon,
   pudding,
