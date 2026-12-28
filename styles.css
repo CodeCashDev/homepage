@@ -1,6 +1,6 @@
 @font-face {
   font-family: studio;
-  src: url(/assets/studio.woff2?v=6) format('woff2');
+  src: url(/assets/studio.woff2?v=7) format('woff2');
   font-weight: 100 900;
   font-display: swap;
 }
@@ -491,7 +491,7 @@ details p a {
   text-align: center;
   background:
     linear-gradient(100deg, #101319e6, #161921c9),
-    url(/assets/guard.webp) center/cover;
+    url(/assets/guard.webp?v=7) center/cover;
 }
 #contact h2 {
   font-size: clamp(31px, 3.9vw, 62px);
@@ -653,7 +653,7 @@ footer small {
     display: none;
   }
   .studio-hero {
-    height: clamp(505px, 124vw, 610px);
+    height: calc(62.5vw + 292px);
     background: #101419;
   }
   .scene-title {

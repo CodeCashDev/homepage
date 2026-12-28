@@ -1,3 +1,4 @@
+import { recordKey } from './rules.js?v=7'
 const $ = (s) => document.querySelector(s)
 export const get = (k, d = null) => {
   try {
@@ -86,7 +87,7 @@ let verifier, loading
 function bestFor(id, record, day) {
   if (!record) return
   if (verifier) return verifier(id, record, day)
-  loading ??= import('./replay.js?v=6')
+  loading ??= import('./replay.js?v=7')
     .then((mod) => {
       verifier = mod.savedScore
       render()
@@ -112,8 +113,8 @@ function render() {
         if (Number.isSafeInteger(value) && value > 0) best = { value }
       } catch {}
     } else {
-      best = bestFor(id, get('best2.' + id))
-      day = bestFor(id, get('daily2.' + id), today())
+      best = bestFor(id, get(recordKey(id)))
+      day = bestFor(id, get(recordKey(id, 'daily')), today())
     }
     card.querySelector('.like').setAttribute('aria-pressed', !!get('like.' + id))
     const pb = card.querySelector('.best')
@@ -195,7 +196,7 @@ window.addEventListener('pageshow', (e) => {
   if (e.persisted) refresh()
 })
 if ($('#machine'))
-  import('./engine.js?v=6').catch(() => {
+  import('./engine.js?v=7').catch(() => {
     $('#start').disabled = false
     $('#start').textContent = '再読み込み'
     $('#start').onclick = () => location.reload()

@@ -1,13 +1,12 @@
 import {
   launchPoints,
-  radii,
   LEFT,
   RIGHT,
   LINE,
   FLOOR,
   FUSE,
   HANDS,
-} from './model.js?v=6'
+} from './model.js?v=7'
 import { sound } from './sound.js'
 const TAU = Math.PI * 2,
   { sin, cos, min, max, PI } = Math
@@ -532,7 +531,7 @@ export function createView(c, collect = () => {}) {
       c.restore()
     }
     if (v.turn === 0 && shot.k === 0 && !v.drag && t < 7) {
-      const pulse = sin(t * 4) * 2
+      const pulse = g.reduced?0:sin((g.uiTime??t) * 4) * 2
       c.save()
       c.strokeStyle = gold
       c.lineWidth = 1.5

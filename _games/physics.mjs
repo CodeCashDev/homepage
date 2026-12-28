@@ -15,7 +15,7 @@ const { outputFiles } = buildSync({
   },
   banner: {
     js: `/*! planck ${version} | MIT (c) Erin Catto, Ali Shakiba | see planck-LICENSE.txt */
-import {simSin,simCos} from '../premiere/angles.js?v=6'`,
+import {simSin,simCos} from '../premiere/angles.js?v=7'`,
   },
   define: { 'Math.sin': 'simSin', 'Math.cos': 'simCos' },
   bundle: true,

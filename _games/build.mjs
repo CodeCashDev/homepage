@@ -22,9 +22,9 @@ const paths = {
 }
 const icon = (k) =>
   `<svg class="i ${k}" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]}"/></svg>`
-const logo = `<a class="logo" href="/games/"><img src="/games/art/logo.svg?v=6" width="38" height="34" alt=""><span>${brand}</span></a>`
+const logo = `<a class="logo" href="/games/"><img src="/games/art/logo.svg?v=7" width="38" height="34" alt=""><span>${brand}</span></a>`
 const card = ([id, name, , , , unit], i) =>
-  `<article data-id="${id}" data-unit="${unit}"><a href="/games/${id}/"><div class="cover"><img src="/games/covers/${id}.webp?v=6" alt="" width="506" height="334" loading="${i < 3 ? 'eager' : 'lazy'}"></div><div class="meta"><h3>${name}</h3><small class="best" hidden></small></div></a><button class="like" aria-label="${name}のお気に入りを切り替え" aria-pressed="false">${icon('heart')}</button></article>`
+  `<article data-id="${id}" data-unit="${unit}"><a href="/games/${id}/"><div class="cover"><img src="/games/covers/${id}.webp?v=7" alt="" width="800" height="500" loading="${i < 3 ? 'eager' : 'lazy'}"></div><div class="meta"><h3>${name}</h3><small class="best" hidden></small></div></a><button class="like" aria-label="${name}のお気に入りを切り替え" aria-pressed="false">${icon('heart')}</button></article>`
 // Standalone games manage their own pages and scores. Keep the three
 // featured releases together without rebuilding the standalone pages.
 const gallery = [...catalog.slice(0, 3), ...standalone, ...catalog.slice(3)]
@@ -41,7 +41,7 @@ function page(slug, title, desc, content, art = 'haul', game = null) {
   const url = base + slug
   const social = !game ? 'portal' : Object.hasOwn(releases, art) ? art : null
   const img =
-    base + (social ? 'social/' + social + '.jpg' : 'covers/' + art + '.webp') + '?v=6'
+    base + (social ? 'social/' + social + '.jpg' : 'covers/' + art + '.webp') + '?v=7'
   urls.push(url)
   mkdirSync('games/' + slug, { recursive: true })
   write(
@@ -50,19 +50,19 @@ function page(slug, title, desc, content, art = 'haul', game = null) {
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${title} | CodeTas</title><meta name="description" content="${desc}">
-<link rel="canonical" href="${url}"><link rel="icon" href="/games/art/logo.svg?v=6">
+<link rel="canonical" href="${url}"><link rel="icon" href="/games/art/logo.svg?v=7">
 <meta property="og:type" content="website"><meta property="og:url" content="${url}">
 <meta property="og:site_name" content="${brand}"><meta property="og:title" content="${title}">
 <meta property="og:description" content="${desc}"><meta property="og:image" content="${img}"><meta property="og:image:alt" content="${title}">
 ${social ? '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg">' : ''}
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#101317">
-<link rel="preload" href="/games/art/jp.woff2?v=6" as="font" type="font/woff2" crossorigin>
-${game ? '<link rel="modulepreload" href="/games/engine.js?v=6"><link rel="modulepreload" href="/games/replay.js?v=6">' : ''}
-${game && social ? `<link rel="modulepreload" href="/games/premiere/${art}-view.js?v=6"><link rel="preload" href="/games/premiere/${art}.webp" as="image"><link rel="preload" href="/assets/number.woff2" as="font" type="font/woff2" crossorigin>` : ''}
-<link rel="stylesheet" href="/assets/showcase.css?v=6"><link rel="stylesheet" href="/games/style.css?v=6">
-${!slug ? '<script src="/assets/showcase.js?v=6" defer></script>' : ''}
+<link rel="preload" href="/games/art/jp.woff2?v=7" as="font" type="font/woff2" crossorigin>
+${game ? '<link rel="modulepreload" href="/games/engine.js?v=7"><link rel="modulepreload" href="/games/replay.js?v=7">' : ''}
+${game && social ? `<link rel="modulepreload" href="/games/premiere/${art}-view.js?v=7"><link rel="preload" href="/games/premiere/${art}.webp?v=7" as="image"><link rel="preload" href="/assets/number.woff2" as="font" type="font/woff2" crossorigin>` : ''}
+<link rel="stylesheet" href="/assets/showcase.css?v=7"><link rel="stylesheet" href="/games/style.css?v=7">
+${!slug ? '<script src="/assets/showcase.js?v=7" defer></script>' : ''}
 ${game ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'VideoGame', name: game[1], description: desc, genre: game[2], playMode: 'SinglePlayer', url, image: img, gamePlatform: 'Web browser', inLanguage: 'ja', isAccessibleForFree: true })}</script>` : ''}
-<script type="module" src="/games/ui.js?v=6"></script></head>
+<script type="module" src="/games/ui.js?v=7"></script></head>
 <body class="${game ? 'game' : slug ? 'document' : 'catalog'}"><header><div class="wrap">${logo}<nav aria-label="メニュー">
 <a href="/games/#list" aria-label="ゲーム一覧">${icon('grid')}<span>ゲーム一覧</span></a><a href="/games/#likes" aria-label="お気に入り">${icon('heart')}<span>お気に入り</span></a>
 <a href="/games/#records" aria-label="自己ベスト">${icon('cup')}<span>自己ベスト</span></a>
@@ -76,33 +76,70 @@ ${game ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'htt
   )
 }
 const firstMove = {
-  brake: '左右に動かしてブレーキを調整。コーヒーをこぼさず、3駅とも誤差0cmを狙おう。',
-  haul: '指を離して荷物を積み、段差の手前で長押しして減速。運賃は到着払い。',
-  guard: '石の進路に一筆で壁を描いて、壺を守れ。金の鈴に跳ね返せば＋500万円。',
+  brake: '長押しで発車。白い針が緑の真ん中に来たら指を離そう。',
+  haul: 'タップで荷物を落とそう。荷台から1個でも落ちたら終了！',
+  guard: '指で線を引いて石を弾こう。壺に3回当たると割れてしまう。',
+  yoidama: '同じ色の玉をねらって指を離そう。',
+  neon: 'タップで上下を切り替えて、赤いゲートを避けよう。',
+  pudding: 'コーンの手前でタップしてジャンプ。空中でもう1回跳べる！',
+  sushi: '真下のおすしに重なる瞬間にタップ。はみ出すと小さくなるよ。',
+  soda: '長押しで注いで、止まる位置の矢印が赤い線に来たら離そう。',
+  donuts: '最初に番号を覚えて、同じ番号の2枚をタップ。',
+  taiyaki: '左右に指を動かして、黒いたいやき以外をキャッチ。',
+  toast: 'タップで開始。5秒で裏返し、10秒で取り出そう。',
+  melon: '「いま！」が出たらタップ。おとりの合図に注意！',
+  ice: '光った順にアイスをタップ。3個のときは逆の順番！',
+  rice: '白と金のおむすびをタップ。赤い梅干しは見送ろう。',
+  dango: '1〜3個ずつ交互に取ろう。最初の勝負は最後を取れば勝ち。',
+  coffee: 'すべての豆をひと筆でなぞって、最後にカップへ。',
+  pancake: '押した1枚とその上がひっくり返る。上から1〜6に並べよう。',
+  bento: 'おかずをタップして、注文どおりの金額と品数にしよう。',
+  popcorn: '指を左右に動かして球を打ち返し、ブロックを壊そう。',
+  candy: 'タップで周りも一緒に反転。すべてのキャンディを消そう。',
+  cake: 'ケーキの真ん中をタップ。左右ぴったり半分で100点。',
 }
 const keyboardHelp = {
-  brake: '← → で強さを調整。Shift を押しながらで微調整。空白キーで次の駅へ。',
-  haul: '← → で移動、空白キーで落下、Z で回転、X でパス。Enter で出発し、空白キーを長押しして減速。',
-  guard: '矢印で移動し、空白キーで描画の開始・終了。Backspace で消去、Enter で防衛開始。',
+  yoidama: '← → で狙い、スペースキーで落とす。S で入れ替え、F で打ち上げ。',
+  neon: 'スペースキーで上下のレーンを切り替えます。',
+  pudding: 'スペースキーでジャンプ。空中でもう一度押すと2段ジャンプ。',
+  sushi: 'スペースキーでおすしを落とします。',
+  soda: 'スペースキーを長押しして注ぎ、離すと止まります。',
+  melon: '「いま！」でスペースキーを押します。',
+  toast: 'スペースキーで開始、裏返し、取り出し。',
+  taiyaki: '← → でねこを動かします。',
+  popcorn: '← → でカップを動かします。',
+  coffee: '矢印キーで隣のマスに移動。Backspace でひとつ戻ります。',
+  dango: '1〜3 で取る数を選びます。',
+  pancake: '1〜6 で上から何段返すか選びます。',
+  bento: '1〜9 で選択。左上から右下の順です。',
+  rice: '1〜9 で穴を選びます。左上から右下の順です。',
+  ice: 'アイスに書かれた1〜4の番号を押します。',
+  donuts: '矢印キーで移動し、スペースキーでカードをめくります。',
+  candy: '矢印キーで移動し、スペースキーで反転。Backspace でその面をやり直します。',
+  cake: '← → で位置を選び、スペースキーで切ります。Shift を押しながらで微調整。',
+
+  brake: 'スペースキーを長押しして、緑の真ん中で離す。',
+  haul: 'スペースキーで荷物を落とす。',
+  guard: 'スペースキーか ↑ で上に、← → で左右に線を引く。',
 }
 const releases = {
   brake: [
-    '車内のコーヒーをこぼさず、終電を止めよう。',
-    '白い三角は停止線で止まるための目安。画面のどこでも左右に動かせます。右で強く、左で弱く。指を離しても強さは変わりません。',
-    '停止予測の黄色い印を中央の緑の範囲に合わせます。急な操作や止まる瞬間の衝撃で、コーヒーがこぼれます。',
-    '1駅1,000点満点で、停車位置とコーヒーの残量を採点。3駅目は残り15mで予測が消えます。',
+    '3駅連続、誤差0cmで停車できる？',
+    '画面のどこでも長押しすると発車。白い針が右へ動きます。',
+    '針が緑の真ん中に来たら指を離します。中心に近いほど高得点。長押しで次の駅へ。',
+    '1駅1,000点、合計3,000点満点。もう一度遊ぶと、前回離した位置がメーターに残ります。',
   ],
   haul: [
-    '何個積んでも運賃は到着払い。',
-    '左右に動かし、指を離すと荷物が落ちます。荷物は回転でき、1個だけパスできます。',
-    '好きなところで出発。9個積むか、44秒経つと自動で出発します。',
-    '道中は長押しで減速します。使える時間は合計3.5秒。4つの段差を越え、届けた荷物の金額を競います。',
+    '軽トラ1台に、どこまで積める？',
+    '画面をタップすると荷物が落ちます。次からはクレーンが左右に動きます。',
+    '落下先が緑になったらチャンス。中心に3回続けて置くと、ベルトで荷物を固定できます。',
+    '軽トラに積んだ個数が記録に。1個でも落とすか、3分間積み続けると終了です。',
   ],
   guard: [
-    'たった一筆で、国宝を守り切れるか。',
-    '点線は石の軌道です。壺の周りに一筆で壁を描きます。金色のゲージが、あと引ける線の長さです。',
-    '何度でも描き直せます。「守る」を押すか14秒経つと石が動き出します。石を金の鈴へ跳ね返すと500万円加算。',
-    '短い線で無傷のまま守るほど高得点。全5室を終えるか、石が3回当たると終了です。',
+    '石の進路に、指で盾を描こう。',
+    '石と壺の間に線を引くと、約1秒間だけ石を弾けます。描ける線は同時に2本まで。',
+    '弾いた石は、ほかの石も弾きます。5個連続で守ると金の盾が現れ、しばらく自動でガード。',
+    '石を弾いた個数が記録に。壺に3回当たるか、3分間守り切ると終了です。',
   ],
 }
 const premieres = ['haul', 'brake', 'guard'].map((id) =>
@@ -115,7 +152,7 @@ ${premieres
       [id, name, , desc],
       i,
     ) => `<div class="scene${i ? '' : ' current'}"${i ? ' inert aria-hidden="true"' : ''}>
-<img src="/assets/${id}.webp" width="1958" height="800" alt="" fetchpriority="${i ? 'low' : 'high'}">
+<picture><source media="(max-width:680px)" srcset="/games/covers/${id}.webp?v=7"><img src="/assets/${id}.webp?v=7" width="1958" height="800" alt="" fetchpriority="${i ? 'low' : 'high'}"></picture>
 <div class="scene-copy"><strong>NEW RELEASE</strong><h2 class="scene-title">${name}</h2>
 <p>${desc}</p><div class="scene-actions"><a class="play-now" href="/games/${id}/">${icon('play')}今すぐ遊ぶ</a></div></div></div>`,
   )
@@ -168,27 +205,27 @@ catalog.forEach((game, i) => {
 <div class="crumb"><a href="/games/#list" aria-label="ゲーム一覧へ">${icon('back')} 一覧へ</a><button class="daily" id="mode">今日のチャレンジ</button></div>
 <div class="playpage">
 <section id="machine" class="${tall ? 'tall' : ''}" data-state="intro" data-game="${id}" data-unit="${unit}">
-<div id="duel" hidden></div><div class="finish-heading"><img src="/games/covers/${id}.webp?v=6" alt=""><span>RESULT</span><b>${name}</b></div>
+<div id="duel" hidden></div><div class="finish-heading"><img src="/games/covers/${id}.webp?v=7" alt=""><span>RESULT</span><b>${name}</b></div>
 <div class="hud"><div><span>今回の記録</span> <b id="score">0${unit}</b></div><div class="pb"><span class="pblabel">自己ベスト</span> <b id="personal">—</b></div><span id="time"></span>${tall ? '<button id="chime" aria-label="効果音の切り替え" aria-pressed="false">' + icon('sound') + icon('mute') + '</button>' : ''}<button id="pause"  disabled aria-label="一時停止">${icon('pause')}</button></div>
-<div class="stage"><canvas tabindex="0" width="720" height="${tall ? 1080 : 840}" aria-label="${name}のゲーム画面"></canvas>
+<div class="stage"><canvas tabindex="0" width="720" height="${tall ? 1080 : 840}" aria-label="${name}のゲーム画面。${firstMove[id]}"></canvas>
 ${id === 'neon' ? '<img id="city" src="/games/art/city.png" hidden alt=""><img id="jet" src="/games/art/jet.png" hidden alt="">' : ''}
 ${
   id === 'yoidama'
     ? `<img id="river" alt="" hidden src="/games/yoidama/river.webp">
 <div class="panel" id="intro">
-<img class="poster" src="/games/covers/yoidama.webp?v=6" alt="">
+<img class="poster" src="/games/covers/yoidama.webp?v=7" alt="">
 <div class="introCopy"><small>よいだまはなび</small><h2 aria-hidden="true">宵玉花火</h2>
-<p>同じ色の玉を合わせて、大きく育てる。<br>火薬が満ちたら、好きな色を夜空へ。</p></div>
+<p>同じ色の玉をねらって指を離そう。<br>重ねて育てたら、夜空に打ち上げ！</p></div>
 <button class="primary" id="start" disabled>${icon('play')}<span>読み込み中…</span></button>
 <button class="load" hidden id="continue">続きから遊ぶ</button>
 <div class="bookRow"><button class="helpLink">遊び方</button><button class="bookLink"></button></div></div>`
-    : `<div class="panel" id="intro"><img class="poster" src="/games/covers/${id}.webp?v=6" alt="" fetchpriority="high"><div class="introCopy"><h2 aria-hidden="true">${name}</h2><p>${feature ? firstMove[id] : how}</p></div><button class="primary" id="start" disabled>${icon('play')}<span>読み込み中…</span></button></div>`
+    : `<div class="panel" id="intro"><img class="poster" src="/games/covers/${id}.webp?v=7" alt="" fetchpriority="high"><div class="introCopy"><h2 aria-hidden="true">${name}</h2><p>${firstMove[id]}</p></div><button class="primary" id="start" disabled>${icon('play')}<span>読み込み中…</span></button></div>`
 }
 <div class="panel" id="paused" hidden><h2>一時停止中</h2><button class="primary" id="resume">続ける</button>${id === 'yoidama' ? '<button id="bank" class="sub">ここまでの得点で終える</button>' : ''}${id === 'yoidama' ? '<button class="helpLink">遊び方</button>' : ''}<button class="sub retry">やり直す</button></div>
 <div class="panel" aria-live="polite" id="result" hidden>
 <h2 id="message"></h2>
 <div class="result-scores"><div>今回の記録<strong id="total"></strong></div><div class="pb"><span class="pblabel">自己ベスト</span><strong id="high"></strong></div></div>
-<div class="rank"><span id="record"></span><b id="badge"></b></div>${feature ? '<div id="breakdown"></div>' : ''}<p id="summary"></p>${id === 'yoidama' ? '<button class="bookLink"></button>' : ''}<button class="primary retry">もう一度遊ぶ</button><a class="share" id="share" target="_blank" rel="noopener noreferrer">X で結果をシェア</a>
+<div class="rank"><span id="record"></span><b id="badge"></b></div>${feature ? '<div id="breakdown"></div>' : ''}<p id="summary"></p>${id === 'yoidama' ? '<button class="bookLink"></button>' : ''}<button class="primary retry">${feature ? '同じ条件でもう一度' : 'もう一度遊ぶ'}</button><a class="share" id="share" target="_blank" rel="noopener noreferrer">X で結果をシェア</a>
 ${feature ? '<button class="clipButton" id="clipOpen" hidden>' + icon('clip') + '<span>ハイライトを見る</span></button>' : ''}
 <div id="tools"><button id="copy">挑戦リンクをコピー</button><button id="picture">結果画像を保存</button></div>
 <input id="manual" readonly hidden aria-label="挑戦リンク">
@@ -204,7 +241,7 @@ ${feature ? '<button class="clipButton" id="clipOpen" hidden>' + icon('clip') + 
         : id === 'yoidama'
           ? instructions
           : `<p>${how}</p>`
-    }${feature ? `<details class="keys"><summary>キーボード操作</summary><p>${keyboardHelp[id]}</p></details>` : ''}</section></div>
+    }${keyboardHelp[id] ? `<details class="keys"><summary>キーボード操作</summary><p>${keyboardHelp[id]}</p></details>` : ''}</section></div>
 ${feature ? clipDialog : ''}
 ${id === 'yoidama' ? `<dialog id="album"><h2>花火帳</h2><p>「打ち上げる」で選んだ色を集めよう。最後の一つは、最大の玉を作ると開く特別な花火。</p><div id="shelf"></div><form method="dialog"><button class="primary">閉じる</button></form></dialog><dialog id="help"><h2>宵玉花火の遊び方</h2>${instructions}<form method="dialog"><button class="primary">閉じる</button></form></dialog>` : ''}
 <h2 class="related">ほかのゲーム</h2><div class="grid">${related.map(card).join('')}</div>${pitch}`,
@@ -232,7 +269,7 @@ for (const [id, title, body] of [
   [
     'privacy',
     'プライバシーポリシー',
-    '<p>CodeTas が運営するスキマプレイ（/games/ 以下）での情報の扱いです。</p><h2>ブラウザに保存する情報</h2><p>ベスト記録、その検算用と中断再開用のゲーム内の操作履歴、お気に入り、音と計測の設定はブラウザのローカルストレージに保存します。検算用の操作履歴はブラウザ内でのみ使用します。サイトデータを消去すると記録も削除されます。結果画像やプレイ動画はブラウザ内で作成します。カメラやマイクは使いません。共有はご自身の操作で行います。挑戦リンクと結果画像・動画のQRコードには、ゲームを再現するための初期値と目標の得点が含まれます。</p><h2>「その言い訳、通る？」について</h2><p>ひとりプレイと今日のお題の会話、手札、成績、試遊の集計はブラウザに保存します。設定からプレイデータをリセットできます。回答を運営に自動送信することはありません。友達対戦は別サイトで開き、対戦中の会話をサーバーに一時保存します。詳しくは<a href="https://uso-battle-r39x.auralblackbird32.chatgpt.site/privacy" rel="noreferrer">対戦サイトのプライバシーポリシー</a>をご覧ください。</p><h2>配信とアクセス解析</h2><p>ページの配信には <a href="https://docs.github.com/ja/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a> を使用し、配信元がIPアドレス等を扱います。許可を選んだ場合に限り、Google アナリティクスを読み込み、Cookie を使用して閲覧ページ、端末情報、ゲームの開始・終了・得点・共有操作などを Google に送信し、利用状況の把握とサービス改善に使います。下部の計測設定でいつでも変更できます。<a href="https://policies.google.com/technologies/partner-sites?hl=ja">Google による情報の利用</a></p><h2>お問い合わせ</h2><p>メールの情報はお問い合わせへの対応に利用します。連絡先は <a href="mailto:support@codetas.com">support@codetas.com</a> です。</p>',
+    '<p>CodeTas が運営するスキマプレイ（/games/ 以下）での情報の扱いです。</p><h2>ブラウザに保存する情報</h2><p>ベスト記録、その検算用と中断再開用のゲーム内の操作履歴、お気に入り、音と計測の設定はブラウザのローカルストレージに保存します。検算用の操作履歴はブラウザ内でのみ使用します。サイトデータを消去すると記録も削除されます。結果画像やプレイ動画はブラウザ内で作成します。カメラやマイクは使いません。共有はご自身の操作で行います。挑戦リンクと結果画像・動画のQRコードには、ゲームを再現するための初期値と目標の得点が含まれます。</p><h2>「その言い訳、通る？」について</h2><p>ひとりプレイと今日のお題の会話、手札、成績、試遊の集計はブラウザに保存します。設定からプレイデータをリセットできます。回答を運営に自動送信することはありません。友達対戦は別サイトで開き、対戦中の会話をサーバーに一時保存します。詳しくは<a href="https://uso-battle-r39x.auralblackbird32.chatgpt.site/privacy" rel="noreferrer">対戦サイトのプライバシーポリシー</a>をご覧ください。</p><h2>配信とアクセス解析</h2><p>ページの配信には <a href="https://docs.github.com/ja/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a> を使用し、配信元がIPアドレス等を扱います。許可を選んだ場合に限り、Google アナリティクスを読み込み、Cookie を使用して閲覧ページ、端末情報、ゲームの開始・最初の操作までの大まかな秒数・終了・得点・共有操作などを Google に送信し、利用状況の把握とサービス改善に使います。下部の計測設定でいつでも変更できます。<a href="https://policies.google.com/technologies/partner-sites?hl=ja">Google による情報の利用</a></p><h2>お問い合わせ</h2><p>メールの情報はお問い合わせへの対応に利用します。連絡先は <a href="mailto:support@codetas.com">support@codetas.com</a> です。</p>',
   ],
 ])
   page(

@@ -51,8 +51,8 @@ export async function loadClassic(id) {
       const img = new Image()
       img.src =
         name === 'watermelon'
-          ? '/games/premiere/items.webp'
-          : '/games/art/tiles/' + name + '.webp'
+          ? '/games/premiere/items.webp?v=7'
+          : '/games/art/tiles/' + name + '.webp?v=7'
       await img.decode()
       assets.set(name, img)
     }),

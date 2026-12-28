@@ -14,8 +14,8 @@ import {
   PI,
   clamp,
   noise,
-} from './paint.js?v=6'
-import { brakeX, offset } from './brake.js?v=6'
+} from './paint.js?v=7'
+import { brakeX, offset } from './brake.js?v=7'
 
 export function createView(c, reduced = false, assets) {
   const { images, ready } = assets
@@ -229,7 +229,7 @@ export function createView(c, reduced = false, assets) {
     const h = s.coffee * 0.38
     const f = clamp(s.tilt, -1.5, 1.5)
     const x = 306,
-      y = 369
+      y = 353
     place(x, y, 0, () => {
       circle(1, 0, 35, '#020609ce', 6)
       // Translucent travel cup and elliptical moving coffee surface.
@@ -264,8 +264,6 @@ export function createView(c, reduced = false, assets) {
       circle(0, -47, 26.42, '#f8ede2a8', 4.5)
       circle(0, -47, 25, '#322319a3', 3.4)
       if (h > 33) circle(0, -46, 22, '#9d5327', 2.65)
-      rect(-17, -30, 34, 19, '#1c1110a6', 4)
-      number(round(s.coffee) + '%', 0, -21, 13, s.coffee < 40 ? '#ff8d76' : paper)
       for (const p of s.splashes) {
         const t = g.t - p.time
         if (t > 0.71) continue
@@ -284,160 +282,120 @@ export function createView(c, reduced = false, assets) {
     })
   }
   function instruments(g, s) {
-    const station = s.station,
-      over = s.left < 0
-    const stopped = s.phase === 'stop'
-    const elapsed = g.t - s.start
-    const err = s.prediction,
-      accurate = abs(err) < 0.5
-    const visible = !s.blind && !stopped
-    const warm = visible && s.suggest <= 1
-    const needle = brakeX(s.target)
-    const ghost = brakeX(clamp(s.suggest))
-    const speed = s.speed * 3.6
-    rect(0, 0, 360, 57, gradient(0, 0, 0, 57, '#091623ed', '#0d1b2e98'))
-    rect(15, 14, 35, 29, '#db4433', 3)
-    number('0' + (s.n + 1), 32, 28, 18)
-    text(station.name, 59, 28, 18, paper, 'left', 750)
-    text(
-      station.subtitle,
-      345,
-      29,
-      12,
-      station.rain === 1 ? '#8ad7ff' : paper,
-      'right',
-      650,
-      196,
-    )
-    for (let k = 0; k < 3; k++)
-      rect(120 * k, 56, 119, 2, k < s.n ? jade : k === s.n ? '#ff6c4b' : '#ffffff40')
-    rect(
-      0,
-      279,
-      360,
-      270,
-      gradient(0, 278, 0, 543, '#72848d', '#232f3c', [0.52, '#111c25'], '#0d141b'),
-    )
-    rect(0, 281, 360, 4, '#1b2935')
-    rect(0, 287, 360, 9, gradient(0, 287, 0, 296, '#384856', '#15202a'))
-    rect(12, 299, 245, 78, '#485662', 8)
-    rect(13, 300, 243, 75, '#080f18', 7)
-    rect(124, 312, 1, 50, '#2c3c49')
-    text('速度', 28, 316, 11, dim, 'left')
-    text('km/h', 110, 316, 11, dim, 'right', 500)
-    number(speed.toFixed(1), 68, 346, 34, paper, 'center', 93)
-    text(over ? '行き過ぎ' : '停車まで', 139, 316, 11, over ? '#ff765a' : dim, 'left')
-    const left = abs(s.left)
-    const unit = left >= 1 ? 'm' : 'cm'
-    text(unit, 242, 316, 12, dim, 'right')
-    number(
-      left >= 1 ? left.toFixed(left >= 10 ? 1 : 2) : round(left * 100),
-      190,
-      346,
-      34,
-      over ? '#ff765a' : jade,
-      'center',
-      114,
-    )
-    text('コーヒー', 306, 307, 11, paper)
+    const { phase, station, current } = s
+    const ready = phase === 'ready' || phase === 'resume'
+    const stopped = phase === 'stop'
+    const released = stopped || phase === 'braking'
+    const near = abs(s.ticks - station.target) <= station.radius
+    const tint = near ? jade : released ? '#ff805b' : paper
+    const x = brakeX(s.position)
+    const target = brakeX(station.aim)
+    const w = ((target - 28) * station.radius) / station.target
+    const perfect = released && current.cm === 0
+    const elapsed = g.t - s.stopTime
+    rect(0, 0, 360, 52, '#08121ce6')
+    for (let i = 0; i < 3; i++) {
+      const r = s.stops[i]
+      rect(
+        i * 120,
+        52,
+        119,
+        3,
+        r ? (r.good ? jade : vermilion) : i === s.n ? amber : '#a5b8cd50',
+      )
+    }
+    rect(14, 12, 52, 27, '#213549', 4)
+    number(s.n + 1 + ' / 3', 40, 26, 15)
+    text(station.name, 78, 26, 16, paper, 'left')
+    number(g.score, 326, 26, 22, paper, 'right')
+    text('点', 330, 27, 13, dim, 'left')
+    // The scenery and meter stay visible together during the release.
+    rect(0, 281, 360, 259, gradient(0, 281, 0, 532, '#263341', '#101a24', '#081019'))
+    rect(0, 281, 360, 3, '#687e8c')
+    rect(0, 287, 360, 3, '#101822')
+    rect(12, 299, 244, 57, '#0a141e', 5)
+    if (released) {
+      const label = offset(current.cm)
+      text(label, 26, 328, 20, perfect ? amber : tint, 'left', 800, 142)
+      number('+' + current.value, 244, 328, 21, paper, 'right', 72)
+    } else {
+      number(round(s.speed * 3.6), 28, 330, 31, paper, 'left')
+      text('km/h', 93, 333, 12, dim, 'left')
+      line(137, 310, 137, 345, '#425466')
+      text('あと', 151, 331, 12, dim, 'left')
+      number(max(0, s.left).toFixed(1), 222, 329, 21, paper, 'right')
+      text('m', 228, 331, 13, dim, 'left')
+    }
     cup(g, s)
-    rect(12, 386, 336, 55, '#081019', 6)
-    const hint = !s.touched && elapsed < 5
-    const suggestion = !s.touched
-      ? '右へスライドしてブレーキ'
-      : s.suggest > 1
-        ? 'もっと強く！'
-        : err > 0.65
-          ? 'もう少し強く　→'
-          : err < -0.65
-            ? '←　少し弱く'
-            : 'その調子'
-    const predicted = err === Infinity || err > 75 ? '行き過ぎ' : offset(round(err * 100))
-    const lineTitle = stopped
-      ? '停車位置　' + offset(s.stops.at(-1).cm)
-      : s.blind
-        ? '予測終了　感覚で止めよう'
-        : hint
-          ? '白い目印までスライド'
-          : '停止予測　' + predicted
-    text(lineTitle, 180, 402, 13, accurate && visible ? jade : paper)
-    if (visible) {
-      line(35, 425, 325, 425, '#3e515e', 2)
-      for (let i = 0; i < 11; i++) rect(35 + i * 29, 422, 1, i % 5 ? 6 : 9, dim)
-      rect(171, 421, 18, 9, '#66fbc078')
-      rect(179, 415, 2, 19, jade)
-      const pos = 180 + clamp(err * 16, -144, 144)
-      path(accurate ? jade : amber, [pos - 4, 414, pos + 4, 414, pos, 424])
-      text('手前', 40, 404, 10, dim)
-      text('超過', 320, 404, 10, dim)
-    } else
-      text(
-        stopped ? s.stops.at(-1).caption : 'あと ' + max(0, s.left).toFixed(2) + ' m',
-        180,
-        424,
-        14,
-        amber,
-      )
-    text('弱', 23, 463, 13, dim)
-    text('強', 337, 463, 13, '#ff8269')
-    text('ブレーキ  ' + round(s.target * 100) + '%', 180, 463, 15)
-    rect(23, 486, 314, 8, '#020509', 4)
-    rect(
-      28,
-      488,
-      max(1, needle - 28),
-      4,
-      gradient(28, 0, 332, 0, jade, amber, vermilion),
-      3,
-    )
-    for (let j = 0; j <= 20; j++)
-      rect(28 + (304 * j) / 20, 476, 1, j % 5 === 0 ? 8 : 4, '#b5c3ce')
-    if (visible) {
-      path(paper, [ghost - 5, 505, ghost, 496, ghost + 5, 505])
-      if (warm) rect(ghost - 1.1, 475, 2.2, 13, paper)
+    rect(16, 384, 328, 55, '#03090f', 7)
+    rect(28, 398, 304, 27, '#404e5c', 2)
+    rect(28, 398, x - 28, 27, '#92b3d7', 2)
+    for (let k = 0; k <= 30; k++) {
+      const u = 28 + (304 * k) / 30
+      line(u, 425, u, 425 - (k % 5 === 0 ? 11 : 5), '#06142375', 1.2)
     }
-    place(needle, 490, 0, () => {
-      rect(-16, -12, 32, 28, '#00000090', 5)
-      rect(-15, -14, 30, 28, gradient(0, -14, 0, 14, '#fff', '#c8d3db', '#9babb6'), 4)
-      for (let j = -1; j <= 1; j++) rect(j * 4 - 1, -7, 2, 14, '#354752', 1)
-    })
-    text(
-      stopped ? 'タップで進む' : s.blind ? '離しても強さを維持' : suggestion,
-      180,
-      521,
-      12,
-      !s.touched ? amber : paper,
-      'center',
-      600,
-    )
-    if (elapsed < 1.24 && !stopped) {
-      rect(79, 103, 202, 59, '#0c1826eb', 4)
-      text('第' + (s.n + 1) + '駅　' + station.name, 180, 121, 17)
-      text(
-        s.n === 0 ? '白い目印までブレーキを動かす' : station.subtitle,
-        180,
-        146,
-        12,
-        amber,
-      )
+    if (near) glow(target, 410, 75, '#31ffa960')
+    rect(target - w, 394, w * 2, 35, near ? '#45f09a' : '#18bc79', 3)
+    rect(target - 2, 391, 4, 41, '#f8fff4', 2)
+    path('#ecfff5', [target - 5, 383, target, 389, target + 5, 383])
+    const prev = s.previous[s.n]
+    if (prev != null && !released) {
+      const p = brakeX(prev)
+      line(p, 402, p, 430, amber, 2)
+      path(amber, [p, 429, p - 4, 436, p + 4, 436])
+      text('前回', p, 449, 11, amber)
     }
-    if (stopped) {
-      const result = s.stops.at(-1)
-      rect(23, 79, 314, 174, '#08111df2', 5)
-      rect(23, 79, 4, 174, result.value >= 750 ? jade : vermilion)
-      text(result.caption, 180, 106, 15, paper)
-      text(
-        offset(result.cm),
-        180,
-        152,
-        31,
-        result.value >= 750 ? jade : amber,
-        'center',
-        800,
-      )
-      line(51, 183, 309, 183, '#334354')
-      text('コーヒー ' + result.coffee + '%', 55, 214, 14, paper, 'left')
-      number('+' + result.value, 301, 212, 26, amber, 'right')
+    rect(x - 4, 388, 8, 46, '#04080b', 3)
+    rect(x - 2.5, 388, 5, 45, paper, 2)
+    path(paper, [x - 8, 385, x + 8, 385, x, 396])
+    if (released) {
+      const t = stopped ? elapsed : 0
+      const color = perfect ? amber : tint
+      rect(70, 80, 220, 54, '#061322de', 7)
+      text(current.caption, 180, 107, 25 + (reduced ? 0 : 4 * max(0, 1 - t * 5)), color)
+      if (stopped && current.good && !reduced && t < 0.75) {
+        for (let i = 0; i < (perfect ? 58 : 22); i++) {
+          const a = noise(i + 71) * PI * 2,
+            d = 44 + noise(i + 27) * 140 * t
+          circle(
+            180 + Math.cos(a) * d * 1.6,
+            109 + Math.sin(a) * d + 95 * t * t,
+            3 * (1 - t),
+            i % 2 ? color : paper,
+          )
+        }
+      }
+    }
+    const instruction = ready
+      ? s.misfire
+        ? '長押しして、緑で離す'
+        : phase === 'resume'
+          ? '長押しで運転を再開'
+          : '長押しで発車'
+      : stopped
+        ? s.n === 2
+          ? '終点に到着'
+          : s.holding
+            ? '一度指を離そう'
+            : '長押しで次の駅へ'
+        : released
+          ? 'ブレーキ！'
+          : near
+            ? '今、離す！'
+            : x > target + w
+              ? '離して停車'
+              : '緑の真ん中で離す'
+    const hot = !released && near
+    rect(16, 466, 328, 58, hot ? jade : ready || stopped ? '#dd432a' : '#233647', 8)
+    text(instruction, 180, 495, hot ? 24 : 20, hot ? night : paper, 'center', 800, 284)
+    if (ready || (stopped && s.n < 2)) {
+      const a = reduced ? 0.52 : ((g.uiTime ?? g.t) * 1.2) % 1
+      circle(42, 495, 6, paper)
+      c.beginPath()
+      c.arc(42, 495, 8 + 8 * a, 0, Math.PI * 2)
+      c.strokeStyle = 'rgba(255,255,255,' + (1 - a) + ')'
+      c.lineWidth = 2
+      c.stroke()
     }
   }
   return {

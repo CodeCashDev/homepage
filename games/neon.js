@@ -1,4 +1,4 @@
-import { c, box, label, poly, ink } from './paint.js?v=6'
+import { c, box, label, poly, ink } from './paint.js?v=7'
 const lanes = [163, 317],
   cyan = '#49fff4',
   lime = '#bfff4b',

@@ -3,8 +3,9 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync as read } from 'node:fs'
 import catalog from './catalog.mjs'
 const calls = []
+const gradient = () => ({ addColorStop() {} })
 const ctx = new Proxy(
-  {},
+  { createLinearGradient: gradient, createRadialGradient: gradient },
   { get: (obj, k) => obj[k] ?? ((...args) => calls.push([k, ...args])) },
 )
 globalThis.document = { querySelector: () => ({ getContext: () => ctx }) }
@@ -13,9 +14,13 @@ assert.deepEqual(
   Object.keys(games),
   catalog.map((a) => a[0]),
 )
+const renderers = {}
+for (const id of ['brake', 'haul', 'guard']) {
+  const { createView } = await import('../games/premiere/' + id + '-view.js')
+  renderers[id] = createView(ctx, false, { items: {} }).render
+}
 const play = (id, seed = 1) => {
-  const random = () =>
-    (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
+  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
   const int = (n) => Math.floor(random() * n)
   function shuffle(a) {
     for (let i = a.length - 1; i > 0; i--) {
@@ -38,7 +43,8 @@ const play = (id, seed = 1) => {
   const r = games[id](g)
   const draw = () => {
     calls.length = 0
-    r.draw()
+    if (renderers[id]) renderers[id](g, r)
+    else r.draw()
     return calls
   }
   return { g, r, draw }
@@ -84,8 +90,7 @@ for (let seed = 1; seed <= 40; seed++) {
           i < 0 ||
           i >= n * n ||
           path.includes(i) ||
-          (star &&
-            (checkpoint === i) !== (path.length === Math.floor((n * n) / 2))) ||
+          (star && (checkpoint === i) !== (path.length === Math.floor((n * n) / 2))) ||
           Math.abs((i % n) - (last % n)) +
             Math.abs(Math.floor(i / n) - Math.floor(last / n)) !==
             1 ||
@@ -105,10 +110,7 @@ for (let seed = 1; seed <= 40; seed++) {
     const board = candy
       .draw()
       .filter(([op, , , w]) => op === 'ellipse' && w === 26)
-      .reduce(
-        (b, [, x, y]) => b | (1 << ((x - 69) / 74 + (4 * (y - 116)) / 74)),
-        0,
-      )
+      .reduce((b, [, x, y]) => b | (1 << ((x - 69) / 74 + (4 * (y - 116)) / 74)), 0)
     assert(board)
     // Try a set of up to six toggles, including diagonal levels.
     const changes = Array.from({ length: 16 }, (_, i) => {
@@ -158,25 +160,17 @@ for (let seed = 1; seed <= 40; seed++) {
   price.shift()
   for (let mask = 1; mask < 512; mask++) {
     if (mask.toString(2).split('1').length - 1 !== needed) continue
-    if (price.reduce((a, v, i) => a + ((mask >> i) & 1 ? v : 0), 0) !== target)
-      continue
+    if (price.reduce((a, v, i) => a + ((mask >> i) & 1 ? v : 0), 0) !== target) continue
     for (let i = 0; i < 9; i++)
-      if ((mask >> i) & 1)
-        bento.r.tap(73 + (i % 3) * 107, 153 + Math.floor(i / 3) * 94)
+      if ((mask >> i) & 1) bento.r.tap(73 + (i % 3) * 107, 153 + Math.floor(i / 3) * 94)
     break
   }
   assert.equal(bento.g.score, 1)
   const dango = play('dango', seed)
   for (let i = 0; i < 100 && !dango.g.done; i++) {
-    const n = dango
-      .draw()
-      .filter(([op, , , w]) => op === 'ellipse' && w === 21).length
+    const n = dango.draw().filter(([op, , , w]) => op === 'ellipse' && w === 21).length
     const count =
-      (n -
-        Number(
-          calls.some(([op, t]) => op === 'fillText' && t === '最後で負け'),
-        )) %
-      4
+      (n - Number(calls.some(([op, t]) => op === 'fillText' && t === '最後で負け'))) % 4
     if (count > 0) dango.r.tap(70 + (count - 1) * 110, 365)
     dango.g.t += 2
     dango.r.tick()
@@ -185,8 +179,7 @@ for (let seed = 1; seed <= 40; seed++) {
 }
 console.log(`${catalog.length} games and 40 seeds per puzzle passed`)
 
-const { createRun, verified, daySeed, continueRun } =
-  await import('../games/replay.js')
+const { createRun, verified, daySeed, continueRun } = await import('../games/replay.js')
 const day = '2026-12-22'
 for (const [id] of catalog) {
   const run = createRun(id, daySeed(day, id))
@@ -269,10 +262,7 @@ console.log(
     const before = r.g.score
     tap(r, group[0].x, group[0].y)
     assert.equal(board.view.orders, 1)
-    assert.equal(
-      r.g.score - before,
-      3 * group.length * (20 + 20 * 2 ** requested),
-    )
+    assert.equal(r.g.score - before, 3 * group.length * (20 + 20 * 2 ** requested))
     assert.equal(board.view.charge, 0)
     assert(r.input(4))
     step(r, 310)
@@ -323,9 +313,7 @@ for (const params of [
 // Holding across several cells must join intervening coffee beans.
 {
   const { r, draw } = play('coffee')
-  const [, x, y] = draw().find(
-    ([op, , , radius]) => op === 'ellipse' && radius === 19,
-  )
+  const [, x, y] = draw().find(([op, , , radius]) => op === 'ellipse' && radius === 19)
   r.tap(x, y)
   r.move(360 - x, y)
   assert.equal(draw().filter(([op]) => op === 'lineTo').length, 3)
@@ -348,9 +336,7 @@ for (const params of [
 }
 {
   const { r, draw } = play('candy')
-  const before = draw().filter(
-    ([op, , , radius]) => op === 'ellipse' && radius === 26,
-  )
+  const before = draw().filter(([op, , , radius]) => op === 'ellipse' && radius === 26)
   r.tap(69, 116)
   r.tap(290, 390)
   assert.deepEqual(
@@ -358,8 +344,6 @@ for (const params of [
     before,
   )
 }
-console.log(
-  'Challenge links, milestones, drag, memory preview and reset passed',
-)
+console.log('Challenge links, milestones, drag, memory preview and reset passed')
 
 await import('./premiere-test.mjs')

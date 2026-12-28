@@ -11,8 +11,8 @@ import {
   cos,
   PI,
   noise,
-} from './paint.js?v=6'
-import { pedestalY, acceleration } from './guard.js?v=6'
+} from './paint.js?v=7'
+import { pedestalY } from './guard.js?v=7'
 const gold = '#ffcd70',
   red = '#ff8864'
 
@@ -20,20 +20,8 @@ export function createView(c, reduced = false, assets) {
   const { images, ready } = assets
     ? { images: assets, ready: Promise.resolve() }
     : loadArt('guard', 'vase')
-  const {
-    text,
-    number,
-    rect,
-    circle,
-    path,
-    line,
-    gradient,
-    darken,
-    glow,
-    place,
-    key,
-    image,
-  } = paint(c)
+  const { text, number, rect, circle, path, line, gradient, darken, glow, place, image } =
+    paint(c)
   function plinth(s, g) {
     const x = s.x,
       y = pedestalY
@@ -137,69 +125,15 @@ export function createView(c, reduced = false, assets) {
       path('#2f2a26', [-r * 0.5, -2, 3, -5, 5, r * 0.45], 1.05)
     })
   }
-  function bell(s, g) {
-    const bell = s.bell
-    const d = g.t - (s.events.find((p) => p.kind === 'bell')?.t ?? 0)
-    place(
-      bell.x,
-      bell.y,
-      bell.hit && !reduced ? sin(38 * d) * max(0, 1 - d) * 0.56 : 0,
-      () => {
-        glow(0, 0, 38, bell.hit ? '#ffdc81cb' : '#f7c05e6c')
-        circle(0, 0, 18, '#f6dd97')
-        circle(
-          0,
-          0,
-          17,
-          gradient(-14, -17, 17, 18, '#efbc54', '#343021', '#3c2c0f', '#dda947'),
-        )
-        circle(0, 0, 15, '#211c16')
-        circle(0, -8, 2.6, gold)
-        circle(0, -2, 7, gold)
-        path(gold, [-7, -1, -9, 5, 9, 5, 7, -1])
-        circle(0, 8, 2.5, gold)
-        rect(-6, -3, 1, 5, '#ffedbc')
-        if (bell.hit) text('+500', 0, 31, 15, gold)
-        else if (s.phase === 'plan') {
-          rect(-20, 21, 40, 18, '#16140fd6', 3)
-          number('+500', 0, 30, 12, gold)
-        }
-      },
-    )
-  }
-  function warnings(s, g) {
-    c.save()
-    for (const b of s.stones) {
-      const points = []
-      for (let k = 0; k < 14; k++) {
-        const t = (k / 15) * b.seconds
-        const x = b.px + b.initialX * t,
-          y = b.py + b.initialY * t + acceleration * t * t * 0.5
-        if (Math.hypot(x - s.x, y - pedestalY + 43) > 50) points.push(x, y)
-      }
-      c.setLineDash([5, 6])
-      c.lineDashOffset = reduced ? 0 : -g.t * 16
-      path('#ffae87cf', points, 1.45)
-    }
-    c.restore()
-    c.save()
-    c.setLineDash([3, 4])
-    c.lineWidth = 1
-    c.strokeStyle = '#fcdeb14f'
-    c.beginPath()
-    c.arc(s.x, pedestalY - 43, 54, 0, PI * 2)
-    c.stroke()
-    c.restore()
-  }
-  function stroke(s) {
-    const points = s.stroke.flatMap((p) => [p.x, p.y])
+  function stroke(l, g) {
+    const points = l.points.flatMap((p) => [p.x, p.y])
     if (!points.length) return
     const cx = points.at(-2),
       cy = points.at(-1)
-    const f = s.phase === 'plan'
     c.save()
+    c.globalAlpha = min(1, max(0, (l.until - g.t) * 4.4))
     c.lineJoin = c.lineCap = 'round'
-    if (s.stroke.length > 1) {
+    if (l.points.length > 1) {
       path('#c36c1252', points, 15)
       path('#eaa2347e', points, 10)
       path(
@@ -218,9 +152,9 @@ export function createView(c, reduced = false, assets) {
         6,
       )
       path('#fff7d8', points, 1.83)
-      for (let j = 1; j < s.stroke.length; j++) {
-        const { x, y } = s.stroke[j]
-        const from = s.stroke[j - 1]
+      for (let j = 1; j < l.points.length; j++) {
+        const { x, y } = l.points[j]
+        const from = l.points[j - 1]
         const n = Math.ceil(Math.hypot(x - from.x, y - from.y) * 0.34)
         for (let i = 0; i < n; i++) {
           const px = from.x + ((x - from.x) * i) / n + noise(i + 23) * 14 - 7
@@ -229,7 +163,7 @@ export function createView(c, reduced = false, assets) {
         }
       }
     }
-    if (f) {
+    if (l.until > g.t) {
       glow(cx, cy, 21, '#ffdc9fb3')
       circle(cx, cy, 4, '#fff9cc')
     }
@@ -261,89 +195,126 @@ export function createView(c, reduced = false, assets) {
       }
     }
   }
-  function label(s) {
-    const p = s.phase === 'plan',
-      done = s.phase === 'appraise'
-    rect(0, 0, 360, 56, '#0a1013dc')
-    rect(15, 14, 35, 29, '#a26b28', 3)
-    number('0' + min(5, s.room + 1), 32, 28, 18)
-    text(s.title, 60, 28, 16, paper, 'left', 750, 138)
-    text('耐久', 232, 28, 12, dim, 'right')
-    for (let k = 0; k < 3; k++) {
-      const x = 255 + k * 23,
-        col = k < 3 - s.hits ? gold : '#554e43'
-      path(col, [x, 20, x + 7, 28, x, 36, x - 7, 28])
+  function shield(s, g) {
+    if (g.t >= s.shield) return
+    const t = s.shield - g.t
+    const a = reduced ? 0 : sin(t * 10)
+    glow(s.x, 372, 125, '#ffb73159')
+    c.save()
+    c.globalAlpha = min(1, t * 4)
+    c.beginPath()
+    c.arc(s.x, 372, 89 + a * 1.6, 0, 2 * PI)
+    c.strokeStyle = gold
+    c.lineWidth = 4 + a
+    c.stroke()
+    c.setLineDash([2, 6])
+    c.beginPath()
+    c.arc(s.x, 372, 81, -t * 0.8, 2 * PI - t * 0.8)
+    c.strokeStyle = paper
+    c.lineWidth = 1.4
+    c.stroke()
+    c.restore()
+  }
+  function trail(b, s) {
+    if (b.away) return
+    c.save()
+    const { x, y, vx, vy, r } = b
+    const angle = Math.atan2(vy, vx)
+    const a = cos(angle),
+      d = sin(angle)
+    const pathColor = '#ff997d'
+    c.setLineDash([4, 7])
+    line(x, y, s.x - a * 55, 372 - d * 55, '#ffd69b80', 1.35)
+    c.setLineDash([])
+    place(x, y, angle, () => {
+      path(gradient(-65, 0, 0, 0, '#ff6d1900', '#ff620048', '#ff6039'), [
+        -76,
+        -2,
+        -3,
+        -r,
+        -2,
+        r,
+      ])
+      path(pathColor, [r + 5, -6, r + 12, 0, r + 5, 6], 2)
+    })
+    c.restore()
+  }
+  function hint(g, s) {
+    const a = reduced ? 0.84 : min(1, ((g.uiTime ?? g.t) % 1.55) / 1.14)
+    const x = 82 + 196 * a
+    rect(71, 170, 218, 42, '#100d0ddd', 6)
+    text(s.short ? '指を横にすべらせよう' : '石の下に線を引こう', 180, 191, 17, paper)
+    c.save()
+    c.lineCap = 'round'
+    c.setLineDash([6, 9])
+    line(82, 247, 278, 247, '#ffefd0ce', 3)
+    c.setLineDash([])
+    line(82, 247, x, 247, '#ffbd57', 7)
+    line(82, 247, x, 247, paper, 2)
+    path(paper, [268, 237, 278, 247, 268, 257], 3)
+    glow(x, 247, 38, '#ffd788a8')
+    circle(x, 247, 14, '#ffffff63')
+    circle(x, 247, 8, paper)
+    c.restore()
+  }
+  function label(g, s) {
+    rect(0, 0, 360, 54, '#100e14ed')
+    number(g.score, 16, 28, 28, paper, 'left')
+    text('個', g.score >= 100 ? 75 : g.score >= 10 ? 57 : 39, 30, 14, dim, 'left')
+    text('国宝', 225, 27, 14, paper, 'right')
+    for (let j = 0; j < 3; j++) {
+      const x = 250 + 33 * j,
+        col = j < 3 - s.hits ? gold : '#5d534b'
+      path(col, [x - 11, 27, x, 15, x + 11, 27, x, 39])
+      path('#261b1b', [x - 7, 27, x, 19, x + 7, 27, x, 35, x - 7, 27], 1.5)
     }
-    if (p) {
-      number(Math.ceil(s.left), 335, 28, 18, s.left > 4 ? paper : red)
-      rect(0, 55, (360 * s.left) / 14, 2, gold)
+    if (s.shattered) {
+      rect(97, 176, 166, 54, '#200c0bed', 7)
+      text('国宝粉砕', 180, 203, 25, red)
+    } else if (s.hits && g.t - s.flash < 0.58) {
+      rect(92, 63, 176, 36, '#761c12f2', 7)
+      text('ヒビが入った！', 180, 81, 16, paper)
     }
-    if (done) {
-      const col = s.shattered ? red : s.waveHits ? amber : gold
-      const message = s.shattered
-        ? '国宝、粉砕'
-        : s.waveHits
-          ? 'ヒビが入った！'
-          : s.bell.hit
-            ? '金の鈴に命中！'
-            : '無傷で防衛'
-      rect(49, 134, 262, 115, '#111513ed', 4)
-      rect(49, 134, 262, 2, col)
-      text(message, 180, 170, 21, col)
-      text(
-        s.shattered
-          ? '修復は難しそうだ…'
-          : '+' + s.saved.toLocaleString('ja-JP') + '万円',
-        180,
-        214,
-        19,
-        paper,
-      )
+    if (g.t > 165 && !s.shattered)
+      text('あと' + Math.ceil(180 - g.t) + '秒', 180, 26, 12, paper, 'right')
+    for (const e of s.events) {
+      if (e.kind !== 'stone') continue
+      const u = g.t - e.t
+      c.save()
+      c.globalAlpha = min(1, (0.85 - u) * 3)
+      const y = max(80, e.y - 28 - (reduced ? 0 : 46 * u))
+      const x = max(32, min(328, e.x + (e.x > 180 ? -48 : 48)))
+      rect(x - 22, y - 15, 44, 30, '#291e15ce', 5)
+      number('+1', x, y, 20, gold)
+      c.restore()
     }
-    rect(0, 439, 360, 101, '#10171ff7')
-    if (p) {
-      const left = s.length - s.ink
-      const instruction =
-        s.notice ||
-        (s.ink < 6
-          ? '点線をさえぎるように一筆で描く'
-          : left < 0.01
-            ? '金の墨を使い切りました'
-            : 'もう一度なぞると描き直せます')
-      text(instruction, 15, 454, 12, s.notice ? red : paper, 'left', 650, 202)
-      rect(231, 450, 112, 7, '#574536', 3)
-      rect(231, 450, (112 * max(0, left)) / s.length, 7, gold, 3)
-      key(12, 121, '消す', s.ink < 1)
-      key(145, 203, '守る', s.ink < 6, true)
-    } else {
-      text(
-        done
-          ? s.shattered || s.room >= 4
-            ? 'タップで結果へ'
-            : 'タップで次の部屋へ'
-          : '反射　' + s.strikes + ' / ' + s.stones.length,
-        180,
-        470,
-        15,
-        paper,
-      )
-      text(
-        s.bonus
-          ? '鈴のボーナス ＋500万円'
-          : '防いだ石　' + s.defended + '個　　金の鈴　' + s.bells + '回',
-        180,
-        506,
-        13,
-        gold,
-      )
-    }
+    rect(0, 450, 360, 90, '#120f15f7')
+    const active = s.shield > g.t
+    const msg =
+      s.phase === 'ready'
+        ? 'なぞって石を弾く'
+        : s.shattered
+          ? '国宝を守れなかった'
+          : active
+            ? '金の盾で自動防御！'
+            : s.streak > 1
+              ? s.streak + '連続！'
+              : '石の前に線を引く'
+    text(msg, 180, 477, 20, active ? gold : paper)
+    text(active ? '金の盾' : '5連続で金の盾', 19, 513, 13, amber, 'left')
+    if (active) {
+      rect(136, 508, 206, 10, '#503a22', 3)
+      rect(136, 508, (206 * (s.shield - g.t)) / 1.75, 10, gold, 3)
+    } else
+      for (let i = 0; i < 5; i++)
+        rect(136 + i * 42, 508, 38, 10, i < s.charge ? gold : '#54473e', 3)
   }
   return {
     images,
     ready,
     render(g, round) {
       const s = round.view,
-        plan = s.phase === 'plan'
+        plan = s.phase === 'ready'
       rect(0, 0, 360, 540, night)
       image(images.guard, 0, -10, 360, 540)
       if (!reduced)
@@ -358,12 +329,15 @@ export function createView(c, reduced = false, assets) {
         }
       darken(0, 136, '#120f1080', '#130d0a00')
       plinth(s, g)
-      bell(s, g)
-      if (plan) warnings(s, g)
-      stroke(s)
-      for (const b of s.stones) if (!b.gone && s.phase !== 'appraise') stone(b, g, plan)
+      if (!s.shattered) {
+        shield(s, g)
+        for (const b of s.stones) trail(b, s)
+        for (const l of s.lines) stroke(l, g)
+        for (const b of s.stones) stone(b, g, plan)
+        if (plan) hint(g, s)
+      }
       sparks(s, g)
-      label(s)
+      label(g, s)
     },
   }
 }
