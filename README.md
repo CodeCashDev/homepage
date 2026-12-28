@@ -53,3 +53,9 @@ iOS版の[公式サイト](https://www.codetas.com/tri-clash/)は `tri-clash/` �
 - サポートとプライバシーポリシーはゲーム側の `docs/ios-support.html` と `docs/ios-privacy.html`、利用規約は `scripts/legal_notices.gd` の `IOS_TERMS` と照合します。公開URLはそれぞれ `/tri-clash/support.html`、`/tri-clash/privacy.html`、`/tri-clash/terms.html` です。
 - イラストと紋章はゲーム内の素材を使用しています。ロゴはゲーム側の `OrnateUI.logo()` を描画して書き出します。元画像だけでは宝石に紋章の色が反映されません。ロゴを差し替える際はシェア画像も更新してください。書体はしっぽり明朝B1、Zen Kaku Gothic Newのサブセットで、ライセンスは `tri-clash/art/` にあります。
 - AdMob用の `app-ads.txt` はサイト直下に置きます。更新時は他のアプリの行を残してください。
+
+## その言い訳、通る？
+
+[ゲームページ](https://www.codetas.com/games/iiwake/)は独立した静的クライアントです。共通のゲーム一覧には `_games/catalog.mjs` の `standalone` から追加し、ページ本体はビルド時に上書きしません。件数は通常ゲームと独立ページを合わせます。`?daily=1` と `#daily` はいずれも今日のお題を開きます。
+
+ひとりプレイと日替わりはブラウザで動作し、成績はこのドメイン内の保存データを参照します。対戦だけは `battle.js` の `roomHost` にある友達対戦ページを開きます。元の公開版を更新した場合は判定・出題データの同期を確認してください。

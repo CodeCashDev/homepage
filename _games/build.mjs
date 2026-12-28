@@ -3,7 +3,7 @@ import {
   writeFileSync as write,
   mkdirSync,
 } from 'node:fs'
-import catalog from './catalog.mjs'
+import catalog, { standalone } from './catalog.mjs'
 import { prepareAds, placement } from './ads.mjs'
 const ad = prepareAds(JSON.parse(read('_games/ads.json', 'utf8')))
 const partner = placement(JSON.parse(read('_games/partner.json', 'utf8')))
@@ -27,7 +27,9 @@ const go = (slug, text) =>
 const logo = `<a class="logo" href="/games/"><img src="/games/art/logo.svg?v=2" width="50" height="50" alt=""><span>${brand}</span></a>`
 const card = ([id, name, , , , unit]) =>
   `<article data-id="${id}" data-unit="${unit}"><a href="/games/${id}/"><img src="/games/covers/${id}.webp?v=5" alt="" width="768" height="448"><div><h3>${name}</h3><small class="best" hidden></small></div></a><button class="like" aria-label="${name}のお気に入りを切り替え" aria-pressed="false">${icon('heart')}</button></article>`
-const urls = []
+// Standalone pages keep their own layout and game loop.
+const gallery = [...standalone, ...catalog]
+const urls = standalone.map(([id]) => base + id + '/')
 const pitch =
   '<a class="sponsor" href="/games/partners/">広告掲載・ゲーム制作のご相談 ↗</a>'
 function page(slug, title, desc, content, art = 'yoidama', game = null) {
@@ -49,7 +51,7 @@ function page(slug, title, desc, content, art = 'yoidama', game = null) {
 <link rel="preload" href="/games/art/jp.woff2?v=5" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/games/style.css?v=5">
 ${game ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'VideoGame', name: game[1], description: desc, genre: game[2], playMode: 'SinglePlayer', url, image: img, gamePlatform: 'Web browser', inLanguage: 'ja', isAccessibleForFree: true })}</script>` : ''}
-<script type="module" src="/games/ui.js?v=5"></script></head>
+<script type="module" src="/games/ui.js?v=5${slug ? "" : "-iiwake"}"></script></head>
 <body><header><div class="wrap">${logo}<nav>
 <a href="/games/#list">${icon('grid')}<span>ゲーム一覧</span></a><a href="/games/#likes">${icon('heart')}<span>お気に入り</span></a>
 <a href="/games/#records">${icon('cup')}<span>自己ベスト</span></a>
@@ -71,13 +73,13 @@ page(
 <img src="/games/covers/festival.webp" width="1536" height="1024" alt="夜空に弾ける花火と色とりどりの玉" fetchpriority="high">
 <div><b class="pick"><i></i> 新作</b><h1>宵玉花火</h1><p>${catalog[0][3]}</p>${go('yoidama', '今すぐ遊ぶ')}</div>
 </section>
-<section id="list"><div class="listHead"><h2><span>ゲーム一覧</span> <small id="count">${catalog.length}</small></h2>
+<section id="list"><div class="listHead"><h2><span>ゲーム一覧</span> <small id="count">${gallery.length}</small></h2>
 <a class="daily" href="/games/yoidama/?daily=1">${icon('star')}今日のチャレンジ</a></div>
-<div class="grid">${catalog.map(card).join('')}</div>
+<div class="grid">${gallery.map(card).join('')}</div>
 <p id="empty" hidden></p><a class="sub" id="all" href="#list" hidden>一覧に戻る</a>
 </section>
 ${partner}
-<section class="note"><h2>スキマ時間に、ひと勝負。</h2><p>全${catalog.length}本が無料。登録もインストールも不要です。お気に入りと自己ベストはこのブラウザに保存されます。日替わりのチャレンジは日本時間の午前0時に更新します。</p><button id="opt" hidden>プレイ状況の分析に協力する</button>${pitch}</section>${ad}`,
+<section class="note"><h2>スキマ時間に、ひと勝負。</h2><p>全${gallery.length}本が無料。登録もインストールも不要です。お気に入りと自己ベストはこのブラウザに保存されます。日替わりのチャレンジは日本時間の午前0時に更新します。</p><button id="opt" hidden>プレイ状況の分析に協力する</button>${pitch}</section>${ad}`,
 )
 const instructions = `<ol class="steps"><li>左右に動かし、離して落とします。タップだけでもOK。同じ玉を重ねると、ひと回り大きな玉に変わります。</li>
 <li>左下で、次の玉と毎回一度だけ入れ替えられます。</li>
@@ -150,7 +152,7 @@ for (const [id, title, body] of [
   [
     'privacy',
     'プライバシーポリシー',
-    '<p>CodeTas が運営するスキマプレイ（/games/ 以下）での情報の扱いです。</p><h2>ブラウザに保存する情報</h2><p>ベスト記録、その検算用と中断再開用のゲーム内の操作履歴、お気に入り、音と計測の設定はブラウザのローカルストレージに保存します。検算用の操作履歴はブラウザ内でのみ使用します。サイトデータを消去すると記録も削除されます。共有はご自身の操作で行います。挑戦リンクと結果画像のQRコードには、ゲームを再現するための初期値と目標の得点が含まれます。</p><h2>配信とアクセス解析</h2><p>ページの配信には <a href="https://docs.github.com/ja/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a> を使用し、配信元がIPアドレス等を扱います。許可を選んだ場合に限り、Google アナリティクスを読み込み、Cookie を使用して閲覧ページ、端末情報、ゲームの開始・終了・得点・共有操作などを Google に送信し、利用状況の把握とサービス改善に使います。下部の計測設定でいつでも変更できます。<a href="https://policies.google.com/technologies/partner-sites?hl=ja">Google による情報の利用</a></p><h2>お問い合わせ</h2><p>メールの情報はお問い合わせへの対応に利用します。連絡先は <a href="mailto:support@codetas.com">support@codetas.com</a> です。</p>',
+    '<p>CodeTas が運営するスキマプレイ（/games/ 以下）での情報の扱いです。</p><h2>ブラウザに保存する情報</h2><p>ベスト記録、その検算用と中断再開用のゲーム内の操作履歴、お気に入り、音と計測の設定はブラウザのローカルストレージに保存します。検算用の操作履歴はブラウザ内でのみ使用します。サイトデータを消去すると記録も削除されます。共有はご自身の操作で行います。挑戦リンクと結果画像のQRコードには、ゲームを再現するための初期値と目標の得点が含まれます。</p><h2>「その言い訳、通る？」について</h2><p>ひとりプレイと今日のお題の会話、手札、成績、試遊の集計はブラウザに保存します。設定からプレイデータをリセットできます。回答を運営に自動送信することはありません。友達対戦は別サイトで開き、対戦中の会話をサーバーに一時保存します。詳しくは<a href="https://uso-battle-r39x.auralblackbird32.chatgpt.site/privacy" rel="noreferrer">対戦サイトのプライバシーポリシー</a>をご覧ください。</p><h2>配信とアクセス解析</h2><p>ページの配信には <a href="https://docs.github.com/ja/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a> を使用し、配信元がIPアドレス等を扱います。許可を選んだ場合に限り、Google アナリティクスを読み込み、Cookie を使用して閲覧ページ、端末情報、ゲームの開始・終了・得点・共有操作などを Google に送信し、利用状況の把握とサービス改善に使います。下部の計測設定でいつでも変更できます。<a href="https://policies.google.com/technologies/partner-sites?hl=ja">Google による情報の利用</a></p><h2>お問い合わせ</h2><p>メールの情報はお問い合わせへの対応に利用します。連絡先は <a href="mailto:support@codetas.com">support@codetas.com</a> です。</p>',
   ],
 ])
   page(

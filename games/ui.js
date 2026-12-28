@@ -87,8 +87,17 @@ function render() {
   let count = 0
   for (const card of cards) {
     const { id, unit } = card.dataset
-    const best = verified(id, get('best2.' + id)),
+    let best, day
+    if (id === 'iiwake') {
+      // Only display the local streak. Conversation text never enters the catalog.
+      try {
+        const value = JSON.parse(localStorage.getItem('iiwake.cards.v1'))?.best
+        if (Number.isSafeInteger(value) && value > 0) best = { value }
+      } catch {}
+    } else {
+      best = verified(id, get('best2.' + id))
       day = verified(id, get('daily2.' + id), today())
+    }
     card
       .querySelector('.like')
       .setAttribute('aria-pressed', !!get('like.' + id))
