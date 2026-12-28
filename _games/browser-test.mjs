@@ -1,6 +1,7 @@
 // Run from the temporary Playwright directory used for capture.mjs.
 // Serve only checked-in files and stub the analytics library. No live requests.
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
@@ -156,6 +157,14 @@ for (const name of engines.length ? engines : ['chromium']) {
     assert.equal(invite.searchParams.get('goal'), '3000')
     assert.equal(invite.searchParams.get('seed'), '31')
     assert.equal(invite.searchParams.get('r'), '7')
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      el('#picture').tap(),
+    ])
+    const png = await readFile(await download.path())
+    assert.equal(png.toString('ascii', 1, 4), 'PNG')
+    assert.equal(png.readUInt32BE(16), 1200)
+    assert.equal(png.readUInt32BE(20), 675)
     assert.deepEqual(
       (await observed()).map((e) => e.wait_band),
       ['2_to_5s', 'under_2s'],
@@ -165,7 +174,7 @@ for (const name of engines.length ? engines : ['chromium']) {
     console.log(
       name,
       catalog.length,
-      'games, orientation, first action, consent, retry and challenge passed',
+      'games, orientation, first action, consent, retry, challenge and result image passed',
     )
   } finally {
     await browser.close()

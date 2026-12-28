@@ -29,13 +29,13 @@ export function comparison(value, goal, format) {
       : '目標まであと ' + format(goal - value)
 }
 // Each QR has a quiet zone of four whole modules, even on a scaled canvas.
-export async function challengeCode(link) {
+export async function challengeCode(link, maxSize = 180) {
   const { qrcode } = await import('./vendor/qrcode.js')
   const code = qrcode(0, 'M')
   code.addData(link.href)
   code.make()
   const n = code.getModuleCount(),
-    u = Math.floor(180 / (n + 8)),
+    u = Math.floor(maxSize / (n + 8)),
     size = (n + 8) * u
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = size
@@ -61,7 +61,7 @@ export async function downloadCard({
   message,
   rows,
 }) {
-  const code = await challengeCode(link)
+  const code = await challengeCode(link, play ? 250 : 220)
   const canvas = document.createElement('canvas')
   canvas.width = 1200
   canvas.height = 675
@@ -74,9 +74,27 @@ export async function downloadCard({
     c.font = weight + ' ' + size + 'px jp,sans-serif'
     c.fillText(str, x, y, max)
   }
-  const left = play ? 483 : 48
+  const left = play ? 590 : 48
+  const x = 1164 - code.width
+  const actionWidth = 553
   if (play) {
-    c.drawImage(play, 26, 26, 415, 623)
+    // A highlight often precedes the final point. Keep the action, leave
+    // the in-progress score and control strip outside the result image.
+    const top = 56
+    const bottom = id === 'haul' ? 440 : id === 'brake' ? 462 : 449
+    const height = ((bottom - top) * play.height) / 540
+    const width = (height * actionWidth) / canvas.height
+    c.drawImage(
+      play,
+      (play.width - width) / 2,
+      (top * play.height) / 540,
+      width,
+      height,
+      0,
+      0,
+      actionWidth,
+      canvas.height,
+    )
   } else {
     const scale = Math.max(542 / cover.naturalWidth, 365 / cover.naturalHeight)
     c.save()
@@ -92,20 +110,27 @@ export async function downloadCard({
   c.fillRect(left, 48, 8, 34)
   print('スキマプレイ', left + 22, 77, 34, '#f5f5ef', 275)
   print(badge.stars, left + 295, 77, 39, '#ffd284')
-  print(title, left, 174, play ? 61 : 60, '#fff', play ? 683 : 545)
-  print(score, left - 4, 296, 107, '#ffd284', play ? 666 : 526)
-  print(message, left, 365, 38, '#fff', play ? 660 : 530)
-  print(detail, left, 442, 34, '#cbd4dd', play ? 676 : 892, 650)
-  const x = 1164 - code.width
+  print(title, left, play ? 155 : 174, play ? 61 : 60, '#fff', play ? 570 : 545)
+  print(score, left - 4, play ? 263 : 296, 107, '#ffd284', play ? 570 : 526)
+  print(message, left, play ? 326 : 365, 38, '#fff', play ? 570 : 530)
+  print(
+    detail,
+    left,
+    play ? 380 : 442,
+    34,
+    '#cbd4dd',
+    play ? 570 : Math.min(892, x - left - 24),
+    650,
+  )
   c.drawImage(code, x, 646 - code.height)
   c.fillStyle = '#36414d'
-  c.fillRect(left, 482, x - left - 32, 2)
+  c.fillRect(left, play ? 430 : 482, x - left - 32, 2)
   if (rows) {
     rows.forEach((row, i) => {
       const w = (x - left - 27) / rows.length,
         p = left + w * i
-      print(row[0], p, 526, 22, '#adbdce', w - 8, 600)
-      print(row[1], p, 566, 25, '#f4ede6', w - 10)
+      print(row[0], p, 490, 22, '#adbdce', w - 8, 600)
+      print(row[1], p, 537, 29, '#f4ede6', w - 10)
     })
   } else
     print(

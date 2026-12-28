@@ -1,6 +1,6 @@
 import { waitingForPlayer, firstAction } from './opening.js?v=7'
 import { recordKey } from './rules.js?v=8'
-import { today, get, set, track, beep } from './ui.js?v=8'
+import { today, get, set, track, beep } from './ui.js?v=9'
 import {
   createRun,
   daySeed,
@@ -16,7 +16,7 @@ import {
   invite,
   comparison,
   downloadCard,
-} from './challenge.js?v=8'
+} from './challenge.js?v=9'
 import { c, background, label, box, dot, ink, gold, loadClassic } from './paint.js?v=7'
 const $ = (s) => document.querySelector(s)
 const machine = $('#machine'),
@@ -43,7 +43,7 @@ if (feature) {
   const [graphics, audio, clips, keyboard] = await Promise.all([
     import('./premiere/view.js?v=8'),
     import('./premiere/effects.js?v=7'),
-    import('./premiere/reel.js?v=8'),
+    import('./premiere/reel.js?v=9'),
     import('./premiere/keys.js?v=7'),
   ])
   scene = await graphics.loadScene(id, c, reduced)
