@@ -30,9 +30,9 @@ await page.route('**/*', (route) => {
 try {
   await page.goto(host)
   await page.evaluate(async (scale) => {
-    const { createRun, premiere } = await import('/games/replay.js?v=7')
+    const { createRun, premiere } = await import('/games/replay.js?v=8')
     const { loadClassic, c, background } = await import('/games/paint.js?v=7')
-    const { loadScene } = await import('/games/premiere/view.js?v=7')
+    const { loadScene } = await import('/games/premiere/view.js?v=8')
     const { createView } = await import('/games/yoidama/view.js?v=7')
     await Promise.all(
       ['700 16px jp', '500 14px number', '650 24px outfit'].map((font) =>

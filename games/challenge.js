@@ -1,8 +1,8 @@
-import { premiere, rulesFor } from './rules.js?v=7'
+import { premiere, rulesFor, acceptsRules } from './rules.js?v=8'
 // Shared links pin a seed, never a stored score. The target is an informal goal.
 export function challenge(params, dailySeed, id) {
   // Old links still open the same game but cannot set a target in another unit.
-  if (premiere(id) && params.get('r') !== String(rulesFor(id))) return null
+  if (premiere(id) && !acceptsRules(id, Number(params.get('r')))) return null
   const raw = params.get('seed'),
     target = params.get('goal')
   if (!/^\d{1,10}$/.test(raw) || Number(raw) > 0xffffffff || !/^\d{1,7}$/.test(target))

@@ -1,4 +1,4 @@
-import { recordKey } from './rules.js?v=7'
+import { recordKey } from './rules.js?v=8'
 const $ = (s) => document.querySelector(s)
 export const get = (k, d = null) => {
   try {
@@ -87,7 +87,7 @@ let verifier, loading
 function bestFor(id, record, day) {
   if (!record) return
   if (verifier) return verifier(id, record, day)
-  loading ??= import('./replay.js?v=7')
+  loading ??= import('./replay.js?v=8')
     .then((mod) => {
       verifier = mod.savedScore
       render()
@@ -196,7 +196,7 @@ window.addEventListener('pageshow', (e) => {
   if (e.persisted) refresh()
 })
 if ($('#machine'))
-  import('./engine.js?v=7').catch(() => {
+  import('./engine.js?v=8').catch(() => {
     $('#start').disabled = false
     $('#start').textContent = '再読み込み'
     $('#start').onclick = () => location.reload()

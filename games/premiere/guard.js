@@ -66,7 +66,12 @@ export function guard(g) {
     const i = s.sent++
     if (i >= 3 && !bag.length)
       bag = g.shuffle(i < 7 ? [1, 2, 3, 4] : [1, 2, 3, 4, 5, 6, 7, 8])
-    const [x, y] = sources[i < 3 ? i : bag.shift()]
+    const source = i < 3 ? i : bag.shift()
+    const [x, initialY] = sources[source]
+    // Keep the opening waves intact. Two of the eight lanes now approach
+    // below a horizontal stroke. Telegraph them before the stone moves.
+    const side = g.rules !== 7 && g.score >= 15 && source >= 7
+    const y = side ? 382 : initialY
     const dx = s.x + (i ? g.int(31) - 15 : 0) - x,
       dy = centerY - y
     const r = i === 0 ? 20 : 15 + g.int(6)
@@ -74,6 +79,8 @@ export function guard(g) {
     s.stones.push({
       id: i,
       px: x,
+      side,
+      launch: side ? g.t + 0.34 : g.t,
       x,
       y,
       vx: dx / seconds,
@@ -133,6 +140,7 @@ export function guard(g) {
       s.spawn = g.t + max(0.34, 1.22 - 0.039 * s.sent) + (g.int(7) - 3) / 60
     }
     for (const b of s.stones) {
+      if (g.t < b.launch) continue
       b.x += b.vx * dt
       b.y += b.vy * dt
       b.angle += dt * (b.away ? 10 : 2)
