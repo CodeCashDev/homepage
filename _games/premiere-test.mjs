@@ -26,7 +26,7 @@ for (const id of ['brake', 'haul', 'guard']) {
   assert(html.includes('/games/social/' + id + '.jpg?v=7'))
   assert(readFileSync('games/social/' + id + '.jpg').length > 20000)
   assert(readFileSync('games/premiere/' + id + '.webp').length > 20000)
-  assert(html.includes('href="/games/engine.js?v=8"'))
+  assert(html.includes('href="/games/engine.js?v=9"'))
   for (const ctrl of [
     'clipOpen',
     'clipScreen',

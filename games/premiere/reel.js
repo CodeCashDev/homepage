@@ -14,7 +14,7 @@ import {
 } from './paint.js?v=7'
 import { synthesizer } from './effects.js?v=7'
 import { offset } from './brake.js?v=7'
-import { challengeCode } from '../challenge.js?v=8'
+import { challengeCode } from '../challenge.js?v=9'
 
 // Derive the highlight from the actual round. Replay forward from its seed
 // on demand instead of recording a full game or retaining a frame history.
