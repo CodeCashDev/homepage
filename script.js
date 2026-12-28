@@ -33,9 +33,7 @@ function translate(lang) {
     button.setAttribute('aria-pressed', String(button.dataset.lang === lang))
   $('#email').href =
     'mailto:support@codetas.com?subject=' +
-    encodeURIComponent(
-      lang === 'ja' ? 'ゲーム制作のご相談' : 'Game development inquiry',
-    )
+    encodeURIComponent(lang === 'ja' ? 'ゲーム制作のご相談' : 'Game development inquiry')
   describeJump()
 }
 for (const button of all('[data-lang]'))
@@ -57,48 +55,47 @@ let selected = 1,
   animation
 const canvas = $('.lab canvas')
 const ctx = canvas.getContext('2d')
-ctx.scale(2,2)
+ctx.scale(2, 2)
 const skyline = new Image()
-skyline.src='/games/premiere/brake.webp'
+skyline.src = '/games/premiere/brake.webp'
 const reduced = matchMedia('(prefers-reduced-motion:reduce)')
 function describeJump() {
   const time = modes[selected].duration.toFixed(2)
   $('output').textContent =
-    language === 'ja'
-      ? '滞空時間 ' + time + ' 秒'
-      : 'Time in the air  ' + time + ' s'
+    language === 'ja' ? '滞空時間 ' + time + ' 秒' : 'Time in the air  ' + time + ' s'
 }
 function draw(t) {
-  ctx.fillStyle='#141b22'
-  ctx.fillRect(0,0,480,236)
-  if(skyline.naturalWidth)ctx.drawImage(skyline,0,-58,480,320)
-  ctx.fillStyle='#08101882'
-  ctx.fillRect(0,0,480,236)
-  const h=modes[selected].height
-  const arc=(u)=>4*u*(1-u)*h
-  const y=u=>182-arc(u), x=u=>45+390*u
-  for(const px of [0,387]){
-    ctx.fillStyle='#11151c'
-    ctx.fillRect(px,194,93,42)
-    ctx.fillStyle='#8ba1af'
-    ctx.fillRect(px,194,93,2)
-    ctx.fillStyle='#ffcc76'
-    for(let j=0;j<5;j++)ctx.fillRect(px+10+j*17,212,7,12)
+  ctx.fillStyle = '#141b22'
+  ctx.fillRect(0, 0, 480, 236)
+  if (skyline.naturalWidth) ctx.drawImage(skyline, 0, -58, 480, 320)
+  ctx.fillStyle = '#08101882'
+  ctx.fillRect(0, 0, 480, 236)
+  const h = modes[selected].height
+  const arc = (u) => 4 * u * (1 - u) * h
+  const y = (u) => 182 - arc(u),
+    x = (u) => 45 + 390 * u
+  for (const px of [0, 387]) {
+    ctx.fillStyle = '#11151c'
+    ctx.fillRect(px, 194, 93, 42)
+    ctx.fillStyle = '#8ba1af'
+    ctx.fillRect(px, 194, 93, 2)
+    ctx.fillStyle = '#ffcc76'
+    for (let j = 0; j < 5; j++) ctx.fillRect(px + 10 + j * 17, 212, 7, 12)
   }
-  for(let j=0;j<=36;j++){
-    const u=j/36
-    ctx.fillStyle=u<t?'#ff6b4e':'#f4eee6ae'
+  for (let j = 0; j <= 36; j++) {
+    const u = j / 36
+    ctx.fillStyle = u < t ? '#ff6b4e' : '#f4eee6ae'
     ctx.beginPath()
-    ctx.arc(x(u),y(u),1.74,0,Math.PI*2)
+    ctx.arc(x(u), y(u), 1.74, 0, Math.PI * 2)
     ctx.fill()
   }
   ctx.save()
-  ctx.translate(x(t),y(t))
-  ctx.rotate(t*2*Math.PI)
-  ctx.fillStyle='#ff5438'
-  ctx.fillRect(-12,-12,24,24)
-  ctx.fillStyle='#ffddd3'
-  ctx.fillRect(-12,-12,24,3)
+  ctx.translate(x(t), y(t))
+  ctx.rotate(t * 2 * Math.PI)
+  ctx.fillStyle = '#ff5438'
+  ctx.fillRect(-12, -12, 24, 24)
+  ctx.fillStyle = '#ffddd3'
+  ctx.fillRect(-12, -12, 24, 3)
   ctx.restore()
 }
 function jump() {
@@ -109,10 +106,7 @@ function jump() {
   }
   const time = performance.now()
   const frame = (now) => {
-    const t = Math.min(
-      1,
-      Math.max(0, (now - time) / (1000 * modes[selected].duration)),
-    )
+    const t = Math.min(1, Math.max(0, (now - time) / (1000 * modes[selected].duration)))
     draw(t)
     if (t < 1) animation = requestAnimationFrame(frame)
   }

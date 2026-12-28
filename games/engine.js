@@ -1,5 +1,13 @@
 import { today, get, set, track, beep } from './ui.js?v=6'
-import { createRun, daySeed, hz, verified, continueRun, premiere } from './replay.js?v=6'
+import {
+  createRun,
+  daySeed,
+  hz,
+  verified,
+  savedScore,
+  continueRun,
+  premiere,
+} from './replay.js?v=6'
 import {
   achievement,
   challenge,
@@ -25,33 +33,38 @@ let state = 'intro',
   pointer,
   remainder = 0
 const festival = id === 'yoidama'
-const feature=premiere(id)
+const feature = premiere(id)
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 let scene, movies, effects, keys
-if(feature) {
- const [graphics,audio,clips,keyboard]=await Promise.all([
+if (feature) {
+  const [graphics, audio, clips, keyboard] = await Promise.all([
     import('./premiere/view.js?v=6'),
     import('./premiere/effects.js?v=6'),
     import('./premiere/reel.js?v=6'),
     import('./premiere/keys.js?v=6'),
- ])
- scene=await graphics.loadScene(id,c,reduced)
- movies=clips
- keys=keyboard.controls(id,()=>{
-    if (state!=='playing'||pointer!=null||document.querySelector('dialog[open]'))return
-    advance(performance.now())
-    if(state==='playing')return run
- },pause)
- effects=audio.createAudio($('#sound'))
- $('#sound').addEventListener('click',effects.arm)
- $('#chime').onclick=()=>$('#sound').click()
+  ])
+  scene = await graphics.loadScene(id, c, reduced)
+  movies = clips
+  keys = keyboard.controls(
+    id,
+    () => {
+      if (
+        state !== 'playing' ||
+        pointer != null ||
+        document.querySelector('dialog[open]')
+      )
+        return
+      advance(performance.now())
+      if (state === 'playing') return run
+    },
+    pause,
+  )
+  effects = audio.createAudio($('#sound'))
+  $('#sound').addEventListener('click', effects.arm)
+  $('#chime').onclick = () => $('#sound').click()
 }
-if(!festival&&!feature)await loadClassic(id)
-const saveKey = friend
-  ? 'autosave.duel'
-  : daily
-    ? 'autosave.daily3'
-    : 'autosave.free3'
+if (!festival && !feature) await loadClassic(id)
+const saveKey = friend ? 'autosave.duel' : daily ? 'autosave.daily3' : 'autosave.free3'
 let renderFestival, hover, armSound, makeView
 if (festival) {
   const [visual, audio] = await Promise.all([
@@ -59,16 +72,7 @@ if (festival) {
     import('./yoidama/sound.js'),
   ])
   armSound = audio.armSound
-  const names = [
-    '金木犀',
-    '水鏡',
-    '紅梅',
-    '若葉',
-    '藤しずく',
-    '夕映え',
-    '瑠璃',
-    '千輪菊',
-  ]
+  const names = ['金木犀', '水鏡', '紅梅', '若葉', '藤しずく', '夕映え', '瑠璃', '千輪菊']
   let collection = (get('flowers', 0) | 0) & 255
   function update() {
     for (const b of document.querySelectorAll('.bookLink'))
@@ -112,8 +116,7 @@ if (festival) {
   const pending = continueRun(get(saveKey), daily ? today() : null)
   if (pending && (!friend || pending.record().seed === duel.seed)) {
     $('#continue').hidden = false
-    $('#continue').textContent =
-      '続きから　' + pending.round.view.turn + ' / 100 玉'
+    $('#continue').textContent = '続きから　' + pending.round.view.turn + ' / 100 玉'
     $('#continue').onclick = () => {
       if (daily && daySeed(today(), id) !== pending.record().seed)
         return location.reload()
@@ -127,14 +130,7 @@ if (festival) {
   }
 }
 function save() {
-  if (
-    !festival ||
-    !run ||
-    run.end ||
-    !run.round.view.turn ||
-    run.round.view.stop
-  )
-    return
+  if (!festival || !run || run.end || !run.round.view.turn || run.round.view.stop) return
   const record = run.record()
   if (daily) record.day = day
   set(saveKey, record)
@@ -153,16 +149,15 @@ mode.textContent = duel
     ? '日替わり挑戦中　通常に戻る'
     : '今日のチャレンジ'
 mode.onclick = () => {
-  location.search = duel || daily ? '' : 'daily=1'
+  location.assign(location.pathname + (duel || daily ? '' : '?daily=1'))
 }
 if (daily)
-  for (const el of document.querySelectorAll('.pblabel'))
-    el.textContent = '日替ベスト'
+  for (const el of document.querySelectorAll('.pblabel')) el.textContent = '日替ベスト'
 const score = (n) => (n == null ? '—' : n.toLocaleString('ja-JP') + unit)
 const readBest = () => {
   const raw = get(key)
   if (friend && raw?.seed !== duel.seed) return
-  return verified(id, raw, daily ? day || today() : null)?.value
+  return savedScore(id, raw, daily ? day || today() : null)?.value
 }
 function target(value) {
   if (!duel) return
@@ -173,8 +168,7 @@ function target(value) {
       : comparison(value, duel.goal, score)
 }
 if (friend)
-  for (const el of document.querySelectorAll('.pblabel'))
-    el.textContent = '挑戦ベスト'
+  for (const el of document.querySelectorAll('.pblabel')) el.textContent = '挑戦ベスト'
 target()
 function personal() {
   $('#personal').textContent = score(readBest())
@@ -182,17 +176,16 @@ function personal() {
 personal()
 function panel(next) {
   state = next
-  machine.dataset.state=next
-  document.body.classList.toggle('playing',next==='playing')
-  for (const el of document.querySelectorAll('.panel'))
-    el.hidden = next !== el.id
+  machine.dataset.state = next
+  document.body.classList.toggle('playing', next === 'playing')
+  for (const el of document.querySelectorAll('.panel')) el.hidden = next !== el.id
   $('#pause').disabled = state !== 'playing'
   mode.disabled = state === 'playing'
 }
 function finish() {
   if (state !== 'playing') return
   if (festival) {
-    const { bestChain, orders, launched, turn, top } = run.round.view
+    const { bestChain, orders, turn, top } = run.round.view
     $('#summary').textContent =
       turn +
       ' 玉　最大 ' +
@@ -203,9 +196,10 @@ function finish() {
       (top === 7 ? '　大輪開花！' : '')
     set(saveKey, null)
   } else $('#summary').textContent = run.round.highlight()
-  if(feature)$('#breakdown').replaceChildren()
+  if (feature) $('#breakdown').replaceChildren()
   target(run.g.score)
   panel('result')
+  centerGame()
   beep(720, 0.35)
   const record = run.record()
   if (daily) record.day = day
@@ -244,58 +238,81 @@ function finish() {
     events('share', { score: value, method: 'x' })
   }
   share.hidden = !ok
-  if(feature) $('#clipOpen').hidden=true
-  if(!ok)share.removeAttribute('href')
+  if (feature) $('#clipOpen').hidden = true
+  if (!ok) share.removeAttribute('href')
   $('#manual').hidden = true
   $('#tools').hidden = !ok
   if (ok) {
     const title = $('h1').textContent
     const link = invite(location.origin + location.pathname, record)
     const detail = $('#summary').textContent
-    const focus=feature?movies.moment(id,run.round.view,record):null
-    const rows=feature?movies.breakdown(id,run.round.view):null
-    if(feature){
-      const box=$('#breakdown')
+    const focus = feature ? movies.moment(id, run.round.view, record) : null
+    const rows = feature ? movies.breakdown(id, run.round.view) : null
+    if (feature) {
+      const box = $('#breakdown')
       box.replaceChildren()
-      for(const [name,value] of rows){
-        const cell=document.createElement('div')
-        const top=document.createElement('small')
-        const bottom=document.createElement('b')
-        top.textContent=name
-        bottom.textContent=value
-        cell.append(top,bottom)
+      for (const [name, value] of rows) {
+        const cell = document.createElement('div')
+        const top = document.createElement('small')
+        const bottom = document.createElement('b')
+        top.textContent = name
+        bottom.textContent = value
+        cell.append(top, bottom)
         box.append(cell)
       }
-      $('#clipOpen').lastChild.textContent=window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream?'ハイライト再生・動画保存':'ハイライト再生'
+      $('#clipOpen span').textContent = movies.canRecord()
+        ? 'ハイライト再生・動画保存'
+        : 'ハイライト再生'
     }
-    const resultText=()=>{
-      const action=id==='brake'?'もっとピタッと止められる？':id==='haul'?'この荷物、全部運べる？':'同じ石から国宝を守れる？'
-      return [title+'　'+score(value)+' '+badge.stars,run.end,detail,action].join('\n')+'\n'
+    const resultText = () => {
+      const action =
+        id === 'brake'
+          ? 'もっとピタッと止められる？'
+          : id === 'haul'
+            ? 'この荷物、全部運べる？'
+            : '同じ石から国宝を守れる？'
+      return (
+        [title + '　' + score(value) + ' ' + badge.stars, run.end, detail, action].join(
+          '\n',
+        ) + '\n'
+      )
     }
-    if(feature){
-      movies.clipControls({record,focus,title,score:score(value),view:scene,detail,onSave:()=>{intent('video'); events('save_clip',{score:value})}})
-      $('#clipOpen').hidden=false
-    }
-    const text = feature?resultText():
-      [
-        badge.stars + (badge.title ? ' ' + badge.title : ''),
-        '「' +
-          title +
-          '」で' +
-          score(value) +
-          '！' +
-          (daily ? '（' + day + '）' : ''),
+    if (feature) {
+      movies.clipControls({
+        record,
+        focus,
+        title,
+        score: score(value),
+        view: scene,
         detail,
-        high == null
-          ? ''
-          : bestLabel +
-            (improved && best != null && saved ? '更新！ ' : ' ') +
-            score(high),
-        (duel ? comparison(value, duel.goal, score) + ' ' : '') +
-          '同じ条件で挑戦してみて！',
-      ]
-        .filter(Boolean)
-        .join('\n') + '\n'
+        link,
+        onSave: () => {
+          intent('video')
+          events('save_clip', { score: value })
+        },
+        onShare: () => {
+          intent('video_share')
+          events('share', { score: value, method: 'video' })
+        },
+      })
+      $('#clipOpen').hidden = false
+    }
+    const text = feature
+      ? resultText()
+      : [
+          badge.stars + (badge.title ? ' ' + badge.title : ''),
+          '「' + title + '」で' + score(value) + '！' + (daily ? '（' + day + '）' : ''),
+          detail,
+          high == null
+            ? ''
+            : bestLabel +
+              (improved && best != null && saved ? '更新！ ' : ' ') +
+              score(high),
+          (duel ? comparison(value, duel.goal, score) + ' ' : '') +
+            '同じ条件で挑戦してみて！',
+        ]
+          .filter(Boolean)
+          .join('\n') + '\n'
     const copy = $('#copy'),
       picture = $('#picture')
     copy.textContent = '挑戦リンクをコピー'
@@ -324,9 +341,9 @@ function finish() {
           day: record.day,
           link,
           badge,
-          message:run.end,
+          message: run.end,
           rows,
-          play:feature?movies.still(record,focus,scene):null,
+          play: feature ? movies.still(record, focus, scene) : null,
           cover: $('#intro img'),
         })
         intent('image')
@@ -345,12 +362,10 @@ function finish() {
         text,
         url: url.href,
         hashtags:
-          'スキマプレイ,' +
-          title.replace(/[^\p{L}\p{N}]/gu, '') +
-          ',ブラウザゲーム',
+          'スキマプレイ,' + title.replace(/[^\p{L}\p{N}]/gu, '') + ',ブラウザゲーム',
       })
   }
-  personal()
+  $('#personal').textContent = score(high)
   if (ok)
     events('game_end', {
       score: value,
@@ -406,39 +421,50 @@ function frame() {
   const { g, round } = run
   if (state === 'playing') {
     c.save()
-    if(feature){scene.render(g,round);keys.draw(c,run)}
-    else if (festival) renderFestival(g, round, hover)
+    if (feature) {
+      scene.render(g, round)
+      keys.draw(c, run)
+    } else if (festival) renderFestival(g, round, hover)
     else {
-      background(round.bg)
+      background()
       round.draw()
       drawPops(g.t)
     }
     c.restore()
     raf = requestAnimationFrame(frame)
   }
-  const amount=score(g.score)
-  if($('#score').textContent!==amount)$('#score').textContent=amount
-  if(!feature) $('#time').textContent =
-    festival && g.t >= 835
-      ? Math.max(0, Math.ceil(895 - g.t)) + '秒'
-      : round.limit
-        ? Math.max(0, Math.ceil(round.limit - g.t)) + '秒'
-        : daily
-          ? '日替'
-          : ''
+  const amount = score(g.score)
+  if ($('#score').textContent !== amount) $('#score').textContent = amount
+  if (!feature)
+    $('#time').textContent =
+      festival && g.t >= 835
+        ? Math.max(0, Math.ceil(895 - g.t)) + '秒'
+        : round.limit
+          ? Math.max(0, Math.ceil(round.limit - g.t)) + '秒'
+          : daily
+            ? '日替'
+            : ''
 }
+function centerGame() {
+  machine.scrollIntoView({ block: 'center', behavior: 'instant' })
+}
+// Ignore height-only changes from a mobile browser's collapsing address bar.
+let lastWidth = window.innerWidth
+window.addEventListener('resize', () => {
+  if (state === 'playing' && lastWidth !== window.innerWidth) centerGame()
+  lastWidth = window.innerWidth
+})
 function resume() {
   cancelAnimationFrame(raf)
   panel('playing')
   pointer = null
-  machine.scrollIntoView({ block: 'center', behavior: 'instant' })
-  if(feature) canvas.focus({preventScroll:true})
+  centerGame()
+  if (feature) canvas.focus({ preventScroll: true })
   last = performance.now()
   frame()
 }
 function start() {
-  if (duel && daily && daySeed(today(), id) !== duel.seed)
-    return location.reload()
+  if (duel && daily && daySeed(today(), id) !== duel.seed) return location.reload()
   target()
   const previous = state
   day = today()
@@ -451,16 +477,14 @@ function start() {
   run = createRun(
     id,
     duel?.seed ??
-      (daily
-        ? daySeed(day, id)
-        : crypto.getRandomValues(new Uint32Array(1))[0]),
+      (daily ? daySeed(day, id) : crypto.getRandomValues(new Uint32Array(1))[0]),
     beep,
-    festival||feature||id==='sushi',
+    festival || feature || id === 'sushi',
   )
-  if(feature){
+  if (feature) {
     keys.clear()
     effects.arm()
-    run.g.effect=effects.effect
+    run.g.effect = effects.effect
   }
   pops.length = 0
   run.g.pop = (text, x, y, bad = false) => {
@@ -484,8 +508,8 @@ function pause() {
   if (state !== 'playing') return
   cancelAnimationFrame(raf)
   panel('paused')
-  if (festival)
-    $('#bank').disabled = !run.round.view.turn || !!run.round.view.stop
+  centerGame()
+  if (festival) $('#bank').disabled = !run.round.view.turn || !!run.round.view.stop
   keys?.clear(run)
   if (pointer != null) run.input(festival || feature ? 3 : 2)
   save()
@@ -494,6 +518,7 @@ function pause() {
 $('#pause').onclick = pause
 $('#resume').onclick = resume
 $('#start').onclick = start
+$('#start span').textContent = festival ? 'はじめる' : 'スタート'
 $('#start').disabled = false
 for (const b of document.querySelectorAll('.retry')) b.onclick = start
 document.addEventListener('visibilitychange', () => {
@@ -517,9 +542,9 @@ function send(e, type) {
   return accepted
 }
 canvas.onpointerdown = (e) => {
-  if(pointer!=null || e.button!==0 || !e.isTrusted || state!=='playing')return
+  if (pointer != null || e.button !== 0 || !e.isTrusted || state !== 'playing') return
   keys?.clear(run)
-  if(!send(e,0))return
+  if (!send(e, 0) || state !== 'playing') return
   hover = null
   pointer = e.pointerId
   canvas.setPointerCapture(pointer)
@@ -540,13 +565,13 @@ canvas.onlostpointercapture =
     (e) => {
       if (e.isTrusted && pointer === e.pointerId) {
         if (festival && e.type === 'pointerup') send(e, 1)
-        send(e,e.type==='pointerup'?(feature?5:2):(festival||feature?3:2))
+        send(e, e.type === 'pointerup' ? (feature ? 5 : 2) : festival || feature ? 3 : 2)
         if (festival) save()
         pointer = null
       }
     }
 canvas.oncontextmenu = (e) => e.preventDefault()
-if(feature)window.addEventListener('blur',pause)
+if (feature) window.addEventListener('blur', pause)
 
 if (festival) {
   window.addEventListener('pagehide', save)
@@ -568,20 +593,13 @@ if (festival) {
       pause()
       return
     }
-    if (
-      !['ArrowLeft', 'ArrowRight', 'Space', 'Enter', 'KeyS', 'KeyF'].includes(
-        e.code,
-      )
-    )
+    if (!['ArrowLeft', 'ArrowRight', 'Space', 'Enter', 'KeyS', 'KeyF'].includes(e.code))
       return
     e.preventDefault()
     if (e.code.startsWith('Arrow')) {
       hover = Math.max(
         28,
-        Math.min(
-          332,
-          (hover ?? run.round.shot().x) + (e.code === 'ArrowLeft' ? -8 : 8),
-        ),
+        Math.min(332, (hover ?? run.round.shot().x) + (e.code === 'ArrowLeft' ? -8 : 8)),
       )
       return
     }

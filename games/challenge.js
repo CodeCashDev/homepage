@@ -2,11 +2,7 @@
 export function challenge(params, dailySeed) {
   const raw = params.get('seed'),
     target = params.get('goal')
-  if (
-    !/^\d{1,10}$/.test(raw) ||
-    Number(raw) > 0xffffffff ||
-    !/^\d{1,7}$/.test(target)
-  )
+  if (!/^\d{1,10}$/.test(raw) || Number(raw) > 0xffffffff || !/^\d{1,7}$/.test(target))
     return null
   return {
     seed: Number(raw),
@@ -28,67 +24,98 @@ export function comparison(value, goal, format) {
       ? '目標と同じ記録！'
       : '目標まであと ' + format(goal - value)
 }
-export async function downloadCard({
-  id, title, score, detail, day, cover, link, badge, play, message, rows
-}) {
+// Each QR has a quiet zone of four whole modules, even on a scaled canvas.
+export async function challengeCode(link) {
   const { qrcode } = await import('./vendor/qrcode.js')
+  const code = qrcode(0, 'M')
+  code.addData(link.href)
+  code.make()
+  const n = code.getModuleCount(),
+    u = Math.floor(180 / (n + 8)),
+    size = (n + 8) * u
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const c = canvas.getContext('2d')
+  c.fillStyle = '#fff'
+  c.fillRect(0, 0, size, size)
+  c.fillStyle = '#0b1219'
+  for (let row = 0; row < n; row++)
+    for (let col = 0; col < n; col++)
+      if (code.isDark(row, col)) c.fillRect((col + 4) * u, (row + 4) * u, u, u)
+  return canvas
+}
+export async function downloadCard({
+  id,
+  title,
+  score,
+  detail,
+  day,
+  cover,
+  link,
+  badge,
+  play,
+  message,
+  rows,
+}) {
+  const code = await challengeCode(link)
   const canvas = document.createElement('canvas')
   canvas.width = 1200
   canvas.height = 675
   await Promise.all([document.fonts.ready, cover.decode()])
   const c = canvas.getContext('2d')
   c.fillStyle = '#10161b'
-  c.fillRect(0,0,1200,675)
-  function print(str,x,y,size,fill='#f7f5f2',max=1060,weight=800) {
-    c.fillStyle=fill
-    c.font=weight+' '+size+'px jp,sans-serif'
-    c.fillText(str,x,y,max)
+  c.fillRect(0, 0, 1200, 675)
+  function print(str, x, y, size, fill = '#f7f5f2', max = 1060, weight = 800) {
+    c.fillStyle = fill
+    c.font = weight + ' ' + size + 'px jp,sans-serif'
+    c.fillText(str, x, y, max)
   }
-  const left=play?483:48
-  if(play) {
-    c.drawImage(play,26,26,415,623)
-  }else{
-    const scale=Math.max(542/cover.naturalWidth,365/cover.naturalHeight)
+  const left = play ? 483 : 48
+  if (play) {
+    c.drawImage(play, 26, 26, 415, 623)
+  } else {
+    const scale = Math.max(542 / cover.naturalWidth, 365 / cover.naturalHeight)
     c.save()
     c.beginPath()
-    c.roundRect(624,29,545,364,8)
+    c.roundRect(624, 29, 545, 364, 8)
     c.clip()
-    const w=cover.naturalWidth*scale,h=cover.naturalHeight*scale
-    c.drawImage(cover,896-w/2,211-h/2,w,h)
+    const w = cover.naturalWidth * scale,
+      h = cover.naturalHeight * scale
+    c.drawImage(cover, 896 - w / 2, 211 - h / 2, w, h)
     c.restore()
   }
-  c.fillStyle='#ff6041'
-  c.fillRect(left,48,8,34)
-  print('スキマプレイ',left+22,77,34,'#f5f5ef',275)
-  print(badge.stars,left+295,77,39,'#ffd284')
-  print(title,left,174,play?61:60,'#fff',play?683:545)
-  print(score,left-4,296,107,'#ffd284',play?666:526)
-  print(message,left,365,38,'#fff',play?660:530)
-  print(detail,left,442,34,'#cbd4dd',play?676:892,650)
-  const code=qrcode(0,'M')
-  code.addData(link.href)
-  code.make()
-  const n=code.getModuleCount(),u=Math.floor(180/(n+8)),size=(n+8)*u
-  const x=1164-size,y=646-size
-  c.fillStyle='#fff'
-  c.fillRect(x,y,size,size)
-  c.fillStyle='#0b1219'
-  for(let row=0; row<n;row++)
-    for(let col=0;col<n;col++)
-      if(code.isDark(row,col)) c.fillRect(x+(col+4)*u,y+(row+4)*u,u,u)
-  c.fillStyle='#36414d'
-  c.fillRect(left,482,x-left-32,2)
-  if(rows){
-    rows.forEach((row,i)=> {
-      const w=(x-left-27)/rows.length,p=left+w*i
-      print(row[0],p,526,22,'#adbdce',w-8,600)
-      print(row[1],p,566,25,'#f4ede6',w-10)
+  c.fillStyle = '#ff6041'
+  c.fillRect(left, 48, 8, 34)
+  print('スキマプレイ', left + 22, 77, 34, '#f5f5ef', 275)
+  print(badge.stars, left + 295, 77, 39, '#ffd284')
+  print(title, left, 174, play ? 61 : 60, '#fff', play ? 683 : 545)
+  print(score, left - 4, 296, 107, '#ffd284', play ? 666 : 526)
+  print(message, left, 365, 38, '#fff', play ? 660 : 530)
+  print(detail, left, 442, 34, '#cbd4dd', play ? 676 : 892, 650)
+  const x = 1164 - code.width
+  c.drawImage(code, x, 646 - code.height)
+  c.fillStyle = '#36414d'
+  c.fillRect(left, 482, x - left - 32, 2)
+  if (rows) {
+    rows.forEach((row, i) => {
+      const w = (x - left - 27) / rows.length,
+        p = left + w * i
+      print(row[0], p, 526, 22, '#adbdce', w - 8, 600)
+      print(row[1], p, 566, 25, '#f4ede6', w - 10)
     })
-  }else print(badge.title || (day ? day+'　日替わり' : 'CodeTas'),left,550,32,'#ffbba4',450)
-  print('同じ条件で挑戦する　→',left,631,28,'#f5f5ef',x-left-30)
-  const anchor=document.createElement('a')
-  anchor.download=id+'-'+score+'.png'
-  anchor.href=canvas.toDataURL('image/png')
+  } else
+    print(
+      badge.title || (day ? day + '　日替わり' : 'CodeTas'),
+      left,
+      550,
+      32,
+      '#ffbba4',
+      450,
+    )
+  print('同じ条件で挑戦する　→', left, 631, 28, '#f5f5ef', x - left - 30)
+  const anchor = document.createElement('a')
+  anchor.download = id + '-' + score + '.png'
+  anchor.href = canvas.toDataURL('image/png')
   anchor.click()
 }
 
@@ -126,8 +153,6 @@ export function achievement(id, value, unit) {
     stars,
     title,
     label:
-      stars +
-      '　' +
-      (title || '次は ' + levels[next].toLocaleString('ja-JP') + unit),
+      stars + '　' + (title || '次は ' + levels[next].toLocaleString('ja-JP') + unit),
   }
 }

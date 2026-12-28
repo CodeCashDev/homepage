@@ -5,9 +5,12 @@
 <link rel="canonical" href="https://www.codetas.com/games/candy/"><link rel="icon" href="/games/art/logo.svg?v=6">
 <meta property="og:type" content="website"><meta property="og:url" content="https://www.codetas.com/games/candy/">
 <meta property="og:site_name" content="スキマプレイ"><meta property="og:title" content="キャンディスイッチ｜スキマプレイ">
-<meta property="og:description" content="十字と斜め、切り替わる反転パズル。 タップで押したマスと周りを反転。奇数面は上下左右、偶数面は斜めに効く。全5面。やり直しはその面の最初から。"><meta property="og:image" content="https://www.codetas.com/games/covers/candy.webp?v=6">
+<meta property="og:description" content="十字と斜め、切り替わる反転パズル。 タップで押したマスと周りを反転。奇数面は上下左右、偶数面は斜めに効く。全5面。やり直しはその面の最初から。"><meta property="og:image" content="https://www.codetas.com/games/covers/candy.webp?v=6"><meta property="og:image:alt" content="キャンディスイッチ｜スキマプレイ">
+
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#101317">
 <link rel="preload" href="/games/art/jp.woff2?v=6" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/games/engine.js?v=6"><link rel="modulepreload" href="/games/replay.js?v=6">
+
 <link rel="stylesheet" href="/assets/showcase.css?v=6"><link rel="stylesheet" href="/games/style.css?v=6">
 
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"キャンディスイッチ","description":"十字と斜め、切り替わる反転パズル。 タップで押したマスと周りを反転。奇数面は上下左右、偶数面は斜めに効く。全5面。やり直しはその面の最初から。","genre":"パズル","playMode":"SinglePlayer","url":"https://www.codetas.com/games/candy/","image":"https://www.codetas.com/games/covers/candy.webp?v=6","gamePlatform":"Web browser","inLanguage":"ja","isAccessibleForFree":true}</script>
@@ -18,14 +21,15 @@
 <button id="sound" aria-label="効果音" aria-pressed="false"><svg class="i sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg><svg class="i mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></svg></button>
 </nav></div></header>
 <main class="wrap">
-<div class="crumb"><a href="/games/#list" aria-label="ゲーム一覧"><svg class="i back" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg> 一覧へ</a><button class="daily" id="mode">今日のチャレンジ</button></div>
+<h1 class="sr-only">キャンディスイッチ</h1>
+<div class="crumb"><a href="/games/#list" aria-label="ゲーム一覧へ"><svg class="i back" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg> 一覧へ</a><button class="daily" id="mode">今日のチャレンジ</button></div>
 <div class="playpage">
 <section id="machine" class="" data-state="intro" data-game="candy" data-unit="面">
 <div id="duel" hidden></div><div class="finish-heading"><img src="/games/covers/candy.webp?v=6" alt=""><span>RESULT</span><b>キャンディスイッチ</b></div>
 <div class="hud"><div><span>今回の記録</span> <b id="score">0面</b></div><div class="pb"><span class="pblabel">自己ベスト</span> <b id="personal">—</b></div><span id="time"></span><button id="pause"  disabled aria-label="一時停止"><svg class="i pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button></div>
 <div class="stage"><canvas tabindex="0" width="720" height="840" aria-label="キャンディスイッチのゲーム画面"></canvas>
 
-<div class="panel" id="intro"><img class="poster" src="/games/covers/candy.webp?v=6" alt="" fetchpriority="high"><div class="introCopy"><h1>キャンディスイッチ</h1><p>タップで押したマスと周りを反転。奇数面は上下左右、偶数面は斜めに効く。全5面。やり直しはその面の最初から。</p></div><button class="primary" id="start" disabled><svg class="i play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 20 12 6 20z"/></svg>スタート</button></div>
+<div class="panel" id="intro"><img class="poster" src="/games/covers/candy.webp?v=6" alt="" fetchpriority="high"><div class="introCopy"><h2 aria-hidden="true">キャンディスイッチ</h2><p>タップで押したマスと周りを反転。奇数面は上下左右、偶数面は斜めに効く。全5面。やり直しはその面の最初から。</p></div><button class="primary" id="start" disabled><svg class="i play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 20 12 6 20z"/></svg><span>読み込み中…</span></button></div>
 <div class="panel" id="paused" hidden><h2>一時停止中</h2><button class="primary" id="resume">続ける</button><button class="sub retry">やり直す</button></div>
 <div class="panel" aria-live="polite" id="result" hidden>
 <h2 id="message"></h2>

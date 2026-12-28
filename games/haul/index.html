@@ -5,12 +5,15 @@
 <link rel="canonical" href="https://www.codetas.com/games/haul/"><link rel="icon" href="/games/art/logo.svg?v=6">
 <meta property="og:type" content="website"><meta property="og:url" content="https://www.codetas.com/games/haul/">
 <meta property="og:site_name" content="スキマプレイ"><meta property="og:title" content="限界引越し｜スキマプレイ">
-<meta property="og:description" content="冷蔵庫、ソファ、あと本マグロ。全部運べる？ 左右に動かし、離して荷物を落とす。好きなところで出発し、段差の手前で長押しして減速。届けた荷物の合計金額が記録になります。"><meta property="og:image" content="https://www.codetas.com/games/covers/haul.webp?v=6">
+<meta property="og:description" content="冷蔵庫、ソファ、あと本マグロ。全部運べる？ 左右に動かし、離して荷物を落とす。好きなところで出発し、段差の手前で長押しして減速。届けた荷物の合計金額が記録になります。"><meta property="og:image" content="https://www.codetas.com/games/social/haul.jpg?v=6"><meta property="og:image:alt" content="限界引越し｜スキマプレイ">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#101317">
 <link rel="preload" href="/games/art/jp.woff2?v=6" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/games/engine.js?v=6"><link rel="modulepreload" href="/games/replay.js?v=6">
+<link rel="modulepreload" href="/games/premiere/haul-view.js?v=6"><link rel="preload" href="/games/premiere/haul.webp" as="image"><link rel="preload" href="/assets/number.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/showcase.css?v=6"><link rel="stylesheet" href="/games/style.css?v=6">
 
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"限界引越し","description":"冷蔵庫、ソファ、あと本マグロ。全部運べる？ 左右に動かし、離して荷物を落とす。好きなところで出発し、段差の手前で長押しして減速。届けた荷物の合計金額が記録になります。","genre":"物理パズル","playMode":"SinglePlayer","url":"https://www.codetas.com/games/haul/","image":"https://www.codetas.com/games/covers/haul.webp?v=6","gamePlatform":"Web browser","inLanguage":"ja","isAccessibleForFree":true}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"限界引越し","description":"冷蔵庫、ソファ、あと本マグロ。全部運べる？ 左右に動かし、離して荷物を落とす。好きなところで出発し、段差の手前で長押しして減速。届けた荷物の合計金額が記録になります。","genre":"物理パズル","playMode":"SinglePlayer","url":"https://www.codetas.com/games/haul/","image":"https://www.codetas.com/games/social/haul.jpg?v=6","gamePlatform":"Web browser","inLanguage":"ja","isAccessibleForFree":true}</script>
 <script type="module" src="/games/ui.js?v=6"></script></head>
 <body class="game"><header><div class="wrap"><a class="logo" href="/games/"><img src="/games/art/logo.svg?v=6" width="38" height="34" alt=""><span>スキマプレイ</span></a><nav aria-label="メニュー">
 <a href="/games/#list" aria-label="ゲーム一覧"><svg class="i grid" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>ゲーム一覧</span></a><a href="/games/#likes" aria-label="お気に入り"><svg class="i heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.6 12.6C-3 5.5 6 0 12 6.7 18 0 27 5.5 20.4 12.6Z"/></svg><span>お気に入り</span></a>
@@ -18,20 +21,21 @@
 <button id="sound" aria-label="効果音" aria-pressed="false"><svg class="i sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg><svg class="i mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></svg></button>
 </nav></div></header>
 <main class="wrap">
-<div class="crumb"><a href="/games/#list" aria-label="ゲーム一覧"><svg class="i back" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg> 一覧へ</a><button class="daily" id="mode">今日のチャレンジ</button></div>
+<h1 class="sr-only">限界引越し</h1>
+<div class="crumb"><a href="/games/#list" aria-label="ゲーム一覧へ"><svg class="i back" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg> 一覧へ</a><button class="daily" id="mode">今日のチャレンジ</button></div>
 <div class="playpage">
 <section id="machine" class="tall" data-state="intro" data-game="haul" data-unit="円">
 <div id="duel" hidden></div><div class="finish-heading"><img src="/games/covers/haul.webp?v=6" alt=""><span>RESULT</span><b>限界引越し</b></div>
 <div class="hud"><div><span>今回の記録</span> <b id="score">0円</b></div><div class="pb"><span class="pblabel">自己ベスト</span> <b id="personal">—</b></div><span id="time"></span><button id="chime" aria-label="効果音の切り替え" aria-pressed="false"><svg class="i sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg><svg class="i mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></svg></button><button id="pause"  disabled aria-label="一時停止"><svg class="i pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button></div>
 <div class="stage"><canvas tabindex="0" width="720" height="1080" aria-label="限界引越しのゲーム画面"></canvas>
 
-<div class="panel" id="intro"><img class="poster" src="/games/covers/haul.webp?v=6" alt="" fetchpriority="high"><div class="introCopy"><h1>限界引越し</h1><p>冷蔵庫、ソファ、あと本マグロ。全部運べる？</p></div><button class="primary" id="start" disabled><svg class="i play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 20 12 6 20z"/></svg>スタート</button></div>
+<div class="panel" id="intro"><img class="poster" src="/games/covers/haul.webp?v=6" alt="" fetchpriority="high"><div class="introCopy"><h2 aria-hidden="true">限界引越し</h2><p>指を離して荷物を積み、段差の手前で長押しして減速。運賃は到着払い。</p></div><button class="primary" id="start" disabled><svg class="i play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 20 12 6 20z"/></svg><span>読み込み中…</span></button></div>
 <div class="panel" id="paused" hidden><h2>一時停止中</h2><button class="primary" id="resume">続ける</button><button class="sub retry">やり直す</button></div>
 <div class="panel" aria-live="polite" id="result" hidden>
 <h2 id="message"></h2>
 <div class="result-scores"><div>今回の記録<strong id="total"></strong></div><div class="pb"><span class="pblabel">自己ベスト</span><strong id="high"></strong></div></div>
 <div class="rank"><span id="record"></span><b id="badge"></b></div><div id="breakdown"></div><p id="summary"></p><button class="primary retry">もう一度遊ぶ</button><a class="share" id="share" target="_blank" rel="noopener noreferrer">X で結果をシェア</a>
-<button class="clipButton" id="clipOpen" hidden><svg class="i clip" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM10 9l5 3-5 3z"/></svg>ハイライトを見る</button>
+<button class="clipButton" id="clipOpen" hidden><svg class="i clip" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM10 9l5 3-5 3z"/></svg><span>ハイライトを見る</span></button>
 <div id="tools"><button id="copy">挑戦リンクをコピー</button><button id="picture">結果画像を保存</button></div>
 <input id="manual" readonly hidden aria-label="挑戦リンク">
 <a class="next" href="/games/guard/">次のゲーム　国宝防衛線 →</a>
@@ -42,7 +46,7 @@
 <form method="dialog"><div><h2>ハイライト</h2><button aria-label="閉じる"><svg class="i close" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg></button></div></form>
 <canvas id="clipScreen" width="720" height="1280"></canvas>
 <p id="clipStatus" role="status"></p>
-<div class="row"><button id="clipAgain" class="sub">もう一度再生</button><a id="saveClip" class="primary" hidden>動画を保存</a></div>
+<div class="row"><button id="clipAgain" class="sub">もう一度再生</button><a id="saveClip" class="primary" hidden>動画を保存</a><button id="shareClip" class="primary" hidden>動画を共有</button></div>
 </dialog>
 
 <h2 class="related">ほかのゲーム</h2><div class="grid"><article data-id="guard" data-unit="万円"><a href="/games/guard/"><div class="cover"><img src="/games/covers/guard.webp?v=6" alt="" width="506" height="334" loading="eager"></div><div class="meta"><h3>国宝防衛線</h3><small class="best" hidden></small></div></a><button class="like" aria-label="国宝防衛線のお気に入りを切り替え" aria-pressed="false"><svg class="i heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.6 12.6C-3 5.5 6 0 12 6.7 18 0 27 5.5 20.4 12.6Z"/></svg></button></article><article data-id="yoidama" data-unit="点"><a href="/games/yoidama/"><div class="cover"><img src="/games/covers/yoidama.webp?v=6" alt="" width="506" height="334" loading="eager"></div><div class="meta"><h3>宵玉花火</h3><small class="best" hidden></small></div></a><button class="like" aria-label="宵玉花火のお気に入りを切り替え" aria-pressed="false"><svg class="i heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.6 12.6C-3 5.5 6 0 12 6.7 18 0 27 5.5 20.4 12.6Z"/></svg></button></article><article data-id="brake" data-unit="点"><a href="/games/brake/"><div class="cover"><img src="/games/covers/brake.webp?v=6" alt="" width="506" height="334" loading="eager"></div><div class="meta"><h3>終電ブレーキ</h3><small class="best" hidden></small></div></a><button class="like" aria-label="終電ブレーキのお気に入りを切り替え" aria-pressed="false"><svg class="i heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.6 12.6C-3 5.5 6 0 12 6.7 18 0 27 5.5 20.4 12.6Z"/></svg></button></article><article data-id="neon" data-unit="点"><a href="/games/neon/"><div class="cover"><img src="/games/covers/neon.webp?v=6" alt="" width="506" height="334" loading="lazy"></div><div class="meta"><h3>ネオンシフト</h3><small class="best" hidden></small></div></a><button class="like" aria-label="ネオンシフトのお気に入りを切り替え" aria-pressed="false"><svg class="i heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.6 12.6C-3 5.5 6 0 12 6.7 18 0 27 5.5 20.4 12.6Z"/></svg></button></article></div><a class="sponsor" href="/games/partners/">広告掲載・ゲーム制作のご相談 ↗</a></main>
