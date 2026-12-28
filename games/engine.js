@@ -1,4 +1,6 @@
-import { today, get, set, track, beep } from './ui.js?v=6'
+import { waitingForPlayer, firstAction } from './opening.js?v=7'
+import { recordKey } from './rules.js?v=7'
+import { today, get, set, track, beep } from './ui.js?v=7'
 import {
   createRun,
   daySeed,
@@ -7,24 +9,25 @@ import {
   savedScore,
   continueRun,
   premiere,
-} from './replay.js?v=6'
+} from './replay.js?v=7'
 import {
   achievement,
   challenge,
   invite,
   comparison,
   downloadCard,
-} from './challenge.js?v=6'
-import { c, background, label, box, dot, ink, gold, loadClassic } from './paint.js?v=6'
+} from './challenge.js?v=7'
+import { c, background, label, box, dot, ink, gold, loadClassic } from './paint.js?v=7'
 const $ = (s) => document.querySelector(s)
 const machine = $('#machine'),
   { game: id, unit } = machine.dataset
 const params = new URLSearchParams(location.search)
-const duel = challenge(params, daySeed(today(), id))
+const duel = challenge(params, daySeed(today(), id), id)
 const daily = duel ? duel.daily : params.get('daily') === '1'
 const friend = duel && !daily
 const mode = $('#mode'),
   canvas = $('canvas')
+let firstActionWait = null
 let state = 'intro',
   run,
   day,
@@ -38,37 +41,33 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 let scene, movies, effects, keys
 if (feature) {
   const [graphics, audio, clips, keyboard] = await Promise.all([
-    import('./premiere/view.js?v=6'),
-    import('./premiere/effects.js?v=6'),
-    import('./premiere/reel.js?v=6'),
-    import('./premiere/keys.js?v=6'),
+    import('./premiere/view.js?v=7'),
+    import('./premiere/effects.js?v=7'),
+    import('./premiere/reel.js?v=7'),
+    import('./premiere/keys.js?v=7'),
   ])
   scene = await graphics.loadScene(id, c, reduced)
   movies = clips
-  keys = keyboard.controls(
-    id,
-    () => {
-      if (
-        state !== 'playing' ||
-        pointer != null ||
-        document.querySelector('dialog[open]')
-      )
-        return
-      advance(performance.now())
-      if (state === 'playing') return run
-    },
-    pause,
-  )
+  keys = keyboard.controls(id, keyboardRound, pause)
   effects = audio.createAudio($('#sound'))
   $('#sound').addEventListener('click', effects.arm)
   $('#chime').onclick = () => $('#sound').click()
 }
-if (!festival && !feature) await loadClassic(id)
+function keyboardRound() {
+  if (state !== 'playing' || pointer != null || document.querySelector('dialog[open]'))
+    return
+  advance(performance.now())
+  if (state === 'playing') return run
+}
+if (!festival && !feature) {
+  const [keyboard] = await Promise.all([import('./classic-keys.js?v=7'), loadClassic(id)])
+  keys = keyboard.controls(id, keyboardRound, pause)
+}
 const saveKey = friend ? 'autosave.duel' : daily ? 'autosave.daily3' : 'autosave.free3'
 let renderFestival, hover, armSound, makeView
 if (festival) {
   const [visual, audio] = await Promise.all([
-    import('./yoidama/view.js?v=6'),
+    import('./yoidama/view.js?v=7'),
     import('./yoidama/sound.js'),
   ])
   armSound = audio.armSound
@@ -135,7 +134,7 @@ function save() {
   if (daily) record.day = day
   set(saveKey, record)
 }
-const key = friend ? 'duel.' + id : daily ? 'daily2.' + id : 'best2.' + id
+const key = recordKey(id, friend ? 'duel' : daily ? 'daily' : 'free')
 const events = (name, extra = {}) =>
   track(name, {
     game_id: id,
@@ -170,8 +169,13 @@ function target(value) {
 if (friend)
   for (const el of document.querySelectorAll('.pblabel')) el.textContent = '挑戦ベスト'
 target()
+let bestOnEntry
+const progressLabel = $('.hud div:first-child span')
 function personal() {
-  $('#personal').textContent = score(readBest())
+  bestOnEntry = readBest()
+  $('#personal').textContent = score(bestOnEntry)
+  progressLabel.textContent = '今回の記録'
+  $('#score').classList.remove('ahead')
 }
 personal()
 function panel(next) {
@@ -184,6 +188,7 @@ function panel(next) {
 }
 function finish() {
   if (state !== 'playing') return
+  observeInput()
   if (festival) {
     const { bestChain, orders, turn, top } = run.round.view
     $('#summary').textContent =
@@ -269,8 +274,8 @@ function finish() {
         id === 'brake'
           ? 'もっとピタッと止められる？'
           : id === 'haul'
-            ? 'この荷物、全部運べる？'
-            : '同じ石から国宝を守れる？'
+            ? '軽トラに何個積める？'
+            : '何個まで弾き返せる？'
       return (
         [title + '　' + score(value) + ' ' + badge.stars, run.end, detail, action].join(
           '\n',
@@ -366,12 +371,28 @@ function finish() {
       })
   }
   $('#personal').textContent = score(high)
+  $('#result .retry').focus({ preventScroll: true })
   if (ok)
     events('game_end', {
       score: value,
       seconds: Math.floor(run.g.t),
       new_best: !!saved && improved,
     })
+}
+function observeInput() {
+  if (
+    firstActionWait != null &&
+    run.hasInput &&
+    (id !== 'guard' || run.round.view.phase !== 'ready') &&
+    (id !== 'brake' || run.round.view.ticks >= 15)
+  ) {
+    // No coordinates, raw key events or input histories are sent to analytics.
+    const delay = firstActionWait / 1000
+    events('game_first_action', {
+      wait_band: delay < 2 ? 'under_2s' : delay < 5 ? '2_to_5s' : 'over_5s',
+    })
+    firstActionWait = null
+  }
 }
 function advance(now) {
   const delta = Math.max(0, now - last)
@@ -380,10 +401,22 @@ function advance(now) {
     pause()
     return
   }
+  if (firstActionWait != null) {
+    firstActionWait += delta
+    observeInput()
+  }
+  if (waitingForPlayer(id, run)) {
+    remainder = 0
+    return
+  }
   remainder += delta * hz
   while (remainder >= 1000 && !run.end) {
     run.step()
     remainder -= 1000
+    if (waitingForPlayer(id, run)) {
+      remainder = 0
+      break
+    }
   }
   if (run.end) finish()
 }
@@ -421,20 +454,29 @@ function frame() {
   const { g, round } = run
   if (state === 'playing') {
     c.save()
+    g.uiTime = performance.now() / 1000
+    g.reduced = reduced
+    g.prompt = waitingForPlayer(id, run)
     if (feature) {
       scene.render(g, round)
-      keys.draw(c, run)
     } else if (festival) renderFestival(g, round, hover)
     else {
       background()
       round.draw()
+      firstAction(id, c, g)
       drawPops(g.t)
+      keys.draw(c, run)
     }
     c.restore()
     raf = requestAnimationFrame(frame)
   }
   const amount = score(g.score)
-  if ($('#score').textContent !== amount) $('#score').textContent = amount
+  if ($('#score').textContent !== amount) {
+    $('#score').textContent = amount
+    const ahead = bestOnEntry != null && g.score > bestOnEntry
+    $('#score').classList.toggle('ahead', ahead)
+    progressLabel.textContent = ahead ? 'ベスト超え！' : '今回の記録'
+  }
   if (!feature)
     $('#time').textContent =
       festival && g.t >= 835
@@ -451,15 +493,25 @@ function centerGame() {
 // Ignore height-only changes from a mobile browser's collapsing address bar.
 let lastWidth = window.innerWidth
 window.addEventListener('resize', () => {
-  if (state === 'playing' && lastWidth !== window.innerWidth) centerGame()
+  if (lastWidth === window.innerWidth) return
   lastWidth = window.innerWidth
+  requestAnimationFrame(() => {
+    if (state === 'playing') centerGame()
+    if (state === 'paused' || state === 'result') {
+      const action = $(state === 'paused' ? '#resume' : '#result .retry')
+      const rect = action.getBoundingClientRect()
+      if (rect.top < 0 || rect.bottom > window.innerHeight) {
+        action.scrollIntoView({ block: 'center', behavior: 'instant' })
+      }
+    }
+  })
 })
 function resume() {
   cancelAnimationFrame(raf)
   panel('playing')
   pointer = null
   centerGame()
-  if (feature) canvas.focus({ preventScroll: true })
+  canvas.focus({ preventScroll: true })
   last = performance.now()
   frame()
 }
@@ -474,15 +526,19 @@ function start() {
     renderFestival = makeView(c)
     hover = null
   }
+  const retry = feature && run && (!daily || daySeed(day, id) === run.record().seed)
+  const previousStops = id === 'brake' && run?.round.view.stops.map((r) => r.position)
   run = createRun(
     id,
     duel?.seed ??
+      (retry ? run.record().seed : null) ??
       (daily ? daySeed(day, id) : crypto.getRandomValues(new Uint32Array(1))[0]),
     beep,
     festival || feature || id === 'sushi',
   )
+  keys?.clear()
   if (feature) {
-    keys.clear()
+    if (previousStops && retry) run.round.view.previous = previousStops
     effects.arm()
     run.g.effect = effects.effect
   }
@@ -502,6 +558,7 @@ function start() {
         : 'game_start',
   )
   if (previous === 'intro' && duel) events('challenge_start')
+  firstActionWait = get('stats') === 'yes' ? 0 : null
   resume()
 }
 function pause() {
@@ -509,6 +566,7 @@ function pause() {
   cancelAnimationFrame(raf)
   panel('paused')
   centerGame()
+  $('#resume').focus({ preventScroll: true })
   if (festival) $('#bank').disabled = !run.round.view.turn || !!run.round.view.stop
   keys?.clear(run)
   if (pointer != null) run.input(festival || feature ? 3 : 2)
@@ -549,7 +607,19 @@ canvas.onpointerdown = (e) => {
   pointer = e.pointerId
   canvas.setPointerCapture(pointer)
 }
+function preview(e) {
+  if (e.pointerType !== 'mouse' || state !== 'playing' || feature || festival) return
+  const bounds = canvas.getBoundingClientRect()
+  run.g.cursor = [
+    ((e.clientX - bounds.left) * 360) / bounds.width,
+    ((e.clientY - bounds.top) * 420) / bounds.height,
+  ]
+}
+canvas.onpointerleave = () => {
+  if (run) run.g.cursor = null
+}
 canvas.onpointermove = (e) => {
+  preview(e)
   if (festival && pointer == null && e.pointerType === 'mouse') {
     const r = canvas.getBoundingClientRect()
     hover =
@@ -565,13 +635,22 @@ canvas.onlostpointercapture =
     (e) => {
       if (e.isTrusted && pointer === e.pointerId) {
         if (festival && e.type === 'pointerup') send(e, 1)
-        send(e, e.type === 'pointerup' ? (feature ? 5 : 2) : festival || feature ? 3 : 2)
+        send(
+          e,
+          e.type === 'pointerup'
+            ? id === 'guard' || id === 'coffee'
+              ? 5
+              : 2
+            : festival || feature
+              ? 3
+              : 2,
+        )
         if (festival) save()
         pointer = null
       }
     }
 canvas.oncontextmenu = (e) => e.preventDefault()
-if (feature) window.addEventListener('blur', pause)
+window.addEventListener('blur', pause)
 
 if (festival) {
   window.addEventListener('pagehide', save)

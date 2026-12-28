@@ -7,18 +7,14 @@ import {
   vermilion,
   jade,
   night,
-  yen,
-  min,
   max,
   floor,
-  round,
-  abs,
   sin,
   PI,
   clamp,
   noise,
-} from './paint.js?v=6'
-import { floorY, destination } from './haul.js?v=6'
+} from './paint.js?v=7'
+import { floorY } from './haul.js?v=7'
 const cargoFrames = [
   'crate',
   'fridge',
@@ -35,26 +31,13 @@ export function createView(c, reduced = false, assets) {
   const { ready, images } = assets
     ? { images: assets, ready: Promise.resolve() }
     : loadArt('haul', 'truck', 'items')
-  const {
-    text,
-    number,
-    tag,
-    rect,
-    circle,
-    path,
-    line,
-    gradient,
-    darken,
-    glow,
-    place,
-    key,
-    image,
-  } = paint(c)
+  const { text, number, rect, circle, path, line, gradient, darken, glow, place, image } =
+    paint(c)
   const road = 399
   function coastalTown(s, g) {
-    const scroll = s.travel
+    const scroll = reduced ? 0 : s.travel
     rect(0, 0, 360, 540, night)
-    image(images.haul, -193 - s.route * 101, -36, 692, 465)
+    image(images.haul, -193 - (reduced ? 0 : s.route * 101), -36, 692, 465)
     // Wooden sea walls, a fishing village and overhead cables travel in
     // different world planes to keep the camera attached to the load.
     const far = scroll * 0.09
@@ -143,54 +126,7 @@ export function createView(c, reduced = false, assets) {
       const x = i * 119 - (scroll % 119)
       path('#ffdeb590', [x, 425, x + 74, 425, x + 81, 431, x - 8, 431])
     }
-    // The road crown is drawn relative to the same simulated crest as the deck.
-    for (const b of s.bumps) {
-      const x = 180 + (b.x - s.distance) * 2.85
-      if (x > 445 || x < -85) continue
-      const h = b.h * 13
-      path('#2b2531', [
-        x - 82,
-        402,
-        x - 28,
-        399 - h,
-        x + 28,
-        399 - h,
-        x + 82,
-        402,
-        x + 82,
-        410,
-        x - 82,
-        410,
-      ])
-      for (let j = 0; j < 7; j++) {
-        const u = x - 75 + j * 23
-        path('#e7ad55', [
-          u,
-          407,
-          u + 8,
-          407,
-          u + 20,
-          399 - h * max(0, 1 - abs(j - 3) * 0.36),
-          u + 12,
-          399 - h * max(0, 1 - abs(j - 3) * 0.36),
-        ])
-      }
-    }
-    const finish = 180 + (destination - s.distance) * 2.85
-    if (finish < 415) {
-      rect(finish - 2, 130, 4, 234, '#24222d')
-      rect(finish - 62, 136, 62, 39, paper)
-      for (let j = 0; j < 24; j++)
-        if ((j + floor(j / 6)) % 2)
-          rect(
-            finish - 62 + (j % 6) * 10.3,
-            136 + floor(j / 6) * 9.7,
-            10.5,
-            9.8,
-            '#191c21',
-          )
-    }
-    circle(180, road + 1, 144, '#1c1223af', 9)
+    circle(180, road + 1 + s.camera, 144 * s.zoom, '#1c1223af', 9)
   }
   function item(def, x, y, a, scale = 1) {
     const id = cargoFrames.indexOf(def.art)
@@ -213,9 +149,9 @@ export function createView(c, reduced = false, assets) {
     })
   }
   function truck(s) {
-    place(180, floorY + s.lift, s.tilt, () => {
+    place(180, floorY, 0, () => {
       image(images.truck, -135, -60, 273, 102)
-      if (!s.travel) return
+      if (reduced || !s.travel) return
       for (const x of [-73, 88]) {
         place(x, 24, s.travel / 17, () => {
           c.beginPath()
@@ -224,10 +160,6 @@ export function createView(c, reduced = false, assets) {
           // Spin only the hubs inside the fixed wheel arches.
           image(images.truck, -135 - x, -84, 273, 102)
         })
-      }
-      if (s.damping) {
-        circle(-133, 10, 2.9, '#ff4525')
-        glow(-133, 10, 15, '#ff381dd8')
       }
     })
   }
@@ -241,151 +173,184 @@ export function createView(c, reduced = false, assets) {
         const dx = (j % 2 ? 1 : -1) * (27 + noise(j) * 150)
         const x = p.x + dx * t,
           y = p.y - (42 + noise(j + 21) * 109) * t + 251 * t * t
-        if (p.type === 'bump' || p.type === 'soft') {
-          circle((j % 2 ? 107 : 268) - t * 108 - j, 393 - t * 26, 5 + t * 13, '#ffd5a525')
-        } else {
-          place(x, y, j + t * 8, () =>
-            rect(-2, 0, 5 * strength, max(0.2, 2 - t * 3), j % 2 ? '#ffffc6' : '#ffba46'),
-          )
-        }
+        place(x, y, j + t * 8, () =>
+          rect(-2, 0, 5 * strength, max(0.2, 2 - t * 3), j % 2 ? '#ffffc6' : '#ffba46'),
+        )
       }
     }
   }
-  function loading(g, s) {
-    const d = s.next
-    const canDrop = s.valid
-    const top = s.y + s.h / 2
-    if (g.t >= s.blockUntil) {
-      if (canDrop) {
-        const bottom = s.drop
-        rect(s.x - s.w / 2, top, s.w, bottom - top, '#fffbce1f')
-        c.setLineDash([5, 5])
-        for (const x of [s.x - s.w / 2, s.x + s.w / 2])
-          line(x, top, x, bottom, '#fff9dfe0', 1.5)
-        c.setLineDash([])
-        rect(s.x - s.w / 2, bottom - 3, s.w, 3, '#fff7cd')
-      }
+  function crane(s) {
+    const { x, y, next: d, aligned } = s
+    const bottom = y + d.h / 2,
+      hook = y - d.h / 2 - 11,
+      top = 399 + (-399 - s.camera) / s.zoom
+    const tone = aligned ? '#65f6be' : '#fff7d5'
+    rect(
+      x - d.w / 2,
+      bottom,
+      d.w,
+      max(0, s.drop - bottom),
+      aligned ? '#4af5ae38' : '#fff6d51f',
+    )
+    if (aligned) glow(x, s.drop, 75, '#43ffd79a')
+    c.save()
+    c.setLineDash([6, 5])
+    line(x, bottom, x, s.drop, tone, 2.4)
+    c.restore()
+    rect(x - d.w / 2, s.drop - 2, d.w, 4, tone, 2)
+    rect(s.anchor - 15, s.top - 3, 30, 4, '#56f8b6', 2)
+    path('#04382c', [
+      s.anchor - 7,
+      s.top - 14,
+      s.anchor,
+      s.top - 4,
+      s.anchor + 7,
+      s.top - 14,
+    ])
+    path('#69ffc9', [
+      s.anchor - 5,
+      s.top - 13,
+      s.anchor,
+      s.top - 6,
+      s.anchor + 5,
+      s.top - 13,
+    ])
+    for (const a of [-1, 1]) {
+      rect(x + a * 7 - 2, top, 4, hook - top, '#182637')
+      rect(x + a * 7, top, 1.2, hook - top, '#776352')
+      line(x + a * 6, hook, x + a * d.w * 0.42, y - d.h / 2 + 5, '#2f2a31', 3)
+    }
+    rect(x - 16, hook - 9, 32, 13, '#231d26', 3)
+    rect(x - 14, hook - 7, 28, 9, '#ffbd38', 2)
+    for (const j of [-11, -2, 7])
+      path('#3a2a25', [
+        x + j,
+        hook + 2,
+        x + j + 4,
+        hook - 7,
+        x + j + 8,
+        hook - 7,
+        x + j + 4,
+        hook + 2,
+      ])
+    item(d, x, y, 0)
+  }
+  function strap(p) {
+    place(p.x, p.y, p.angle, () => {
+      const { w, h } = p.def
+      const y = h / 2
+      rect(-w * 0.26, -y, 8, h, '#543920')
+      rect(-w * 0.26 + 1, -y, 6, h, '#f7ae36')
+      rect(-w * 0.26 + 1, -y, 1.5, h, '#ffe78f')
+      rect(-w * 0.26 - 2, -6, 12, 12, '#392d2c', 2)
+      rect(-w * 0.26, -4, 8, 8, '#ffd25f', 1)
+      circle(-w * 0.26 + 4, -0.5, 2, '#392d2c')
+    })
+  }
+  function panel(s, g) {
+    const { phase, streak } = s
+    const lost = phase === 'lost'
+    const waiting = phase === 'ready'
+    const flying = phase === 'fall'
+    const locked = streak > 0 && streak % 3 === 0
+    rect(0, 0, 360, 53, '#121521f4')
+    number(g.score, 17, 27, 28, paper, 'left')
+    text('個', g.score > 9 ? 59 : 41, 29, 14, dim, 'left')
+    text('3連続で固定', 224, 27, 13, paper, 'right')
+    for (let a = 0; a < 3; a++) {
+      const hit = locked || a < streak % 3
+      rect(234 + a * 37, 21, 32, 12, hit ? (locked ? amber : jade) : '#424451', 4)
+    }
+    if (g.t > 165) text('あと' + Math.ceil(180 - g.t) + '秒', 315, 75, 13, night)
+    rect(0, 441, 360, 99, night)
+    const inZone = s.aligned && !lost && !flying
+    const recent = phase === 'swing' && g.t - s.turn < 0.82
+    if (lost) {
+      rect(70, 169, 220, 56, '#240f15dd', 10)
+      text(s.loss.def.name + 'が落ちた！', 180, 197, 22, '#ff986e', 'center', 800, 205)
+    } else if (recent) {
+      const t = g.t - s.turn
       c.save()
-      c.globalAlpha = canDrop ? clamp((g.t - s.blockUntil) * 6 + 0.32, 0.32, 1) : 0.47
-      item(d, s.x, s.y, s.rotated ? -PI / 2 : 0)
+      c.globalAlpha = clamp(5 * (0.82 - t))
+      const message = s.streak
+        ? s.notice + (s.streak > 1 && !locked ? ' ×' + s.streak : '')
+        : '+1'
+      text(message, 79, 28, 15, locked ? amber : jade, 'left', 800, 54)
       c.restore()
-      if (!canDrop) {
-        line(s.x - 10, s.y - 10, s.x + 10, s.y + 10, '#cc2919', 4)
-        line(s.x + 10, s.y - 10, s.x - 10, s.y + 10, '#cc2919', 4)
-      }
     }
-    rect(0, 0, 360, 55, '#131c27f2')
-    tag('LOAD', 15, 15, 10, amber)
-    number(s.index + 1 + ' / 9', 15, 35, 18, paper, 'left')
-    rect(68, 11, 1, 32, '#43515e')
-    text(d.name, 82, 27, 16, paper, 'left', 800, 105)
-    text(yen(d.value), 261, 28, 15, amber, 'right', 700, 75)
-    rect(275, 11, 1, 32, '#43515e')
-    number(Math.ceil(s.left), 320, 26, 21, s.left < 10 ? '#ff9570' : paper, 'right')
-    text('秒', 326, 31, 12, dim, 'left')
-    rect(0, 54, (360 * s.left) / s.loadTime, 2, s.left < 10 ? vermilion : amber)
-    rect(0, 419, 360, 121, '#10171ff8')
-    const help =
-      s.notice ||
-      (!canDrop
-        ? '空いている場所に動かそう'
-        : s.index === 0
-          ? '左右に動かして、離すと落下'
-          : '左右に動かす　離して落とす')
-    const future = s.queue[s.index + 1]
-    text(help, 16, 445, 13, s.notice || !canDrop ? amber : paper, 'left', 700, 238)
-    if (future) {
-      tag('NEXT', 295, 445, 11, dim, 'right')
-      item(future, 322, 445, 0, min(42 / future.w, 32 / future.h))
-    }
-    key(12, 98, '回転', !!d.ball)
-    key(119, 96, s.passed ? '使用済み' : 'パス 1', s.passed)
-    key(224, 124, '出発　→', !s.cargo.length, true)
-  }
-  function route(g, s) {
-    const marker = 19 + 322 * s.route
-    const nearest = s.bumps.find((b) => b.x > s.distance - 13)
-    const ahead = nearest ? nearest.x - s.distance : Infinity
-    const approaching = ahead < 96
-    rect(0, 0, 360, 76, '#111b26ed')
-    text('積荷 ' + s.cargo.length + '個', 16, 21, 14, paper, 'left')
-    text('到着まで', 280, 21, 12, dim, 'right')
-    number(max(0, round(destination - s.distance)), 322, 21, 19, paper, 'right')
-    tag('m', 326, 24, 12)
-    rect(19, 51, 322, 4, '#3f4c5a', 2)
-    rect(19, 51, marker - 19, 4, jade, 2)
-    for (const b of s.bumps) {
-      const x = 19 + (b.x / destination) * 322
-      const color = b.hit ? (b.soft ? jade : '#ff7953') : amber
-      path(color, [x - 8, 60, x, 43, x + 8, 60])
-      tag('!', x, 54, 12, night, 'center')
-    }
-    circle(marker, 53, 6, paper)
-    rect(0, 416, 360, 124, '#10171ff8')
-    if (s.phase === 'drive') {
-      const warning = s.damping
-        ? '減速中'
-        : !s.damper
-          ? 'ブレーキを使い切った'
-          : approaching
-            ? ahead > 48
-              ? '段差まで ' + round(ahead) + ' m'
-              : '今、長押し！'
-            : '段差の手前で長押し'
-      if (s.notice || approaching) {
-        const col = s.notice ? '#1a1a25ec' : s.damping ? '#0c433bea' : '#9e341bea'
-        const t =
-          s.notice ||
-          (s.damping ? '減速中' : ahead > 50 ? 'この先　段差あり' : '段差注意！')
-        rect(72, 86, 216, 38, col, 4)
-        text(t, 180, 104, 16, paper, 'center', 800, 200)
-      }
-      text(
-        warning,
-        14,
-        443,
-        14,
-        approaching && !s.damping ? amber : paper,
-        'left',
-        700,
-        203,
-      )
-      const levels = ['#ff7b61', amber, jade]
-      const f = s.damper / 3.5
-      rect(238, 437, 107, 9, '#3f4d59', 3)
-      rect(238, 437, 107 * f, 9, levels[f > 0.5 ? 2 : f > 0.18 ? 1 : 0], 3)
-      key(
-        12,
-        336,
-        '長押しで減速　残り ' + s.damper.toFixed(1) + ' 秒',
-        !s.damper,
-        !s.damping,
-      )
-    } else {
-      const start = s.phase === 'start'
-      text(start ? 'まもなく出発' : '到着！', 180, 452, 20, amber)
-      text(
-        start
-          ? '段差の手前で長押しして減速しよう'
-          : '残った荷物　' + s.cargo.length + '個',
-        180,
-        496,
-        15,
-        paper,
-      )
+    text(
+      lost
+        ? '荷台から落ちると終了'
+        : waiting
+          ? '荷物を荷台に積もう'
+          : flying
+            ? s.next.name + '　落下中'
+            : s.next.name +
+              '　' +
+              (streak % 3 === 2 ? 'あと1回で固定！' : '緑の目印をねらおう'),
+      180,
+      459,
+      14,
+      streak % 3 === 2 ? amber : paper,
+    )
+    const k = waiting ? vermilion : inZone ? jade : flying || lost ? '#222c36' : '#cb3e27'
+    rect(16, 477, 328, 49, k, 7)
+    text(
+      lost
+        ? '積載終了'
+        : flying
+          ? '着地まで待とう'
+          : inZone && !waiting
+            ? '今、タップ！'
+            : 'タップで落とす',
+      180,
+      501,
+      20,
+      !waiting && inZone ? night : paper,
+    )
+    if (waiting) {
+      const t = reduced ? 0.5 : ((g.uiTime ?? g.t) * 1.25) % 1
+      circle(48, 501, 7, paper)
+      c.beginPath()
+      c.arc(48, 501, 9 + 8 * t, 0, 2 * PI)
+      c.lineWidth = 2
+      c.strokeStyle = 'rgba(255,255,255,' + (1 - t) + ')'
+      c.stroke()
     }
   }
   return {
-    images,
     ready,
+    images,
     render(g, round) {
       const s = round.view
       coastalTown(s, g)
+      c.save()
+      c.beginPath()
+      c.rect(0, 0, 360, 441)
+      c.clip()
+      const impact = g.t - (s.effects.at(-1)?.t ?? -1)
+      const knock = reduced ? 0 : sin(impact * 46) * max(0, 1 - impact * 6) * 3
+      c.translate(180, 399 + s.camera + knock)
+      c.scale(s.zoom, s.zoom)
+      c.translate(-180, -399)
       truck(s)
-      for (const piece of s.cargo) item(piece.def, piece.x, piece.y, piece.angle)
+      for (const p of s.cargo) {
+        item(p.def, p.x, p.y, p.angle)
+        if (p.def.ball && p.aligned)
+          place(p.x, p.y, p.angle, () => {
+            const w = p.def.w
+            for (const k of [-1, 1]) {
+              rect(-w / 2 + 2, k * (w / 2 - 4) - 4, w - 4, 8, '#56351f', 2)
+              rect(-w / 2 + 3, k * (w / 2 - 4) - 3, w - 6, 5, '#f4c676', 1)
+            }
+          })
+        if (p.locked) strap(p)
+      }
+      if (s.phase === 'swing' || s.phase === 'ready') crane(s)
+      if (s.phase === 'lost') glow(s.loss.x, s.loss.y, 72, '#ff412799')
       particles(g, s)
-      if (s.phase === 'load') loading(g, s)
-      else route(g, s)
+      c.restore()
+      panel(s, g)
     },
   }
 }

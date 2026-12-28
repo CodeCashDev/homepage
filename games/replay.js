@@ -1,6 +1,7 @@
 // Replay exactly the same ticks and integer inputs for play and record verification.
-import { games } from './games.js?v=6'
-export const premiere = (id) => ['brake', 'haul', 'guard'].includes(id)
+import { games } from './games.js?v=7'
+import { premiere, rulesFor } from './rules.js?v=7'
+export { premiere }
 export const hz = 120
 const maxTicks = (id) => hz * (id === 'yoidama' ? 900 : 180),
   maxInputs = 8000
@@ -81,7 +82,7 @@ export function createRun(id, seed, beep = () => {}, watch = false, legacy = fal
     } else if (type === 3 && held && round.cancel && x === 0 && y === 0) {
       held = false
       round.cancel()
-    } else if (type === 5 && held && premiere(id)) {
+    } else if (type === 5 && held && (id === 'guard' || id === 'coffee')) {
       // Capture the final contact point without dropping short swipes that
       // begin and end between two sampled moves.
       held = false
@@ -102,6 +103,9 @@ export function createRun(id, seed, beep = () => {}, watch = false, legacy = fal
     get frame() {
       return frame
     },
+    get hasInput() {
+      return inputs.length > 0
+    },
     get end() {
       return end
     },
@@ -111,7 +115,7 @@ export function createRun(id, seed, beep = () => {}, watch = false, legacy = fal
       frame,
       inputs,
       value: g.score,
-      ...(legacy ? {} : { rules: premiere(id) ? 6 : 5 }),
+      ...(legacy ? {} : { rules: rulesFor(id) }),
     }),
   }
 }
@@ -128,9 +132,7 @@ function playback(id, record, day) {
     (day && (record.day !== day || record.seed !== daySeed(day, id)))
   )
     return null
-  if (
-    premiere(id) ? record.rules !== 6 : record.rules !== undefined && record.rules !== 5
-  )
+  if (record.rules !== rulesFor(id) && (premiere(id) || record.rules !== undefined))
     return null
   const run = createRun(id, record.seed, undefined, false, record.rules === undefined)
   const advance = (f) => {

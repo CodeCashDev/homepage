@@ -1,4 +1,4 @@
-import { createRun, hz } from '../replay.js?v=6'
+import { createRun, hz } from '../replay.js?v=7'
 import {
   paint,
   paper,
@@ -11,10 +11,10 @@ import {
   max,
   floor,
   abs,
-} from './paint.js?v=6'
-import { synthesizer } from './effects.js?v=6'
-import { offset } from './brake.js?v=6'
-import { challengeCode } from '../challenge.js?v=6'
+} from './paint.js?v=7'
+import { synthesizer } from './effects.js?v=7'
+import { offset } from './brake.js?v=7'
+import { challengeCode } from '../challenge.js?v=7'
 
 // Derive the highlight from the actual round. Replay forward from its seed
 // on demand instead of recording a full game or retaining a frame history.
@@ -22,45 +22,31 @@ export function moment(id, s, record) {
   const end = record.frame / hz
   if (id === 'brake') {
     const best = [...s.stops].sort((a, b) => abs(a.cm) - abs(b.cm))[0]
-    const stop = best?.time || end
-    const dramatic = s.stops.find((r) => r.coffee === 0)
-    const focus = best && abs(best.cm) < 100 ? best : dramatic || best
-    const t = focus?.time || stop
+    const t = best?.time ?? end
     return {
-      start: max(0, t - 5.7),
-      finish: min(end, t + 1.78),
-      photo: max(0, t - 0.39),
-      caption: focus
-        ? offset(focus.cm) + '　コーヒー ' + focus.coffee + '%'
-        : '終電の運転記録',
+      start: max(0, t - 4.5),
+      finish: min(end, t + 2.7),
+      photo: min(end, t + 0.18),
+      caption: best ? best.name + '　' + offset(best.cm) : '終電の運転記録',
     }
   }
   if (id === 'haul') {
-    const peak = s.departure || 0
-    const t = s.fall?.time || min(end, peak + 4)
+    const t = s.history.at(-1)?.contact ?? end
     return {
-      start: peak,
+      start: max(0, end - 7),
       finish: end,
-      photo: max(0, min(peak + 1.54, t - 0.15)),
-      caption: !s.serial
-        ? '荷物を積み忘れた…'
-        : s.lost.includes('本マグロ')
-          ? '本マグロ、落下。'
-          : s.lost.length
-            ? '落とした荷物 ' + s.lost.length + '個'
-            : '落下ゼロで到着！',
+      photo: max(0, t - 0.14),
+      caption: s.loss ? s.loss.def.name + 'が落ちた！' : '積載 ' + record.value + ' 個！',
     }
   }
-  const strike = s.history.at(-1)?.time || end
+  const t = s.history.at(-1)?.time ?? max(0, end - 2)
   return {
-    start: max(0, (s.attackTime || end) - 2.4),
+    start: max(0, end - 7),
     finish: end,
-    photo: max(0, strike - 0.18),
+    photo: min(end, t + 0.09),
     caption: s.shattered
-      ? '国宝が粉々に。'
-      : s.hits
-        ? 'ヒビ ' + s.hits + '本で生還'
-        : '国宝を無傷で守り切った！',
+      ? '国宝粉砕　' + record.value + ' 個を防いだ'
+      : '3分間、守り切った！',
   }
 }
 export function replayFrames(record) {
@@ -305,21 +291,19 @@ export function clipControls(options) {
 // A compact record of the decisive actions for the result screen and share card.
 export function breakdown(id, s) {
   if (id === 'brake')
-    return s.stops.map((r, i) => [
-      s.stations[i].name,
+    return s.stops.map((r) => [
+      r.name,
       (r.cm > 0 ? '＋' : r.cm < 0 ? '−' : '') + abs(r.cm) + 'cm',
     ])
   if (id === 'guard')
-    return Array.from({ length: 5 }, (_, i) => {
-      const room = s.history[i]
-      return [
-        '第' + (i + 1) + '室',
-        room ? (room.hit ? '被弾' : room.bonus ? '鈴！' : '無傷') : '—',
-      ]
-    })
+    return [
+      ['最大連続', s.bestStreak + '個'],
+      ['金の盾', s.bursts + '回'],
+      ['連鎖', s.rebounds + '回'],
+    ]
   return [
-    ['積載', s.serial + '個'],
-    ['お届け', s.delivered.length + '個'],
-    ['落下', s.lost.length + '個'],
+    ['ピタッと', s.perfect + '個'],
+    ['最大連続', s.bestStreak + '個'],
+    ['固定', s.locked + '回'],
   ]
 }

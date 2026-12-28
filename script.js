@@ -57,7 +57,7 @@ const canvas = $('.lab canvas')
 const ctx = canvas.getContext('2d')
 ctx.scale(2, 2)
 const skyline = new Image()
-skyline.src = '/games/premiere/brake.webp'
+skyline.src = '/games/premiere/brake.webp?v=7'
 const reduced = matchMedia('(prefers-reduced-motion:reduce)')
 function describeJump() {
   const time = modes[selected].duration.toFixed(2)

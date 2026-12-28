@@ -1,5 +1,8 @@
+import { premiere, rulesFor } from './rules.js?v=7'
 // Shared links pin a seed, never a stored score. The target is an informal goal.
-export function challenge(params, dailySeed) {
+export function challenge(params, dailySeed, id) {
+  // Old links still open the same game but cannot set a target in another unit.
+  if (premiere(id) && params.get('r') !== String(rulesFor(id))) return null
   const raw = params.get('seed'),
     target = params.get('goal')
   if (!/^\d{1,10}$/.test(raw) || Number(raw) > 0xffffffff || !/^\d{1,7}$/.test(target))
@@ -15,6 +18,7 @@ export function invite(origin, record) {
   if (record.day) url.searchParams.set('daily', '1')
   url.searchParams.set('seed', record.seed)
   url.searchParams.set('goal', record.value)
+  if (premiere(record.id)) url.searchParams.set('r', rulesFor(record.id))
   return url
 }
 export function comparison(value, goal, format) {
@@ -121,9 +125,9 @@ export async function downloadCard({
 
 // Set each goal in its game's own units. The last one awards a title.
 const goals = {
-  brake: [800, 1750, 2600, '終電の職人'],
-  haul: [13000, 42500, 76000, '引越しの鉄人'],
-  guard: [2000, 4600, 7600, '国宝守護神'],
+  brake: [1500, 2400, 2900, '終電の職人'],
+  haul: [4, 8, 15, '引越しの鉄人'],
+  guard: [5, 15, 30, '国宝守護神'],
   yoidama: [2000, 8000, 18000, '夜空の花火師'],
   neon: [200, 1100, 3000, '光速パイロット'],
   pudding: [60, 220, 450, '海岸線の運び屋'],

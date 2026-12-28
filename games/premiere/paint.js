@@ -129,7 +129,7 @@ export function loadArt(...names) {
   const ready = Promise.all(
     names.map(async (name) => {
       const img = new Image()
-      img.src = new URL('./' + name + '.webp', import.meta.url).href
+      img.src = new URL('./' + name + '.webp?v=7', import.meta.url).href
       images[name] = img
       await img.decode()
     }),

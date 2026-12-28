@@ -36,7 +36,10 @@
   transition: opacity 0.55s;
   z-index: 1;
 }
-.scene > img,
+.scene picture {
+  display: contents;
+}
+.scene picture img,
 .scene::after {
   position: absolute;
   inset: 0;
@@ -218,8 +221,13 @@
     background: #fff;
   }
 }
+@media (min-width: 681px) {
+  .slide-arrows {
+    margin-left: 14px;
+  }
+}
 @media (max-width: 940px) {
-  .scene > img {
+  .scene picture img {
     object-position: 64% center;
   }
   .scene::after {
@@ -229,21 +237,21 @@
   }
 }
 @media (max-width: 680px) {
-  .scene > img {
-    height: 73%;
-    object-position: 74% 48%;
+  .scene picture img {
+    height: auto;
+    aspect-ratio: 8/5;
+    object-position: center;
   }
   .scene {
+    --art: 62.5vw;
+    --panel-base: #101419;
     align-items: end;
   }
   .scene::after {
     background: linear-gradient(
-      0deg,
-      #101419 0%,
-      #101419 26%,
-      #101419d9 35%,
-      #09111755 59%,
-      transparent 76%
+      180deg,
+      transparent calc(var(--art) * 0.75),
+      var(--panel-base) var(--art)
     );
   }
   .scene-copy {

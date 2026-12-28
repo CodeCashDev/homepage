@@ -12,7 +12,7 @@ python3 -m http.server 8000
 
 `http://localhost:8000` にアクセスします。
 
-トップページの本文と英訳は `index.html`、切り替えとデモは `script.js` にあります。新作は `_games/catalog.mjs` に追加してください。ビルド時にトップの日本語・英語の件数表示と一覧を更新します。トップと一覧の新作スライドは `assets/showcase.js` と `assets/showcase.css` を共有しています。画像は ImageGen で制作しました。見出し・本文には Outfit と Noto Sans JP の配信用サブセットを使用しています。ライセンスは `assets/` に同梱しています。
+トップページの本文と英訳は `index.html`、切り替えとデモは `script.js` にあります。新作は `_games/catalog.mjs` に追加してください。ビルド時にトップの日本語・英語の件数表示と一覧を更新します。トップと一覧の新作スライドは `assets/showcase.js` と `assets/showcase.css` を共有しています。スライドにはプレイ画面を使い、スマートフォンと横長の画面で構図を切り替えます。見出し・本文には Outfit と Noto Sans JP の配信用サブセットを使用しています。ライセンスは `assets/` に同梱しています。
 
 ## 公開前の確認
 
@@ -29,24 +29,46 @@ node _games/check.mjs
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-- ゲーム名・説明・ヘルプは `_games/catalog.mjs`、共通 HTML は `_games/build.mjs`、ゲーム本体は `games/games.js`、描画は `games/paint.js` にあります。サムネイルは ImageGen で作成し、`games/covers/<id>.webp` に保存しています。`node _games/pixels.mjs` はネオンシフトの背景と自機の再生成に使います。
+- ゲーム名・説明・ヘルプは `_games/catalog.mjs`、共通 HTML は `_games/build.mjs`、ゲーム本体は `games/games.js`、描画は `games/paint.js` にあります。共通作品のカバーはゲーム内の描画から作ります。`node _games/pixels.mjs` はネオンシフトの背景と自機の再生成に使います。
 - 宵玉花火は `games/yoidama/` の model.js が判定、view.js が描画、sound.js が効果音を担当します。続きから遊ぶ際はブラウザに保存した入力を再生して盤面を復元します。日替わりの中断データは日本時間で当日のみ有効です。
 - 生成した HTML と sitemap.xml もコミットしてください。フォントは Noto Sans JP と Noto Serif JP の配信用サブセットです。追加した文字は収録されていない場合、端末のフォントで表示されます。
 - 通常と日替わりモードの記録はブラウザに保存されます。通常の最高点、日替わりの当日最高点は別に保持します。採点の変わった旧ルールの保存データは変更しません。サーバーでの順位集計はありません。
-- GA4 はゲーム側の計測設定を許可した利用者のみ既存プロパティへ送信します。イベントは game_start、game_resume、game_retry、game_restart、game_end、share_intent、share、challenge_link、save_result、save_clip、challenge_start、select_game、sponsor_view、sponsor_contact、sponsor_click です。game_id と mode をイベントスコープのカスタムディメンションとして登録すると比較できます。game_end に対する game_retry（結果から再挑戦）と share_intent（1プレイで最初の共有操作）を比較します。中断中のやり直しは game_restart、共有リンク経由の新規プレイは challenge_start です。投稿の完了や相手の本人確認は行いません。許可前の操作は遡って送信しません。
+- GA4 はゲーム側の計測設定を許可した利用者のみ既存プロパティへ送信します。イベントは game_start、game_first_action、game_resume、game_retry、game_restart、game_end、share_intent、share、challenge_link、save_result、save_clip、challenge_start、select_game、sponsor_view、sponsor_contact、sponsor_click です。game_id と mode をイベントスコープのカスタムディメンションとして登録すると比較できます。game_first_action は最初に操作するまでの時間帯（wait_band）を一度だけ記録します。game_end に対する game_retry（結果から再挑戦）と share_intent（1プレイで最初の共有操作）を比較します。中断中のやり直しは game_restart、共有リンク経由の新規プレイは challenge_start です。投稿の完了や相手の本人確認は行いません。許可前の操作は遡って送信しません。
 - 通常の配信では広告は無効です。設定は [運用手順](_games/launch.md) を参照してください。
 
-### 物理演算を使った3作品
+### プレイ画面とカバー
 
-共通のゲームと独立した「その言い訳、通る？」を一覧に掲載します。ゲーム本体と描画は `games/premiere/<id>.js` と `<id>-view.js` に分けています。効果音は `effects.js`、キーボード操作は `keys.js` を参照してください。
+共通21作品はキーボードとポインターの両方で遊べます。各作品の案内は `_games/catalog.mjs` と `_games/build.mjs`、最初の一手でゲームを止める処理は `games/opening.js`、従来作品のキーボード操作は `games/classic-keys.js` と `games/engine.js` にあります。独立作品「その言い訳、通る？」は専用の画面、画像、保存処理を使います。
+
+`_games/sprites.mjs` はベクター図形からプレイ用の絵を作ります。`_games/capture.mjs` は固定した初期値と操作で各ゲームを再生し、同じ描画処理を使って `games/covers/<id>.webp` と新作の横長画像 `assets/<id>.webp` を出力します。背景は既存の素材を使用しています。3本の新作が対象に含まれる場合は共有リンク用のプレビュー画像も作り直します。任意の作品だけを撮り直す場合は capture.mjs の後にゲームIDを空白区切りで指定できます。
+
+```bash
+root="$PWD"
+work="$(mktemp -d)"
+(
+  set -e
+  cd "$work"
+  npm install --no-save sharp@0.35.6 playwright@1.66.1
+  npx playwright install chromium webkit
+  node "$root/_games/sprites.mjs"
+  node "$root/_games/capture.mjs"
+  node "$root/_games/browser-test.mjs" chromium webkit
+)
+```
+
+`_games/browser-test.mjs` はブラウザで共通作品を起動し、画面回転、操作待ち、計測同意、再挑戦、自己ベストとX共有リンクを確認します。外部の通信先はテスト内で置き換えます。
+
+### 新作3本
+
+ゲーム本体と描画は `games/premiere/<id>.js` と `<id>-view.js` に分けています。効果音は `effects.js`、キーボード操作は `keys.js` にあります。再挑戦では同じ条件を使い、通常モードを開き直すと新しい条件になります。
 
 | 作品 | 遊び方 | キーボード操作 |
 | --- | --- | --- |
-| [終電ブレーキ](https://www.codetas.com/games/brake/) | ブレーキを左右に動かし、3駅の停車誤差とコーヒー残量で採点 | 左右キー、Shift で微調整、空白キーで次の駅へ |
-| [限界引越し](https://www.codetas.com/games/haul/) | 軽トラに最大9個を積み、4か所の段差の手前で減速。届いた荷物の金額を競う | 左右キー、空白キーで落下、Z で回転、X でパス、Enter で出発、空白キーを長押しして減速 |
-| [国宝防衛線](https://www.codetas.com/games/guard/) | 一筆で壁を描いて壺を守る。石を金の鈴に当てると加点 | 矢印と空白キーで描画、Backspace で消去、Enter で防衛開始 |
+| [終電ブレーキ](https://www.codetas.com/games/brake/) | 長押しで発車、針が緑の中央に来たら離す。3駅で3,000点満点。再挑戦では前回の停止位置を表示 | スペースを押して離す |
+| [限界引越し](https://www.codetas.com/games/haul/) | 荷物をタップで軽トラに落とす。中心に3個続けて積むと固定。1個落ちるか3分経つまでの積載数を競う | スペースで落とす |
+| [国宝防衛線](https://www.codetas.com/games/guard/) | 指で石の進路を横切って弾く。5連続で金の盾が発動し、壺に3回当たると終了 | ↑ またはスペースで上、← → で左右を守る |
 
-`_games/premiere-test.mjs` は `check.mjs` からも実行します。0cm停車、全品配達、5室無傷、スワイプの終点とキャンセル、再現検証、一覧・サイトマップの整合性を確認します。画面の確認には短い横画面、縦画面、PCを使い、ゲーム中の回転や中断、結果表示、X の下書き、画像と動画のQRコードを確認してください。
+`node _games/check.mjs` は `_games/premiere-test.mjs` も実行します。3駅連続の0cm停車、荷物の固定、盾の寿命と連続防御、短いスワイプ、再生と記録の互換性、一覧・サイトマップを確認します。ブラウザでは縦・横の短い画面とPCを使い、画面回転、中断、結果表示、再挑戦、X の下書き、結果画像と動画のQRコードも確認してください。
 
 限界引越しは Planck 1.4.2（MIT、`games/vendor/planck-LICENSE.txt`）をブラウザ内で使用します。判定を60Hzで進め、積み荷が崩れるタイミングがブラウザによってずれないように、演算に使う三角関数を `angles.js` に統一しています。通常のサイト更新では再ビルド不要です。ライブラリを再生成する場合は、リポジトリ直下で次のコマンドを実行します。
 
@@ -69,7 +91,7 @@ node _games/check.mjs
 
 ### 記録の検算
 
-`games/replay.js` が1秒120ステップで進行し、ベスト更新時と読み出し時に入力列からゲームの終了と得点を再現します。入力には順序・座標・個数・頻度の制限があります。日替わりでは日本時間の日付とゲームから決めた初期値を使います。判定と描画は分離し、描画側から乱数を消費しないでください。ルールの変更時は保存データのバージョンとテストを更新します。旧版の入力は legacy モードで再現します。3作品はルール6で指を離した座標も保持し、従来の作品はルール5を維持します。一覧が参照する記録は、データか日付が変わると再検算します。
+`games/replay.js` が1秒120ステップで進行し、ベスト更新時と読み出し時に入力列からゲームの終了と得点を再現します。入力には順序・座標・個数・頻度の制限があります。日替わりでは日本時間の日付とゲームから決めた初期値を使います。判定と描画は分離し、描画側から乱数を消費しないでください。ルールの変更時は保存データのバージョンとテストを更新します。旧版の入力は legacy モードで再現します。新作3本はルール7を使い、ルール6の保存値を残したまま通常・日替わり・挑戦の各記録を分けます。新作の旧リンクは条件や目標を引き継がず通常プレイで開きます。従来の18作品はルール5を維持します。保存キーは `games/rules.js` の recordKey で決まります。一覧が参照する記録は、データか日付が変わると再検算します。
 
 この検証が防ぐのは保存値の単純な書き換えや壊れた記録の表示です。端末の時刻・改変されたアプリ・自動操作・外部の投稿内容を保証するものではありません。賞品付き企画や共有ランキングには別途、サーバーが発行する使い切りセッションと時間制限、サーバー側の再現検証を導入してください。
 
