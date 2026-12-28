@@ -1,4 +1,4 @@
-import { createRun, hz } from '../replay.js?v=7'
+import { createRun, hz } from '../replay.js?v=8'
 import {
   paint,
   paper,
@@ -14,7 +14,7 @@ import {
 } from './paint.js?v=7'
 import { synthesizer } from './effects.js?v=7'
 import { offset } from './brake.js?v=7'
-import { challengeCode } from '../challenge.js?v=7'
+import { challengeCode } from '../challenge.js?v=8'
 
 // Derive the highlight from the actual round. Replay forward from its seed
 // on demand instead of recording a full game or retaining a frame history.
@@ -50,7 +50,7 @@ export function moment(id, s, record) {
   }
 }
 export function replayFrames(record) {
-  const run = createRun(record.id, record.seed, undefined, true)
+  const run = createRun(record.id, record.seed, undefined, true, record.rules)
   const { inputs } = record
   let index = 0
   return (frame, effect) => {

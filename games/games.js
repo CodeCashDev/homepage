@@ -1,6 +1,6 @@
 import { brake } from './premiere/brake.js?v=7'
 import { haul } from './premiere/haul.js?v=7'
-import { guard } from './premiere/guard.js?v=7'
+import { guard } from './premiere/guard.js?v=8'
 import { yoidama } from './yoidama/model.js?v=7'
 import { neon } from './neon.js?v=7'
 import {

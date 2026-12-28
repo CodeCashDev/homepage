@@ -1,6 +1,6 @@
 import { waitingForPlayer, firstAction } from './opening.js?v=7'
-import { recordKey } from './rules.js?v=7'
-import { today, get, set, track, beep } from './ui.js?v=7'
+import { recordKey } from './rules.js?v=8'
+import { today, get, set, track, beep } from './ui.js?v=8'
 import {
   createRun,
   daySeed,
@@ -9,14 +9,14 @@ import {
   savedScore,
   continueRun,
   premiere,
-} from './replay.js?v=7'
+} from './replay.js?v=8'
 import {
   achievement,
   challenge,
   invite,
   comparison,
   downloadCard,
-} from './challenge.js?v=7'
+} from './challenge.js?v=8'
 import { c, background, label, box, dot, ink, gold, loadClassic } from './paint.js?v=7'
 const $ = (s) => document.querySelector(s)
 const machine = $('#machine'),
@@ -41,9 +41,9 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 let scene, movies, effects, keys
 if (feature) {
   const [graphics, audio, clips, keyboard] = await Promise.all([
-    import('./premiere/view.js?v=7'),
+    import('./premiere/view.js?v=8'),
     import('./premiere/effects.js?v=7'),
-    import('./premiere/reel.js?v=7'),
+    import('./premiere/reel.js?v=8'),
     import('./premiere/keys.js?v=7'),
   ])
   scene = await graphics.loadScene(id, c, reduced)

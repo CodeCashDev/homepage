@@ -6,7 +6,7 @@ import { breakdown, moment, replayFrames } from '../games/premiere/reel.js'
 import { simCos, simSin } from '../games/premiere/angles.js'
 import { waitingForPlayer } from '../games/opening.js'
 import { challenge, invite } from '../games/challenge.js'
-import { recordKey } from '../games/rules.js'
+import { recordKey, rulesFor } from '../games/rules.js'
 import catalog, { standalone } from './catalog.mjs'
 const gallery = [...catalog, ...standalone]
 const read = (name) => readFileSync(name, 'utf8')
@@ -26,7 +26,7 @@ for (const id of ['brake', 'haul', 'guard']) {
   assert(html.includes('/games/social/' + id + '.jpg?v=7'))
   assert(readFileSync('games/social/' + id + '.jpg').length > 20000)
   assert(readFileSync('games/premiere/' + id + '.webp').length > 20000)
-  assert(html.includes('href="/games/engine.js?v=7"'))
+  assert(html.includes('href="/games/engine.js?v=8"'))
   for (const ctrl of [
     'clipOpen',
     'clipScreen',
@@ -49,14 +49,14 @@ const tap = (run, x, y) => {
 }
 function check(run) {
   const record = run.record()
-  assert.equal(record.rules, 7)
+  assert.equal(record.rules, rulesFor(record.id))
   assert(verified(record.id, record))
   const stored = savedScore(record.id, record)
   assert.equal(stored.value, record.value)
   assert.equal(savedScore(record.id, structuredClone(record)), stored)
   assert.equal(savedScore(record.id, { ...record, value: record.value + 1 }), null)
   assert.equal(savedScore(record.id, record, '2026-12-28'), null)
-  for (const rules of [undefined, 5, 6, 8])
+  for (const rules of [undefined, 5, 6, 9])
     assert.equal(verified(record.id, { ...record, rules }), null)
   const seek = replayFrames(record)
   const focus = moment(record.id, run.round.view, record)
@@ -200,6 +200,51 @@ for (const seed of [52, 73, 120]) {
   step(run, 3000)
   assert(run.end && s.shattered)
   check(run)
+}
+// The old horizontal-only line was enough to survive the whole game.
+// Compare the same ticks with and without a vertical response to the cue.
+function guardWaves(rules, respond) {
+  const run = createRun('guard', 3, undefined, false, rules)
+  const s = run.round.view
+  const stroke = (x, y, u, v) => run.input(0, x, y) && run.input(5, u, v)
+  let seen = -1,
+    count = 0
+  while (!run.end) {
+    const side = s.stones.find((b) => !b.away && b.side && b.id > seen)
+    if (side) {
+      assert(run.g.score >= 15)
+      if (respond && run.g.t > side.launch - 0.04) {
+        const left = side.px < 180
+        if (stroke(left ? 87 : 273, 250, left ? 94 : 266, 383)) {
+          seen = side.id
+          count++
+        }
+      }
+    }
+    if (run.frame % 96 === 0) stroke(66, 316, 290, 316)
+    run.step()
+  }
+  assert.equal(count > 0, respond)
+  assert(verified('guard', run.record()))
+  return run
+}
+{
+  const old = guardWaves(7, false)
+  const flat = guardWaves(8, false)
+  const varied = guardWaves(8, true)
+  assert.equal(old.frame, 180 * 120)
+  assert.equal(old.record().rules, 7)
+  assert(flat.g.score >= 15 && flat.g.score < 60 && flat.round.view.shattered)
+  assert(varied.g.score > flat.g.score)
+  assert.equal(verified('guard', { ...old.record(), rules: 8 }), null)
+  assert.deepEqual(replayFrames(old.record())(old.frame).record(), old.record())
+  const earlier = new URLSearchParams('seed=3&goal=13&r=7')
+  assert.equal(challenge(earlier, 0, 'guard').goal, 13)
+  assert.equal(recordKey('guard'), 'best7.guard')
+  assert.equal(
+    invite('https://example.org/games/guard/', varied.record()).searchParams.get('r'),
+    '8',
+  )
 }
 const day = '2026-12-22'
 for (const id of ['brake', 'haul', 'guard']) {

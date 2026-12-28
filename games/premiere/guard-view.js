@@ -12,7 +12,7 @@ import {
   PI,
   noise,
 } from './paint.js?v=7'
-import { pedestalY } from './guard.js?v=7'
+import { pedestalY } from './guard.js?v=8'
 const gold = '#ffcd70',
   red = '#ff8864'
 
@@ -257,6 +257,23 @@ export function createView(c, reduced = false, assets) {
     circle(x, 247, 8, paper)
     c.restore()
   }
+  function sideHint(b, g) {
+    const x = b.px < 180 ? 90 : 270
+    // The vertical dotted guide and arrow match either shield key.
+    const remaining = (b.launch - g.t) / 0.34
+    const y = reduced ? 360 : 305 + 109 * min(1, 1 - remaining)
+    c.save()
+    c.setLineDash([5, 6])
+    line(x, 305, x, 414, '#fff6d9de', 3)
+    c.setLineDash([])
+    path(paper, [x - 7, 406, x, 414, x + 7, 406], 2.4)
+    if (remaining > 0) {
+      glow(x, y, 25, '#ffbc4490')
+      circle(x, y, 7, amber)
+      circle(x, y, 4, paper)
+    }
+    c.restore()
+  }
   function label(g, s) {
     rect(0, 0, 360, 54, '#100e14ed')
     number(g.score, 16, 28, 28, paper, 'left')
@@ -290,6 +307,7 @@ export function createView(c, reduced = false, assets) {
     }
     rect(0, 450, 360, 90, '#120f15f7')
     const active = s.shield > g.t
+    const side = s.stones.find((b) => b.side && !b.away)
     const msg =
       s.phase === 'ready'
         ? 'なぞって石を弾く'
@@ -297,9 +315,11 @@ export function createView(c, reduced = false, assets) {
           ? '国宝を守れなかった'
           : active
             ? '金の盾で自動防御！'
-            : s.streak > 1
-              ? s.streak + '連続！'
-              : '石の前に線を引く'
+            : side
+              ? (side.px < 180 ? '左' : '右') + 'から！ 縦に引く'
+              : s.streak > 1
+                ? s.streak + '連続！'
+                : '石の前に線を引く'
     text(msg, 180, 477, 20, active ? gold : paper)
     text(active ? '金の盾' : '5連続で金の盾', 19, 513, 13, amber, 'left')
     if (active) {
@@ -331,7 +351,11 @@ export function createView(c, reduced = false, assets) {
       plinth(s, g)
       if (!s.shattered) {
         shield(s, g)
-        for (const b of s.stones) trail(b, s)
+        for (const b of s.stones) {
+          trail(b, s)
+          if (b.side && !b.away && s.shield <= g.t && (b.px < 180 ? b.x < 90 : b.x > 270))
+            sideHint(b, g)
+        }
         for (const l of s.lines) stroke(l, g)
         for (const b of s.stones) stone(b, g, plan)
         if (plan) hint(g, s)

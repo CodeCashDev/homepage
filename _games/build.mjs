@@ -56,13 +56,13 @@ function page(slug, title, desc, content, art = 'haul', game = null) {
 <meta property="og:description" content="${desc}"><meta property="og:image" content="${img}"><meta property="og:image:alt" content="${title}">
 ${social ? '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg">' : ''}
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#101317">
-<link rel="preload" href="/games/art/jp.woff2?v=7" as="font" type="font/woff2" crossorigin>
-${game ? '<link rel="modulepreload" href="/games/engine.js?v=7"><link rel="modulepreload" href="/games/replay.js?v=7">' : ''}
-${game && social ? `<link rel="modulepreload" href="/games/premiere/${art}-view.js?v=7"><link rel="preload" href="/games/premiere/${art}.webp?v=7" as="image"><link rel="preload" href="/assets/number.woff2" as="font" type="font/woff2" crossorigin>` : ''}
-<link rel="stylesheet" href="/assets/showcase.css?v=7"><link rel="stylesheet" href="/games/style.css?v=7">
+<link rel="preload" href="/games/art/jp.woff2?v=8" as="font" type="font/woff2" crossorigin>
+${game ? '<link rel="modulepreload" href="/games/engine.js?v=8"><link rel="modulepreload" href="/games/replay.js?v=8">' : ''}
+${game && social ? `<link rel="modulepreload" href="/games/premiere/${art}-view.js?v=8"><link rel="preload" href="/games/premiere/${art}.webp?v=7" as="image"><link rel="preload" href="/assets/number.woff2" as="font" type="font/woff2" crossorigin>` : ''}
+<link rel="stylesheet" href="/assets/showcase.css?v=7"><link rel="stylesheet" href="/games/style.css?v=8">
 ${!slug ? '<script src="/assets/showcase.js?v=7" defer></script>' : ''}
 ${game ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'VideoGame', name: game[1], description: desc, genre: game[2], playMode: 'SinglePlayer', url, image: img, gamePlatform: 'Web browser', inLanguage: 'ja', isAccessibleForFree: true })}</script>` : ''}
-<script type="module" src="/games/ui.js?v=7"></script></head>
+<script type="module" src="/games/ui.js?v=8"></script></head>
 <body class="${game ? 'game' : slug ? 'document' : 'catalog'}"><header><div class="wrap">${logo}<nav aria-label="メニュー">
 <a href="/games/#list" aria-label="ゲーム一覧">${icon('grid')}<span>ゲーム一覧</span></a><a href="/games/#likes" aria-label="お気に入り">${icon('heart')}<span>お気に入り</span></a>
 <a href="/games/#records" aria-label="自己ベスト">${icon('cup')}<span>自己ベスト</span></a>
@@ -139,7 +139,7 @@ const releases = {
     '石の進路に、指で盾を描こう。',
     '石と壺の間に線を引くと、約1秒間だけ石を弾けます。描ける線は同時に2本まで。',
     '弾いた石は、ほかの石も弾きます。5個連続で守ると金の盾が現れ、しばらく自動でガード。',
-    '石を弾いた個数が記録に。壺に3回当たるか、3分間守り切ると終了です。',
+    '15個弾くと真横からも石が飛んできます。縦に線を引いて防ごう。壺に3回当たるか、3分間守り切ると終了です。',
   ],
 }
 const premieres = ['haul', 'brake', 'guard'].map((id) =>
