@@ -1,26 +1,20 @@
 // Replay exactly the same ticks and integer inputs for play and record verification.
-import { games } from './games.js?v=5'
+import { games } from './games.js?v=6'
+export const premiere = (id) => ['brake', 'haul', 'guard'].includes(id)
 export const hz = 120
 const maxTicks = (id) => hz * (id === 'yoidama' ? 900 : 180),
   maxInputs = 8000
 const uint = (v, max) => Number.isInteger(v) && v >= 0 && v <= max
 export const daySeed = (day, id) =>
   [...(day + id)].reduce((s, l) => (s * 31 + l.charCodeAt(0)) >>> 0, 1)
-export function createRun(
-  id,
-  seed,
-  beep = () => {},
-  watch = false,
-  legacy = false,
-) {
+export function createRun(id, seed, beep = () => {}, watch = false, legacy = false) {
   let s = seed,
     frame = 0,
     held = false,
     last = -10,
     moved = -1,
     end = null
-  const random = () =>
-    (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296
+  const random = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296
   const int = (n) => Math.floor(random() * n)
   function shuffle(a) {
     for (let i = a.length - 1; i > 0; i--) {
@@ -55,7 +49,7 @@ export function createRun(
     if (
       end ||
       !uint(x, 360) ||
-      !uint(y, id === 'yoidama' ? 540 : 420) ||
+      !uint(y, id === 'yoidama' || premiere(id) ? 540 : 420) ||
       inputs.length >= maxInputs
     )
       return false
@@ -87,6 +81,12 @@ export function createRun(
     } else if (type === 3 && held && round.cancel && x === 0 && y === 0) {
       held = false
       round.cancel()
+    } else if (type === 5 && held && premiere(id)) {
+      // Capture the final contact point without dropping short swipes that
+      // begin and end between two sampled moves.
+      held = false
+      round.move(x, y)
+      round.release()
     } else if (type === 2 && held && x === 0 && y === 0) {
       held = false
       round.release?.()
@@ -111,7 +111,7 @@ export function createRun(
       frame,
       inputs,
       value: g.score,
-      ...(legacy ? {} : { rules: 5 }),
+      ...(legacy ? {} : { rules: premiere(id) ? 6 : 5 }),
     }),
   }
 }
@@ -128,14 +128,11 @@ function playback(id, record, day) {
     (day && (record.day !== day || record.seed !== daySeed(day, id)))
   )
     return null
-  if (record.rules !== undefined && record.rules !== 5) return null
-  const run = createRun(
-    id,
-    record.seed,
-    undefined,
-    false,
-    record.rules === undefined,
+  if (
+    premiere(id) ? record.rules !== 6 : record.rules !== undefined && record.rules !== 5
   )
+    return null
+  const run = createRun(id, record.seed, undefined, false, record.rules === undefined)
   const advance = (f) => {
     while (run.frame < f && !run.end) run.step()
     return run.frame === f
@@ -156,10 +153,22 @@ function playback(id, record, day) {
 export function verified(id, record, day) {
   return playback(id, record, day)?.end ? record : null
 }
+// The catalog, game intro and retry button often ask for the same record.
+// Cache only a verified number. A changed input or new day requires a full replay.
+const scores = new Map()
+export function savedScore(id, record, day = null) {
+  if (!record) return null
+  const key = id + (day ? '#daily' : '#free')
+  const raw = JSON.stringify(record)
+  const prev = scores.get(key)
+  if (prev?.raw === raw && prev.day === day) return prev.result
+  const result = verified(id, record, day) ? Object.freeze({ value: record.value }) : null
+  scores.set(key, { raw, day, result })
+  return result
+}
 export function continueRun(record, day) {
   const run = playback('yoidama', record, day)
-  if (!run || run.end || run.round.view.stop || !run.round.view.turn)
-    return null
+  if (!run || run.end || run.round.view.stop || !run.round.view.turn) return null
   run.input(3)
   run.g.watch = true
   return run

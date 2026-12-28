@@ -1,0 +1,299 @@
+@font-face {
+  font-family: outfit;
+  src: url(/assets/outfit.woff2) format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: number;
+  src: url(/assets/number.woff2) format('woff2');
+  font-weight: 200 700;
+  font-display: swap;
+}
+[data-showcase] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #0d1215;
+  --pad: var(--edge);
+  color: #fbfbfa;
+  touch-action: pan-y pinch-zoom;
+}
+.scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.55s,
+    visibility 0s 0.55s;
+}
+.scene.current {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.55s;
+  z-index: 1;
+}
+.scene > img,
+.scene::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 61% 52%;
+  pointer-events: none;
+}
+.scene::after {
+  content: '';
+  background:
+    linear-gradient(90deg, #080e12d6 0%, #090f1485 32%, transparent 65%),
+    linear-gradient(0deg, #0d1116bf, transparent 25%);
+}
+.scene-copy {
+  margin: 0 var(--pad) 2%;
+  position: relative;
+}
+.scene-copy > strong {
+  font:
+    600 12px/1.2 outfit,
+    sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  letter-spacing: 0.17em;
+}
+.scene-copy > strong:before {
+  content: '';
+  display: inline-block;
+  width: 24px;
+  height: 3px;
+  background: var(--accent);
+}
+.scene-title {
+  display: block;
+  font-weight: 900;
+  margin: 17px 0 21px;
+  line-height: 1.14;
+  letter-spacing: -0.06em;
+  margin-left: -0.036em;
+  text-shadow: 0 4px 28px #0003;
+}
+:lang(en) .scene-title {
+  font-family: outfit, sans-serif;
+  letter-spacing: -0.047em;
+  font-weight: 700;
+  max-width: min(600px, 48vw);
+}
+.scene-copy p {
+  font-weight: 550;
+  line-height: 1.9;
+  font-size: clamp(14px, 1.09vw, 18px);
+  letter-spacing: 0.045em;
+  text-shadow: 0 1px 18px #000b;
+}
+:lang(en) .scene-copy p {
+  letter-spacing: 0.01em;
+}
+.scene-actions {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  margin-top: 32px;
+}
+.scene-actions a,
+.slider-controls,
+.slide-index,
+.slide-arrows,
+.slide-arrows button {
+  display: flex;
+  align-items: center;
+}
+.scene-actions .play-now {
+  background: var(--action);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.035em;
+  gap: 12px;
+  min-height: 54px;
+  padding: 14px 28px;
+  border-radius: 5px;
+  transition:
+    background 0.2s,
+    transform 0.25s;
+  min-width: unset;
+}
+.play-now svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  stroke: none;
+}
+.scene-actions .browse {
+  font-size: 14px;
+  font-weight: 650;
+  gap: 12px;
+  padding: 12px 0;
+}
+.browse svg {
+  width: 18px;
+  height: 18px;
+}
+.slider-controls {
+  position: absolute;
+  z-index: 2;
+  bottom: 5.4%;
+  left: var(--pad);
+  right: var(--pad);
+  gap: 14px;
+  font:
+    500 13px outfit,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.slider-controls button {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+}
+.slide-index {
+  gap: 4px;
+}
+.slide-index button {
+  position: relative;
+  width: 38px;
+  height: 40px;
+}
+.slide-index button:before {
+  content: '';
+  display: block;
+  height: 2px;
+  background: #ffffff52;
+}
+.slide-index button[aria-pressed='true']:before {
+  background: var(--accent);
+}
+.slider-controls .last-no {
+  color: #c7c7c7;
+}
+.slide-arrows {
+  margin-left: auto;
+  gap: 10px;
+}
+.slide-arrows button {
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid #ffffff80;
+  border-radius: 50%;
+  backdrop-filter: blur(8px);
+  background: #15191f52;
+  transition: background 0.24s;
+}
+.slide-arrows svg {
+  width: 18px;
+  height: 18px;
+}
+.slide-arrows .prev svg {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  .slide-arrows button:hover {
+    background: #ffffff38;
+  }
+  .scene-actions .play-now:hover {
+    background: #bd2d17;
+    transform: translateY(-2px);
+  }
+  .scene-actions .browse:hover {
+    color: #ff957e;
+  }
+  .slide-index button:hover:before {
+    background: #fff;
+  }
+}
+@media (max-width: 940px) {
+  .scene > img {
+    object-position: 64% center;
+  }
+  .scene::after {
+    background:
+      linear-gradient(90deg, #0b1118de, #0b111866 45%, transparent 82%),
+      linear-gradient(0deg, #0b1118c9, transparent 30%);
+  }
+}
+@media (max-width: 680px) {
+  .scene > img {
+    height: 73%;
+    object-position: 74% 48%;
+  }
+  .scene {
+    align-items: end;
+  }
+  .scene::after {
+    background: linear-gradient(
+      0deg,
+      #101419 0%,
+      #101419 26%,
+      #101419d9 35%,
+      #09111755 59%,
+      transparent 76%
+    );
+  }
+  .scene-copy {
+    margin-bottom: 86px;
+  }
+  .scene-copy > strong {
+    font-size: 10px;
+    gap: 9px;
+  }
+  .scene-title {
+    margin: 11px 0 13px;
+  }
+  :lang(en) .scene-title {
+    max-width: 100%;
+    font-size: clamp(29px, 8vw, 44px);
+  }
+  .scene-copy p {
+    font-size: 13px;
+    line-height: 1.8;
+    letter-spacing: 0.025em;
+  }
+  .scene-actions {
+    margin-top: 19px;
+    gap: 24px;
+  }
+  .scene-actions .play-now {
+    font-size: 14px;
+    padding: 12px 20px;
+    min-height: 48px;
+  }
+  .scene-actions .browse {
+    font-size: 13px;
+    gap: 8px;
+  }
+  .slide-arrows button {
+    width: 40px;
+    height: 40px;
+  }
+  .slider-controls {
+    bottom: 18px;
+    gap: 11px;
+    font-size: 12px;
+  }
+  .slide-index button {
+    width: 26px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene,
+  .scene.current {
+    transition: none;
+  }
+}

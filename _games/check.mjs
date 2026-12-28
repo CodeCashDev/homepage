@@ -361,3 +361,5 @@ for (const params of [
 console.log(
   'Challenge links, milestones, drag, memory preview and reset passed',
 )
+
+await import('./premiere-test.mjs')
