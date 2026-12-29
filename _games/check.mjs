@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync as read } from 'node:fs'
 import catalog from './catalog.mjs'
+import './check-pages.mjs'
 import { releases, photoGames } from '../games/rules.js'
 const calls = []
 const gradient = () => ({ addColorStop() {} })
@@ -66,7 +67,7 @@ const play = (id, seed = 1) => {
   return { g, r, draw }
 }
 for (const [id] of catalog) {
-  const html = read('games/' + id + '/index.html', 'utf8')
+  const html = read('_games/retired/' + id + '/index.html', 'utf8')
   assert(html.includes('data-game="' + id + '"'))
   for (const [, src] of html.matchAll(/(?:src|href)="(\/games\/[^"#?]*)/g))
     assert(existsSync('.' + src), src)

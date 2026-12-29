@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0c2342" />
+    <title>潮風ホームラン｜スキマプレイ</title>
+    <meta
+      name="description"
+      content="海辺の球場でキツネの打者を育てよう。8人の投手に挑むホームランゲーム。マウスで狙って、クリックでフルスイング！"
+    />
+    <link rel="canonical" href="https://www.codetas.com/games/shiokaze/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="スキマプレイ" />
+    <meta property="og:title" content="潮風ホームラン｜CodeTas" />
+    <meta
+      property="og:description"
+      content="打って、育てて、8人の投手に挑戦！ ホームランを何本打てる？"
+    />
+    <meta property="og:url" content="https://www.codetas.com/games/shiokaze/" />
+    <meta property="og:image" content="https://www.codetas.com/games/social/shiokaze.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoGame",
+        "name": "潮風ホームラン",
+        "description": "キツネの打者を育てて8人の投手に挑むホームランゲーム。",
+        "genre": "スポーツ",
+        "playMode": "SinglePlayer",
+        "url": "https://www.codetas.com/games/shiokaze/",
+        "image": "https://www.codetas.com/games/social/shiokaze.jpg",
+        "gamePlatform": "Web browser",
+        "inLanguage": "ja",
+        "isAccessibleForFree": true
+      }
+    </script>
+    <link rel="icon" href="/games/art/pad.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="i-sound" viewBox="0 0 24 24">
+        <path d="M3 9H7L12 4V20L7 15H3ZM16 8Q20 12 16 16M19 5Q26 12 19 19" />
+      </symbol>
+      <symbol id="i-muted" viewBox="0 0 24 24">
+        <path d="M3 9H7L12 4V20L7 15H3ZM16 9L22 15M22 9L16 15" />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M6 4L20 12L6 20Z" />
+      </symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24">
+        <path stroke-width="5" stroke-linecap="butt" d="M7 4V20M17 4V20" />
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 5H21M3 12H21M3 19H21" /></symbol>
+      <symbol id="i-trophy" viewBox="0 0 24 24">
+        <path
+          d="M6 3H18V10C18 18 6 18 6 10ZM6 5H2Q2 12 7 12M18 5H22Q22 12 17 12M12 16V21M7 21H17"
+        />
+      </symbol>
+      <symbol id="i-help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M9 9A3 3 0 0 1 15 9C15 12 12 11 12 14M12 17V17.1" />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 3V15M6 9L12 15L18 9M3 15V21H21V15" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19" /></symbol>
+      <symbol id="i-power" viewBox="0 0 24 24">
+        <path
+          d="M4 16C2 9 12 8 9 2Q15 3 17 10L20 7C24 21 15 22 12 22C9 22 6 21 4 16Z"
+          fill="currentColor"
+        />
+        <path stroke="#142947" d="M9 18Q8 16 13 11L13 15L16 14Q16 18 13 19" />
+      </symbol>
+      <symbol id="i-meet" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8" />
+        <circle fill="currentColor" cx="12" cy="12" r="2.5" />
+        <path d="M12 1V6M12 18V23M1 12H6M18 12H23" />
+      </symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24">
+        <path d="M1 12Q12 -4 23 12Q12 28 1 12Z" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="12" cy="12" r="1" fill="currentColor" />
+      </symbol>
+      <symbol id="i-retry" viewBox="0 0 24 24">
+        <path d="M4 10A8.5 8.5 0 1 1 5 17M4 4V11H11" />
+      </symbol>
+      <symbol id="i-upgrade" viewBox="0 0 24 24">
+        <path stroke-width="3.5" d="M5 11L12 4L19 11M5 20L12 13L19 20" />
+      </symbol>
+    </svg>
+    <main id="game">
+      <header>
+        <a
+          class="back"
+          href="/games/"
+          aria-label="ゲーム一覧に戻る"
+          title="ゲーム一覧に戻る"
+          ><svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 5L4 12L11 19M4 12H21" /></svg
+        ></a>
+        <h1>
+          <svg class="ball-logo" viewBox="0 0 78 52" aria-hidden="true">
+            <path fill="#ffc634" d="M2 13H53V24H18ZM2 29H56V36H13Z" />
+            <path fill="#ff6337" d="M19 6H56V14H28ZM16 36H56V43H29Z" />
+            <g transform="rotate(32 51 25)" stroke-width="3">
+              <circle cx="51" cy="25" r="22" fill="#fefbe1" stroke="#142744" />
+              <path
+                d="M42 5Q56 25 42 45M60 5Q46 25 60 45M43 14L50 12M45 23H51M44 31L50 33M52 13L59 15M51 23H57M51 33L58 31"
+                stroke="#f24b33"
+                fill="none"
+              />
+            </g>
+          </svg>
+          <span>潮風<b>ホームラン</b></span>
+        </h1>
+        <nav aria-label="ゲームメニュー">
+          <button id="lineup" aria-label="投手一覧">
+            <svg><use href="#i-trophy" /></svg><span>投手一覧</span>
+          </button>
+          <button id="help" aria-label="遊び方">
+            <svg><use href="#i-help" /></svg><span>遊び方</span>
+          </button>
+          <button id="sound" aria-label="効果音" aria-pressed="true">
+            <svg><use href="#i-sound" /></svg>
+          </button>
+          <button id="menu" aria-label="メニュー">
+            <svg><use href="#i-menu" /></svg>
+          </button>
+        </nav>
+      </header>
+      <div id="stadium">
+        <canvas
+          id="field"
+          width="1152"
+          height="648"
+          tabindex="0"
+          aria-label="打席。マウスか矢印キーで狙い、クリックかスペースで振る"
+        ></canvas>
+        <div id="board">
+          <div class="rival">
+            <canvas id="rivalIcon" width="150" height="140"></canvas>
+            <div><small id="stage"></small><strong id="name"></strong></div>
+          </div>
+          <div class="count">
+            <div>
+              <small>本塁打</small><strong id="homers">0</strong><span id="goal"></span>
+            </div>
+            <div>
+              <small id="leftCaption">残り</small><strong id="left"></strong
+              ><span id="unit">球</span>
+            </div>
+            <div id="history" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div id="intro">
+          <p id="mission"></p>
+          <button class="gold" id="play" disabled>
+            <svg><use href="#i-play" /></svg><span>読み込み中…</span>
+          </button>
+          <p class="starter">
+            <span class="mouse">マウスで狙って、クリックで振る</span
+            ><span class="touch">指で狙って、離すとスイング</span>
+          </p>
+        </div>
+        <div id="hint" hidden></div>
+        <section id="results" aria-labelledby="headline" hidden>
+          <div class="summary">
+            <div class="versus" id="versus"></div>
+            <h2 id="headline"></h2>
+            <div id="figures"></div>
+            <p id="bonus" hidden></p>
+            <p id="coach"></p>
+            <div class="actions">
+              <button id="next" class="gold"></button>
+              <button id="retry">
+                <svg><use href="#i-retry" /></svg>再戦
+              </button>
+              <button id="clip">
+                <svg><use href="#i-download" /></svg><span>リプレイ</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <section id="training" aria-label="打者の育成">
+        <div class="wallet">
+          <span>育成ポイント</span>
+          <div><strong id="balance">0</strong> pt</div>
+          <small id="buyHint"></small>
+        </div>
+        <div id="skills"></div>
+      </section>
+      <section id="dugout" aria-label="対戦の進み具合">
+        <button id="road">
+          <span>投手一覧</span><span id="wins"></span><span id="rivals"></span>
+        </button>
+        <div id="thumb">
+          <p>下の枠でも狙えます。指を離すとスイング！</p>
+          <div id="pad" aria-label="スイング用の操作エリア">
+            <i id="landing" hidden></i>
+            <i id="cursor"></i>
+          </div>
+        </div>
+      </section>
+      <aside id="notice" role="status" hidden></aside>
+      <div id="toast" role="status" hidden></div>
+      <div id="announce" aria-live="polite" class="sr"></div>
+      <noscript>遊ぶには JavaScript を有効にしてください。</noscript>
+    </main>
+    <dialog id="popup" aria-labelledby="dialogTitle">
+      <div class="dialogTop">
+        <h2 id="dialogTitle"></h2>
+        <button id="close" aria-label="閉じる">
+          <svg><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <input id="file" type="file" accept=".json,application/json" hidden />
+    <script type="module" src="play.js"></script>
+  </body>
+</html>

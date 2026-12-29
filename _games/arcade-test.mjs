@@ -135,7 +135,7 @@ for (const id of releases) {
     'games/social/' + id + '.jpg',
   ])
     assert(read(src).length > 10000)
-  const html = read('games/' + id + '/index.html', 'utf8')
+  const html = read('_games/retired/' + id + '/index.html', 'utf8')
   assert(html.includes('height="768"') && html.includes('id="restart"'))
 }
 // The first click waits for the final aim. The next jump must fire on

@@ -1,6 +1,6 @@
 @font-face {
   font-family: studio;
-  src: url(/assets/studio.woff2?v=11) format('woff2');
+  src: url(/assets/studio.woff2?v=12) format('woff2');
   font-weight: 100 900;
   font-display: swap;
 }
@@ -265,7 +265,7 @@ footer {
   object-fit: cover;
 }
 .games {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .games a div {
   aspect-ratio: 1.57;

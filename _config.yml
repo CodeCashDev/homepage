@@ -1,0 +1,47 @@
+# Keep the old engine and the local test fixtures out of the Pages build.
+# The active games still use the shared drawing tools, fonts and artwork.
+exclude:
+  - _games
+  - games/engine.js
+  - games/games.js
+  - games/challenge.js
+  - games/classic-keys.js
+  - games/neon.js
+  - games/opening.js
+  - games/paint.js
+  - games/replay.js
+  - games/rules.js
+  - games/yoidama
+  - games/premiere/angles.js
+  - games/premiere/brake-view.js
+  - games/premiere/brake.js
+  - games/premiere/effects.js
+  - games/premiere/guard-view.js
+  - games/premiere/guard.js
+  - games/premiere/haul-view.js
+  - games/premiere/haul.js
+  - games/premiere/keys.js
+  - games/premiere/paint.js
+  - games/premiere/reel.js
+  - games/premiere/view.js
+  - games/shorts/arcade-art.js
+  - games/shorts/daruma-art.js
+  - games/shorts/daruma-view.js
+  - games/shorts/daruma.js
+  - games/shorts/duck-art.js
+  - games/shorts/duck-view.js
+  - games/shorts/duck.js
+  - games/shorts/gummy-art.js
+  - games/shorts/gummy-view.js
+  - games/shorts/gummy.js
+  - games/shorts/neko-art.js
+  - games/shorts/neko-view.js
+  - games/shorts/neko.js
+  - games/shorts/nigaoe-art.js
+  - games/shorts/nigaoe-view.js
+  - games/shorts/nigaoe.js
+  - games/shorts/ojigi-art.js
+  - games/shorts/ojigi-view.js
+  - games/shorts/ojigi.js
+  - games/shorts/pointer.js
+  - games/shorts/prints.js

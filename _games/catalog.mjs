@@ -1,3 +1,4 @@
+// The original engine catalog is retained for private regression tests.
 // URL, title, genre, pitch, rules, score unit
 export default [
   [
@@ -227,4 +228,17 @@ export const standalone = [
     '最初の返事に手札の言葉を1つ以上入れよう。追及には自由に答えてOK。',
     '回',
   ],
+]
+
+// Only these games are linked by the public lobby and sitemap.
+export const published = [
+  [
+    'shiokaze',
+    '潮風ホームラン',
+    '野球・育成',
+    '空振りしても強くなる。8人の投手を打ち崩そう！',
+    'バットの芯を合わせて、クリックでスイング。',
+    'm',
+  ],
+  ...standalone,
 ]

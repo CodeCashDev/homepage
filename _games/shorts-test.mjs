@@ -172,7 +172,7 @@ for (const id of releases) {
   const daily = { ...run.record(), day }
   assert(verified(id, daily, day))
   assert(!verified(id, daily, '2026-12-30'))
-  const html = readFileSync('games/' + id + '/index.html', 'utf8')
+  const html = readFileSync('_games/retired/' + id + '/index.html', 'utf8')
   for (const file of [
     'games/shorts/' + id + '.webp',
     'games/shorts/' + id + '-wide.webp',
