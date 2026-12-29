@@ -1,4 +1,4 @@
-import { icon } from './lobby.mjs'
+import { icon } from './retired-lobby.mjs'
 
 export const firstMove = {
   duck: '浮き輪を狙って発射！ 飛んでいる間にもう一度押すとジャンプ。',

@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { resolve, relative } from 'node:path'
+import retired, { published } from './catalog.mjs'
+const read = (path) => readFileSync(path, 'utf8')
+const site = 'https://www.codetas.com'
+const home = read('index.html')
+const listing = read('games/index.html')
+const map = read('sitemap.xml')
+const exclusions = read('_config.yml')
+  .split('\n')
+  .filter((s) => s.startsWith('  - '))
+  .map((s) => s.slice(4))
+const excluded = (file) =>
+  exclusions.some((prefix) => file === prefix || file.startsWith(prefix + '/'))
+const games = published.map(([id]) => id)
+const docs = ['about', 'partners', 'privacy', 'terms']
+assert.deepEqual(games, ['shiokaze', 'iiwake'])
+assert.ok(excluded('_games/retired/index.html'))
+assert.ok(excluded('games/engine.js'))
+const pages = readdirSync('games').filter((id) => existsSync('games/' + id + '/index.html'))
+assert.deepEqual(pages.sort(), [...games, ...docs].sort())
+assert.deepEqual(
+  [...listing.matchAll(/<article data-id="([^"]+)"/g)].map((m) => m[1]),
+  games,
+)
+assert.deepEqual(
+  [...map.matchAll(/<loc>https:\/\/www\.codetas\.com\/games\/([^<]*)<\/loc>/g)]
+    .map((m) => m[1])
+    .sort(),
+  ['', ...[...games, ...docs].map((s) => s + '/')].sort(),
+)
+assert.ok(home.includes('全' + games.length + '作品'))
+assert.equal((home.match(/class="play-now"/g) || []).length, games.length)
+const files = [
+  'index.html',
+  '404.html',
+  'games/index.html',
+  ...pages.map((id) => 'games/' + id + '/index.html'),
+]
+for (const [id, title] of published) {
+  for (const body of [listing, home]) {
+    assert.ok(body.includes('href="/games/' + id + '/"'))
+    assert.ok(body.includes(title))
+  }
+  const page = read('games/' + id + '/index.html')
+  assert.ok(page.includes('rel="canonical" href="' + site + '/games/' + id + '/"'))
+  assert.ok(page.includes('games/social/' + id + '.jpg'))
+}
+for (const id of ['archive', ...retired.map((g) => g[0])]) {
+  assert.ok(!existsSync('games/' + id + '/index.html'))
+  assert.ok(existsSync('_games/retired/' + id + '/index.html'))
+  for (const file of files)
+    assert.ok(!read(file).includes('/games/' + id + '/'), file + ' -> ' + id)
+}
+for (const file of files) {
+  const html = read(file)
+  for (const [, src] of html.matchAll(/(?:href|src|srcset)="([^"]+)"/g)) {
+    const url = new URL(src, site + '/' + file)
+    if (url.origin !== site) continue
+    const path = relative(
+      '.',
+      resolve('.' + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : '')),
+    )
+    assert.ok(!excluded(path) && existsSync(path), file + ' -> ' + path)
+  }
+  for (const [, path] of html.matchAll(
+    /property="og:image" content="https:\/\/www\.codetas\.com\/([^"?]+)/g,
+  )) {
+    assert.ok(!excluded(path) && existsSync(path), file + ' -> ' + path)
+  }
+}
+console.log(
+  'Two game pages, homepage, canonical URLs, local assets, metadata and retired routes passed',
+)

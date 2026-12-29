@@ -1,189 +1,198 @@
-// Run from the temporary Playwright directory used for capture.mjs.
-// Serve only checked-in files and stub the analytics library. No live requests.
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
-import { createRequire } from 'node:module'
-import { fileURLToPath } from 'node:url'
+import { existsSync } from 'node:fs'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
-import catalog from './catalog.mjs'
-import { checkArcade } from './arcade-browser.mjs'
-import { checkShorts } from './shorts-browser.mjs'
-
+import { createRequire } from 'node:module'
+import { published } from './catalog.mjs'
+import { battingTest, touchTest } from './shiokaze/browser.mjs'
 const root = fileURLToPath(new URL('../', import.meta.url))
+const engines = process.argv.slice(2)
 const playwright = createRequire(resolve('package.json'))('playwright')
 const host = 'https://www.codetas.com'
-const engines = process.argv.slice(2)
+const line = published.map(([id]) => id)
 for (const name of engines.length ? engines : ['chromium']) {
-  const browser = await playwright[name].launch()
+  const browser = await playwright[name].launch({ timeout: 120000 })
   try {
-    const page = await browser.newPage({
-      viewport: { width: 375, height: 812 },
-      locale: 'ja-JP',
-      isMobile: true,
-      hasTouch: true,
-      serviceWorkers: 'block',
-    })
-    const errors = [],
-      outside = []
-    page.on('pageerror', (e) => errors.push(e.message))
-    page.setDefaultTimeout(10000)
-    page.setDefaultNavigationTimeout(30000)
-    const serve = (route) => {
-      const url = new URL(route.request().url())
-      if (url.origin !== host) {
-        outside.push(url.hostname)
-        return route.fulfill({ contentType: 'application/javascript', body: '' })
-      }
-      const file =
-        url.pathname.slice(1) + (url.pathname.endsWith('/') ? 'index.html' : '')
-      return route.fulfill({ path: root + file })
-    }
-    await page.route('**/*', serve)
-    const el = (s) => page.locator(s)
-    const text = (s) => el(s).textContent()
-    const score = async () => Number((await text('#score')).replace(/\D/g, ''))
-    async function open(id, query = '') {
-      await page.goto(host + '/games/' + id + '/' + query)
-      await page.waitForFunction(() => !document.querySelector('#start').disabled)
-      assert.equal(await el('details.keys').count(), 1, id)
-      assert.equal(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-        375,
-        id,
-      )
-      // Control the simulation clock without synthesizing DOM input events.
-      await page.evaluate(() => {
-        window.now = performance.now()
-        performance.now = () => window.now
+    async function check(label, viewport, hasTouch, test) {
+      const page = await browser.newPage({
+        viewport,
+        locale: 'ja-JP',
+        hasTouch,
+        isMobile: hasTouch,
+        acceptDownloads: true,
+        serviceWorkers: 'block',
       })
-      if (await el('#start').isVisible()) await el('#start').tap()
-      await el('#machine[data-state=playing]').waitFor()
-    }
-    const tick = (frames) =>
-      page.evaluate(async (frames) => {
-        while (frames > 0) {
-          const count = Math.min(84, frames)
-          window.now += (count * 1000) / 120
-          frames -= count
-          await new Promise((resolve) => requestAnimationFrame(() => resolve()))
+      const errors = [],
+        external = []
+      page.setDefaultTimeout(45000)
+      page.setDefaultNavigationTimeout(90000)
+      page.on('pageerror', (error) => {
+        errors.push(error.message)
+        console.error(error.message)
+      })
+      await page.route('**/*', (route) => {
+        const u = new URL(route.request().url())
+        if (
+          u.protocol === 'file:' &&
+          process.env.OFFLINE_FILE &&
+          u.href === pathToFileURL(resolve(process.env.OFFLINE_FILE)).href
+        )
+          return route.continue()
+        if (u.origin !== host) {
+          external.push(u.hostname)
+          return route.fulfill({ body: '', contentType: 'application/javascript' })
         }
-        await new Promise((resolve) => requestAnimationFrame(() => resolve()))
-      }, frames)
-    const observed = () =>
-      page.evaluate(() =>
-        (window.dataLayer || [])
-          .filter((e) => e[1] === 'game_first_action')
-          .map((e) => e[2]),
-      )
-    const inside = (selector) =>
-      page.waitForFunction((selector) => {
-        const rect = document.querySelector(selector).getBoundingClientRect()
-        return rect.height > 0 && rect.top >= 0 && rect.bottom <= innerHeight
-      }, selector)
-    for (const [id] of catalog) {
-      await open(id)
-      await inside('.stage > canvas')
-      if (['pudding', 'neon', 'popcorn', 'taiyaki'].includes(id)) {
-        await tick(1200)
-        assert.equal(await el('#machine').getAttribute('data-state'), 'playing')
+        const filename = resolve(
+          root,
+          u.pathname.slice(1) + (u.pathname.endsWith('/') ? 'index.html' : ''),
+        )
+        if (!filename.startsWith(root) || !existsSync(filename)) {
+          errors.push('Missing ' + u.pathname)
+          return route.fulfill({ status: 404, body: '' })
+        }
+        return route.fulfill({ path: filename })
+      })
+      const snap = async (label) => {
+        if (process.env.SCREEN_DIR) {
+          await page.evaluate(() => document.fonts.ready)
+          await page.screenshot({
+            path: resolve(process.env.SCREEN_DIR, name + '-' + label + '.png'),
+            animations: 'disabled',
+          })
+        }
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - innerWidth,
+        )
+        assert.ok(overflow <= 1, label + ' overflows by ' + overflow)
       }
-      if (id === 'haul') {
-        await el('.stage > canvas').tap()
-        await tick(180)
-        assert.equal(await score(), 1)
+      try {
+        await test({
+          page,
+          snap,
+          url: process.env.OFFLINE_FILE
+            ? pathToFileURL(resolve(process.env.OFFLINE_FILE)).href
+            : host + '/games/shiokaze/',
+          full: name === 'chromium',
+          external,
+        })
+        assert.deepEqual(errors, [])
+        if (label !== 'lobby') assert.deepEqual(external, [])
+        console.log(name, label, 'passed')
+      } catch (e) {
+        if (process.env.SCREEN_DIR)
+          await page.screenshot({
+            path: resolve(process.env.SCREEN_DIR, name + '-' + label + '-failure.png'),
+          })
+        console.error(
+          name,
+          label,
+          await page
+            .locator('body')
+            .innerText()
+            .catch(() => ''),
+          errors,
+        )
+        throw e
+      } finally {
+        await page.close()
       }
-      if (id === 'guard') {
-        await el('.stage > canvas').tap()
-        await tick(700)
-        assert.equal(await score(), 0)
-        await page.keyboard.press('ArrowUp')
-        await tick(130)
-        assert.equal(await score(), 1)
-      }
-      if (id === 'yoidama') {
-        await page.setViewportSize({ width: 812, height: 375 })
-        await inside('.stage > canvas')
-        await el('#pause').tap()
-        await page.setViewportSize({ width: 375, height: 812 })
-        await inside('#resume')
-        await page.keyboard.press('Enter')
-        await el('#machine[data-state=playing]').waitFor()
-      }
-      assert.deepEqual(await observed(), [])
     }
-    await checkShorts({ page, host, name, open, tick, inside })
-    await checkArcade({ browser, host, name, route: serve })
-    assert.deepEqual(outside, [])
-    // A challenge with fixed station times. Restart after an early run to
-    // check the old record, live lead, new personal best and X draft.
-    const challenge = '?seed=31&goal=2500&r=7'
-    await page.evaluate(() =>
-      localStorage.setItem('oyatsu.stats', JSON.stringify('yes')),
-    )
-    await open('brake', challenge)
-    await tick(160)
-    await el('#pause').tap()
-    await tick(900)
-    await el('#resume').tap()
-    await tick(144)
-    await el('.stage > canvas').tap()
-    await tick(30)
-    assert.deepEqual(await observed(), [])
-    const station = async (frames) => {
-      await page.keyboard.down('Space')
-      await tick(frames)
-      await page.keyboard.up('Space')
-      await tick(210)
+    const desktop = { width: 1366, height: 768 }
+    const mobile = { width: 390, height: 844 }
+    if (!process.env.OFFLINE_FILE && !process.env.BATTING_ONLY)
+      await check('lobby', desktop, false, async ({ page, snap, external }) => {
+        const el = (s) => page.locator(s)
+        const click = (s) => el(s).click()
+        const go = (path) => page.goto(host + path)
+        const cards = () =>
+          el('.lineup article:visible').evaluateAll((els) => els.map((e) => e.dataset.id))
+        await go('/games/')
+        assert.deepEqual(await cards(), line)
+        await snap('catalog')
+        await click('[data-id="iiwake"] .like')
+        await click('nav a[href$="#likes"]')
+        await el('#list h2').filter({ hasText: 'お気に入り' }).waitFor()
+        assert.deepEqual(await cards(), ['iiwake'])
+        await click('nav a[href$="#records"]')
+        await el('#list h2').filter({ hasText: '自己ベスト' }).waitFor()
+        assert.deepEqual(await cards(), [])
+        await click('#all')
+        await el('#list h2').filter({ hasText: 'ゲーム一覧' }).waitFor()
+        await click('.daily')
+        await el('.dailyStats').waitFor()
+        await click('[data-party=home]')
+        await click('[data-party=solo]')
+        await el('.tray').waitFor()
+        await snap('iiwake-solo')
+        await click('[data-party=home]')
+        await snap('iiwake')
+        await click('.portalBack')
+        assert.equal(page.url(), host + '/games/')
+        await click('[data-id=shiokaze] .play')
+        await el('#play').waitFor()
+        await click('.back')
+        assert.equal(page.url(), host + '/games/')
+        for (const item of ['privacy', 'terms', 'about', 'partners']) {
+          await go('/games/' + item + '/')
+          await el('.info h1').waitFor()
+          assert.equal(await el('a[href*="/archive/"]').count(), 0)
+        }
+        await go('/games/')
+        for (const [w, h] of [
+          [320, 568],
+          [390, 844],
+          [740, 840],
+          [1000, 768],
+        ]) {
+          await page.setViewportSize({ width: w, height: h })
+          await page.waitForFunction(() =>
+            [...document.images].every((a) => a.naturalWidth > 0),
+          )
+          await snap('catalog-' + w)
+        }
+        assert.deepEqual(external, [])
+        await click('#settings')
+        await click('#prefs [value=yes]')
+        await click('#sound')
+        await page.waitForFunction(() => window.dataLayer?.length >= 2)
+        await click('[data-id=iiwake] .box-link')
+        await el('.front').waitFor()
+        await click('.portalBack')
+        await el('#sound[aria-pressed="true"]').waitFor()
+        await el('[data-id="iiwake"] .like[aria-pressed="true"]').waitFor()
+        await click('#settings')
+        await click('#prefs [value=no]')
+        await page.waitForFunction(() => document.querySelector('#prefs').open === false)
+        assert.ok(
+          external.length && external.every((h) => h === 'www.googletagmanager.com'),
+        )
+        await page.setViewportSize(desktop)
+        await go('/')
+        await page.waitForFunction(() =>
+          [...document.querySelectorAll('.scene img')].every((img) => img.naturalWidth > 0),
+        )
+        await snap('studio')
+        await click('.next')
+        await snap('studio-second')
+        assert.equal(
+          await el('.scene.current .play-now').getAttribute('href'),
+          '/games/iiwake/',
+        )
+        await click('[data-lang=en]')
+        assert.equal(await el('html').getAttribute('lang'), 'en')
+        await snap('studio-en')
+        await click('[data-lang=ja]')
+        await page.setViewportSize(mobile)
+        await click('.prev')
+        await snap('studio-phone')
+        await click('.scene.current .play-now')
+        await el('#play').waitFor()
+        assert.equal(page.url(), host + '/games/shiokaze/')
+      })
+    if (!process.env.LOBBY_ONLY) {
+      if (!process.env.TOUCH_ONLY) await check('batting', desktop, false, battingTest)
+      await check('touch', mobile, true, touchTest)
     }
-    const targets = [257, 196, 164]
-    for (const t of targets) await station(t - 86)
-    await el('#result').waitFor()
-    const first = await score()
-    assert(first > 0 && first < 1000)
-    assert.equal(await text('#high'), await text('#total'))
-    assert.deepEqual(await observed(), [
-      { game_id: 'brake', via_challenge: 'yes', mode: 'duel', wait_band: '2_to_5s' },
-    ])
-    await el('#result .retry').tap()
-    assert.equal(await text('#personal'), first + '点')
-    await station(targets[0])
-    assert.equal(await text('.hud div:first-child span'), 'ベスト超え！')
-    await station(targets[1])
-    await station(targets[2])
-    await el('#result').waitFor()
-    assert.equal(await text('#total'), '3,000点')
-    assert.equal(await text('#high'), '3,000点')
-    assert.match(await text('#record'), /挑戦ベスト更新/)
-    assert.equal(
-      await el('#result .retry').evaluate((b) => b === document.activeElement),
-      true,
-    )
-    const draft = new URL(await el('#share').getAttribute('href'))
-    assert.equal(draft.hostname, 'x.com')
-    assert.match(draft.searchParams.get('hashtags'), /スキマプレイ/)
-    const invite = new URL(draft.searchParams.get('url'))
-    assert.equal(invite.searchParams.get('goal'), '3000')
-    assert.equal(invite.searchParams.get('seed'), '31')
-    assert.equal(invite.searchParams.get('r'), '7')
-    const [download] = await Promise.all([
-      page.waitForEvent('download'),
-      el('#picture').tap(),
-    ])
-    const png = await readFile(await download.path())
-    assert.equal(png.toString('ascii', 1, 4), 'PNG')
-    assert.equal(png.readUInt32BE(16), 1200)
-    assert.equal(png.readUInt32BE(20), 675)
-    assert.deepEqual(
-      (await observed()).map((e) => e.wait_band),
-      ['2_to_5s', 'under_2s'],
-    )
-    assert.deepEqual(outside, ['www.googletagmanager.com'])
-    assert.deepEqual(errors, [])
-    console.log(
-      name,
-      catalog.length,
-      'games, orientation, first action, consent, retry, challenge and result image passed',
-    )
   } finally {
     await browser.close()
   }

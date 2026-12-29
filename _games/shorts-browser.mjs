@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { releases, photoGames } from '../games/rules.js'
-import { archive } from './lobby.mjs'
+import { archive } from './retired-lobby.mjs'
 
 // Run in the site's isolated test context before analytics opt-in.
 export async function checkShorts({ page, host, name, open, tick, inside }) {
@@ -73,7 +73,7 @@ export async function checkShorts({ page, host, name, open, tick, inside }) {
   assert.equal(await el('article:visible').count(), 1)
   await go('iiwake/')
   await el('.portalBack').tap()
-  await page.waitForURL('**/games/archive/')
+  await page.waitForURL('**/games/')
   const solved = []
   for (const id of photoGames) {
     await open(id)

@@ -9,7 +9,7 @@ const partyUI=(()=>{
  function home(){
   stop();route('#home');
   root.innerHTML=`<div class="front"><div class="cover">
-    <div class="tools"><a class="portalBack" href="/games/archive/"><img src="/games/art/pad.svg" width="25" height="25" alt="">アーカイブ</a>${btn('help',icon('help'),'','aria-label="遊び方"')}${btn('menu',icon('gear',19)+'設定','homeSettings','aria-label="設定"')}</div>
+    <div class="tools"><a class="portalBack" href="/games/"><img src="/games/art/pad.svg" width="25" height="25" alt="">ゲーム一覧</a>${btn('help',icon('help'),'','aria-label="遊び方"')}${btn('menu',icon('gear',19)+'設定','homeSettings','aria-label="設定"')}</div>
     <div class="ribbon">そのピンチ、どう切り抜ける？</div>
     <h1>${gameLogo}</h1>
     <svg class="cast" viewBox="0 0 420 205" aria-hidden="true">
