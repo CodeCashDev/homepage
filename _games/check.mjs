@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync as read } from 'node:fs'
 import catalog from './catalog.mjs'
+import { releases } from '../games/rules.js'
 const calls = []
 const gradient = () => ({ addColorStop() {} })
 const ctx = new Proxy(
@@ -14,7 +15,22 @@ assert.deepEqual(
   Object.keys(games),
   catalog.map((a) => a[0]),
 )
+// Exercise the vector views with the same headless canvas stub as the
+// older games. The browser suite separately exercises native Path2D.
+globalThis.Path2D = class {
+  arc() {}
+  closePath() {}
+  ellipse() {}
+  lineTo() {}
+  moveTo() {}
+  rect() {}
+  roundRect() {}
+}
 const renderers = {}
+for (const id of releases) {
+  const { createView } = await import('../games/shorts/' + id + '-view.js')
+  renderers[id] = createView(ctx, false).render
+}
 for (const id of ['brake', 'haul', 'guard']) {
   const { createView } = await import('../games/premiere/' + id + '-view.js')
   renderers[id] = createView(ctx, false, { items: {} }).render
@@ -347,3 +363,5 @@ for (const params of [
 console.log('Challenge links, milestones, drag, memory preview and reset passed')
 
 await import('./premiere-test.mjs')
+
+await import('./shorts-test.mjs')

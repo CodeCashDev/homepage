@@ -1,0 +1,329 @@
+/* The three cabinets share the control layout. The art stays inside the
+   360 × 540 playfield, including during landscape and keyboard play. */
+[data-game='neko'] {
+  --paper: #ffdf58;
+}
+[data-game='ojigi'] {
+  --paper: #9fcaff;
+}
+[data-game='nigaoe'] {
+  --paper: #79dbbd;
+}
+.short #machine {
+  --fg: #201e22;
+  --best: #a23721;
+  --line: #dcd8ca;
+  --panel: #fffcf4;
+  color-scheme: light;
+  border-radius: 15px;
+  border: 2.5px solid var(--fg);
+  box-shadow: 3px 5px var(--fg);
+}
+.short .hud {
+  border-bottom: 2px solid var(--fg);
+}
+.short .hud div span {
+  color: #615e56;
+}
+.short .hud .pb {
+  border-color: #ccc3b4;
+}
+.short .hud .pb span,
+.short .pb {
+  color: var(--best);
+}
+.short .hud .ahead,
+.short .new {
+  color: #127550;
+}
+.short #pause,
+.short #chime,
+.short #machine .sub {
+  background: white;
+  color: var(--fg);
+  border: 2px solid;
+  border-radius: 30px;
+}
+.short #pause:enabled:hover,
+.short #chime:hover,
+.short #machine .sub:hover {
+  background: var(--paper);
+}
+.short #duel {
+  background: var(--paper);
+  color: var(--fg);
+  border-radius: 12px 12px 0 0;
+  font-weight: 800;
+  border-bottom: 2px solid;
+}
+.short .stage > canvas {
+  /* A native tap flash across the playfield conceals the face being placed. */
+  -webkit-tap-highlight-color: transparent;
+}
+.short .stage {
+  border-radius: 0 0 12px 12px;
+  background: var(--bg);
+}
+.short #intro {
+  background: var(--panel);
+}
+.short #intro::before {
+  top: 62cqw;
+  height: 2px;
+  background: var(--fg);
+}
+.short .introCopy h2,
+.short .guide .guideTitle {
+  font-family: dela, jp, sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.05em;
+}
+.short .introCopy h2 {
+  font-size: 7.7cqw;
+}
+.short .introCopy p {
+  margin: 4cqw 0 7cqw;
+  color: #413c35;
+  line-height: 1.7;
+  font-size: 4.2cqw;
+  text-wrap: pretty;
+}
+.short #machine .primary {
+  background: #201e22;
+  border-radius: 99px;
+}
+.short #machine .primary:hover {
+  background: #be331d;
+}
+.short .guide .guideTitle {
+  font-size: clamp(27px, 2.75vw, 38px);
+}
+.short .guide .steps {
+  font-weight: 530;
+}
+.short .guide small {
+  color: var(--fg);
+}
+.short .guide .steps li {
+  padding-left: 44px;
+}
+.short .guide .steps li::before {
+  width: 31px;
+  height: 31px;
+  vertical-align: middle;
+  text-align: center;
+  padding-top: 1px;
+  border-radius: 50%;
+  font: 800 14px/29px outfit;
+  background: var(--fg);
+  color: var(--bg);
+}
+.short .guide > p {
+  font-size: 17px;
+  line-height: 1.8;
+  font-weight: 700;
+}
+.short .related {
+  margin-top: 64px;
+}
+.short .grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 680px;
+}
+.short #machine[data-state='intro'] .hud {
+  display: none;
+}
+.short #machine:is([data-state='result'], [data-state='intro']) .stage {
+  border-radius: 12px;
+}
+.short #machine[data-state='result'] .stage {
+  /* The result may grow to accommodate a copied link or enlarged text. */
+  aspect-ratio: auto;
+}
+.short #machine[data-state='result'] .stage > canvas {
+  display: none;
+}
+.short #result {
+  gap: 2cqw;
+  padding: 4cqw 5cqw 2.5cqw;
+  position: relative;
+  text-align: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.short #message {
+  font-size: 5.8cqw;
+  line-height: 1.42;
+  text-wrap: balance;
+}
+.print {
+  display: block;
+  position: relative;
+  width: 100%;
+  border: 2px solid;
+  border-radius: 7px;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.print canvas {
+  width: 100%;
+  height: auto;
+}
+.print .icon-zoom {
+  position: absolute;
+  right: 1%;
+  bottom: 2%;
+  width: 6.6cqw;
+  height: 6.6cqw;
+  border-radius: 50%;
+  padding: 1.4cqw;
+  color: white;
+  background: #211f26e6;
+}
+#received {
+  width: 90%;
+  position: absolute;
+  top: 4cqw;
+  left: 5%;
+}
+.short #machine #intro:has(#received:not([hidden])) {
+  padding-top: 68cqw;
+}
+.short #intro:has(#received:not([hidden]))::before {
+  display: none;
+}
+#artwork {
+  width: min(96vw, 1050px);
+  max-width: 100%;
+  max-height: 100svh;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+#artwork form {
+  display: flex;
+  justify-content: end;
+  margin-bottom: 6px;
+}
+#artwork button {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: white;
+  color: #211f26;
+  display: grid;
+  place-items: center;
+}
+#artwork img {
+  object-fit: contain;
+  width: 100%;
+  max-height: calc(98svh - 56px);
+  height: auto;
+}
+.totals {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: clamp(12px, 3.7cqw, 16px);
+  line-height: 1.2;
+  text-align: left;
+}
+.totals b {
+  font:
+    400 7cqw/1.35 dela,
+    jp;
+}
+.totals strong {
+  margin-left: 4px;
+  font-size: 4.5cqw;
+}
+.short .rank {
+  justify-content: space-between;
+  font-size: clamp(11px, 3.25cqw, 14px);
+  font-weight: 700;
+}
+.short #badge {
+  color: #9f391e;
+}
+.rematch,
+.short #tools .row {
+  gap: 2.5cqw;
+}
+.rematch {
+  margin-top: 1.3cqw;
+}
+.rematch button {
+  flex: 1;
+}
+.short #tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.2cqw;
+}
+.short #tools button,
+.short #tools a,
+.short .next {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #302d2d;
+  font-size: clamp(12px, 3.65cqw, 16px);
+  font-weight: 680;
+  text-decoration: none;
+  white-space: nowrap;
+  line-height: 1.3;
+  min-height: 39px;
+}
+.short #tools .i {
+  width: 16px;
+  margin-right: 5px;
+}
+.short #tools button:is(#copy, #nativeShare) {
+  padding: 8px 12px;
+  border: 2px solid;
+  border-radius: 24px;
+  font-size: clamp(12px, 3.98cqw, 16px);
+  background: var(--paper);
+  min-height: clamp(41px, 12cqw, 54px);
+}
+.short #copy {
+  flex: 1;
+}
+.short #nativeShare {
+  flex: 0.6;
+}
+.short #tools .links {
+  justify-content: space-between;
+  padding-inline: 1.3cqw;
+  border-bottom: 1px solid var(--line);
+}
+.short #manual {
+  background: white;
+}
+.short .next {
+  padding: 0;
+  font-size: clamp(12px, 3.48cqw, 16px);
+}
+.short .next:hover,
+.short #tools button:hover,
+.short #tools a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .short.playing .hud {
+    border: none;
+    border-right: 2px solid var(--fg);
+  }
+  .short.playing #machine {
+    box-shadow: none;
+  }
+}
+@media (max-width: 359px) {
+  .short #tools .i {
+    display: none;
+  }
+  .short #tools button:is(#copy, #nativeShare) {
+    padding-inline: 5px;
+  }
+}

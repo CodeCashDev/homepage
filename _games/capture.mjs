@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import catalog from './catalog.mjs'
 import { previews } from './social.mjs'
+import { isShort } from '../games/rules.js'
 const require = createRequire(resolve('package.json'))
 const { chromium } = require('playwright')
 const sharp = require('sharp')
@@ -299,7 +300,7 @@ try {
     }
   }, scale)
   for (const [id] of catalog) {
-    if (selected.length && !selected.includes(id)) continue
+    if (isShort(id) || (selected.length && !selected.includes(id))) continue
     const { cover, hero } = await page.evaluate((id) => window.capture(id), id)
     await sharp(Buffer.from(cover, 'base64'))
       .resize(800, 500)

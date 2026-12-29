@@ -6,6 +6,7 @@ import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import catalog from './catalog.mjs'
+import { checkShorts } from './shorts-browser.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const playwright = createRequire(resolve('package.json'))('playwright')
@@ -107,6 +108,7 @@ for (const name of engines.length ? engines : ['chromium']) {
       }
       assert.deepEqual(await observed(), [])
     }
+    await checkShorts({ page, host, name, open, tick, inside })
     assert.deepEqual(outside, [])
     // A challenge with fixed station times. Restart after an early run to
     // check the old record, live lead, new personal best and X draft.

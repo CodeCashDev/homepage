@@ -1,6 +1,6 @@
 @font-face {
   font-family: studio;
-  src: url(/assets/studio.woff2?v=7) format('woff2');
+  src: url(/assets/studio.woff2?v=10) format('woff2');
   font-weight: 100 900;
   font-display: swap;
 }
@@ -202,7 +202,12 @@ footer {
   height: clamp(520px, 41.5vw, 780px);
 }
 .scene-title {
-  font-size: clamp(58px, 6.2vw, 100px);
+  font-size: clamp(48px, 5vw, 86px);
+}
+.scene-title:lang(ja) {
+  font-family: dela, studio, sans-serif;
+  font-weight: 400;
+  letter-spacing: -.045em;
 }
 .block {
   padding-block: clamp(64px, 6.3vw, 112px);
@@ -258,6 +263,9 @@ footer {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+.games {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .games a div {
   aspect-ratio: 1.57;
@@ -597,9 +605,8 @@ footer small {
     height: 490px;
   }
   .scene-title {
-    font-size: 6.7vw;
+    font-size: 5.45vw;
   }
-  .games,
   .steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 27px 20px;
@@ -657,7 +664,7 @@ footer small {
     background: #101419;
   }
   .scene-title {
-    font-size: clamp(37px, 10.6vw, 64px);
+    font-size: clamp(31px, 9.2vw, 56px);
   }
   .scene-copy {
     margin-bottom: 84px;
@@ -688,11 +695,18 @@ footer small {
     height: 16px;
   }
   .games {
-    gap: 19px 12px;
+    grid-template-columns: 100%;
+    gap: 14px;
+  }
+  .games a {
+    display: grid;
+    grid-template-columns: 38% minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
   }
   .games h3 {
-    font-size: 14px;
-    margin-top: 8px;
+    font-size: 15px;
+    margin-top: 0;
   }
   .games h3 svg {
     width: 14px;

@@ -42,6 +42,28 @@ export function synthesizer(ctx, output) {
     const tone = (...args) => source(false, ...args)
     const noise = (...args) => source(true, ...args)
     switch (event) {
+      case 'shutter':
+      case 'flash':
+        noise(4300, 590, 0.088, 0.9)
+        tone(185, 50, 0.083, 0.53)
+        noise(1310, 2800, 0.096, 0.77, 0.084)
+        if (event === 'shutter') tone(340, 188, 0.26, 0.16, 0.14, 'triangle')
+        break
+      case 'toy':
+        noise(5700, 1780, 0.22, 0.4)
+        tone(390, 1480, 0.135, 0.28)
+        break
+      case 'stamp':
+      case 'tap':
+        tone(event === 'tap' ? 369 : 145, 56, 0.112, 0.67)
+        noise(1900, 650, 0.072, 0.54)
+        break
+      case 'paper':
+      case 'whoosh':
+        noise(680, 5700, 0.17, 0.55)
+        noise(4400, 230, 0.29, 0.62, 0.078)
+        if (event === 'whoosh') tone(210, 1660, 0.31, 0.22)
+        break
       case 'tick':
         noise(2458, 1740, 0.05, 0.53)
         tone(540, 230, 0.065, 0.37)

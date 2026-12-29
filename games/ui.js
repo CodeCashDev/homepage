@@ -1,4 +1,4 @@
-import { recordKey } from './rules.js?v=8'
+import { recordKey } from './rules.js?v=10'
 const $ = (s) => document.querySelector(s)
 export const get = (k, d = null) => {
   try {
@@ -15,7 +15,8 @@ export const set = (k, v) => {
     return false
   }
 }
-export const today = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10)
+export const today = () =>
+  new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10)
 const prod = location.hostname === 'www.codetas.com'
 const analytics = 'G-29S2N31R45'
 function enable() {
@@ -26,6 +27,8 @@ function enable() {
   }
   gtag('js', new Date())
   gtag('config', analytics, {
+    // A shared print is for the recipient, not part of the page address for analytics.
+    page_location: location.href.split('#')[0],
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
   })
@@ -80,6 +83,9 @@ speaker.onclick = () => {
   beep()
 }
 const cards = [...document.querySelectorAll('article')]
+const list = $('#list')
+const archive = list?.dataset.page === 'archive'
+let group = ''
 const likes = () => location.hash === '#likes',
   records = () => location.hash === '#records'
 // Only players with a local record need the simulation on the gallery page.
@@ -87,7 +93,7 @@ let verifier, loading
 function bestFor(id, record, day) {
   if (!record) return
   if (verifier) return verifier(id, record, day)
-  loading ??= import('./replay.js?v=8')
+  loading ??= import('./replay.js?v=10')
     .then((mod) => {
       verifier = mod.savedScore
       render()
@@ -123,30 +129,50 @@ function render() {
     if (day) badges.push('日替わり ' + day.value.toLocaleString('ja-JP') + unit)
     pb.hidden = !badges.length
     pb.textContent = badges.join('　')
-    if (!$('#list')) continue
-    card.hidden = (likes() && !get('like.' + id)) || (records() && !badges.length)
+    if (!archive) continue
+    card.hidden = likes()
+      ? !get('like.' + id)
+      : records()
+        ? !badges.length
+        : card.hasAttribute('data-current') ||
+          (!!group && group !== card.dataset.group)
     if (!card.hidden) count++
   }
-  if (!$('#list')) return
+  if (!list) return
   const filter = likes() || records()
-  $('.hero').hidden = filter
-  $('#list').classList.toggle('filtered', filter)
-  const active = filter ? location.hash : '#list'
+  if (filter && !archive) {
+    // Keep bookmarked filters from the previous catalog working.
+    location.replace('/games/archive/' + location.hash)
+    return
+  }
   for (const link of document.querySelectorAll('nav a')) {
-    if (link.hash === active) link.setAttribute('aria-current', 'page')
+    const active = filter
+      ? link.hash === location.hash
+      : !link.hash && link.pathname === location.pathname
+    if (active) link.setAttribute('aria-current', 'page')
     else link.removeAttribute('aria-current')
   }
-  $('#list h2 span').textContent = likes()
+  if (!archive) return
+  $('.groups').hidden = filter
+  $('.listHead .daily').hidden = filter
+  $('#list h1 span').textContent = likes()
     ? 'お気に入り'
     : records()
       ? '自己ベスト'
-      : 'ゲーム一覧'
+      : 'アーカイブ'
   $('#count').textContent = count
   $('#empty').hidden = !!count || !!(records() && loading && !verifier)
   $('#empty').textContent = likes()
     ? 'ハートを押したゲームがここに並びます。'
     : 'プレイ後に、このブラウザでの最高記録が表示されます。'
-  $('#all').hidden = !likes() && !records()
+}
+for (const choice of document.querySelectorAll('.groups button')) {
+  choice.onclick = () => {
+    group = choice.dataset.group
+    for (const button of document.querySelectorAll('.groups button'))
+      button.setAttribute('aria-pressed', String(button === choice))
+    render()
+  }
 }
 for (const card of cards) {
   const { id } = card.dataset
@@ -157,26 +183,28 @@ for (const card of cards) {
     beep()
     render()
   }
-  card.querySelector('a').onclick = () =>
-    track('select_game', {
-      game_id: id,
-      source: $('#list') ? 'catalog' : 'related',
-    })
+  for (const link of card.querySelectorAll('a'))
+    link.onclick = () =>
+      track('select_game', {
+        game_id: id,
+        source: archive ? 'archive' : list ? 'catalog' : 'related',
+      })
 }
 for (const link of document.querySelectorAll('a[href="/games/partners/"],#lead'))
-  link.onclick = () => track(link.id === 'lead' ? 'sponsor_contact' : 'sponsor_view', {})
+  link.onclick = () =>
+    track(link.id === 'lead' ? 'sponsor_contact' : 'sponsor_view', {})
 let lastDay
 function refresh() {
-  const filtered = $('.hero')?.hidden
   lastDay = today()
   soundState()
   render()
   if ($('#list')) {
+    const entries = cards.filter((card) => !card.hasAttribute('data-current'))
+    const { id } =
+      entries[Math.floor(Date.parse(lastDay) / 86400000) % entries.length].dataset
     $('.daily').href =
-      cards[Math.floor(Date.parse(today()) / 86400000) % cards.length].querySelector('a')
-        .href + '?daily=1'
+      '/games/' + id + '/' + (id === 'iiwake' ? '#daily' : '?daily=1')
     if (likes() || records()) window.scrollTo(0, 0)
-    else if (filtered && location.hash === '#list') $('#list').scrollIntoView()
   }
 }
 refresh()
@@ -196,7 +224,7 @@ window.addEventListener('pageshow', (e) => {
   if (e.persisted) refresh()
 })
 if ($('#machine'))
-  import('./engine.js?v=9').catch(() => {
+  import('./engine.js?v=10').catch(() => {
     $('#start').disabled = false
     $('#start').textContent = '再読み込み'
     $('#start').onclick = () => location.reload()

@@ -1,3 +1,6 @@
+import { neko } from './shorts/neko.js'
+import { ojigi } from './shorts/ojigi.js'
+import { nigaoe } from './shorts/nigaoe.js'
 import { brake } from './premiere/brake.js?v=7'
 import { haul } from './premiere/haul.js?v=7'
 import { guard } from './premiere/guard.js?v=8'
@@ -1744,6 +1747,9 @@ function cake(g) {
   }
 }
 export const games = {
+  neko,
+  ojigi,
+  nigaoe,
   brake,
   haul,
   guard,

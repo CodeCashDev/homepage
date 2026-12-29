@@ -16,7 +16,8 @@ const pauseAt = {
   cake: 0,
 }
 export function waitingForPlayer(id, run) {
-  if (run.round.waiting) return run.round.waiting()
+  // Never freeze within the tap debounce window after a cancelled gesture.
+  if (run.round.waiting) return run.canPress && run.round.waiting()
   return !run.hasInput && run.frame >= pauseAt[id]
 }
 export function firstAction(id, c, g) {
