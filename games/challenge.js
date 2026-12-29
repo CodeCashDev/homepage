@@ -1,4 +1,4 @@
-import { premiere, rulesFor, acceptsRules } from './rules.js?v=8'
+import { isShort, premiere, rulesFor, acceptsRules } from './rules.js?v=10'
 // Shared links pin a seed, never a stored score. The target is an informal goal.
 export function challenge(params, dailySeed, id) {
   // Old links still open the same game but cannot set a target in another unit.
@@ -7,6 +7,7 @@ export function challenge(params, dailySeed, id) {
     target = params.get('goal')
   if (!/^\d{1,10}$/.test(raw) || Number(raw) > 0xffffffff || !/^\d{1,7}$/.test(target))
     return null
+  if (isShort(id) && Number(target) > (id === 'nigaoe' ? 100 : 300)) return null
   return {
     seed: Number(raw),
     goal: Number(target),
@@ -150,6 +151,9 @@ export async function downloadCard({
 
 // Set each goal in its game's own units. The last one awards a title.
 const goals = {
+  neko: [160, 230, 275, '敏腕カメラマン'],
+  ojigi: [80, 180, 260, 'おじぎの達人'],
+  nigaoe: [45, 70, 90, '人間コピー機'],
   brake: [1500, 2400, 2900, '終電の職人'],
   haul: [4, 8, 15, '引越しの鉄人'],
   guard: [5, 15, 30, '国宝守護神'],

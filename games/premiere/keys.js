@@ -15,7 +15,8 @@ export function controls(id, play, pause) {
   window.addEventListener('keydown', (e) => {
     if (!e.isTrusted || e.altKey || e.metaKey || e.ctrlKey) return
     const code = e.code
-    if (!(code in strokes) && code !== 'Escape') return
+    const arrow = code.startsWith('Arrow')
+    if (!(code in strokes) && !(id === 'nigaoe' && arrow) && code !== 'Escape') return
     if (code !== 'Escape' && e.target.closest('button,a')) return
     const run = play()
     if (!run) return
@@ -23,12 +24,33 @@ export function controls(id, play, pause) {
       pause()
       return
     }
+    const s = run.round.view
+    if (id === 'nigaoe' && arrow && s.phase === 'place') {
+      e.preventDefault()
+      const [x, y] = s.cursor
+      const step = e.shiftKey ? 2 : 10
+      s.cursor = run.round.place(
+        x + step * ((code === 'ArrowRight') - (code === 'ArrowLeft')),
+        y + step * ((code === 'ArrowDown') - (code === 'ArrowUp')),
+      )
+      s.keyboard = true
+      return
+    }
+    if (id === 'neko' && held && (code === 'ArrowLeft' || code === 'ArrowRight')) {
+      e.preventDefault()
+      const next = s.steer + (code === 'ArrowRight' ? 5 : -5)
+      run.input(1, 180 + Math.round(next / 0.65), 485)
+      return
+    }
     if (id !== 'guard' && code !== 'Space' && code !== 'Enter') return
     e.preventDefault()
     if (e.repeat || held) return
-    if (id === 'brake') {
+    if (id === 'nigaoe') {
+      s.keyboard = true
+      if (run.input(0, ...s.cursor)) run.input(2)
+    } else if (id === 'brake' || id === 'neko') {
       if (run.input(0, 180, 485)) held = code
-    } else if (id === 'haul') {
+    } else if (id === 'haul' || id === 'ojigi') {
       if (run.input(0, 180, 485)) run.input(2)
     } else {
       const [x, y, u, v] = strokes[code]

@@ -1,6 +1,6 @@
 // Replay exactly the same ticks and integer inputs for play and record verification.
-import { games } from './games.js?v=8'
-import { premiere, rulesFor, acceptsRules } from './rules.js?v=8'
+import { games } from './games.js?v=10'
+import { premiere, rulesFor, acceptsRules } from './rules.js?v=10'
 export { premiere }
 export const hz = 120
 const maxTicks = (id) => hz * (id === 'yoidama' ? 900 : 180),
@@ -70,11 +70,12 @@ export function createRun(
       type === 1 &&
       held &&
       round.move &&
-      (id === 'yoidama' || frame - moved >= 3)
+      (id === 'yoidama' || round.aimOnly || frame - moved >= 3)
     ) {
       // Only the final aiming position affects a drop. Keep the release pixel
       // even when the last pointermove happened on this same simulation tick.
-      if (id === 'yoidama' && inputs.at(-1)?.[1] === 1) inputs.pop()
+      if ((id === 'yoidama' || round.aimOnly) && inputs.at(-1)?.[1] === 1)
+        inputs.pop()
       moved = frame
       round.move(x, y)
     } else if (
@@ -90,7 +91,11 @@ export function createRun(
     } else if (type === 3 && held && round.cancel && x === 0 && y === 0) {
       held = false
       round.cancel()
-    } else if (type === 5 && held && (id === 'guard' || id === 'coffee')) {
+    } else if (
+      type === 5 &&
+      held &&
+      (round.releaseAt || id === 'guard' || id === 'coffee')
+    ) {
       // Capture the final contact point without dropping short swipes that
       // begin and end between two sampled moves.
       held = false
@@ -110,6 +115,9 @@ export function createRun(
     input,
     get frame() {
       return frame
+    },
+    get canPress() {
+      return frame - last >= 5
     },
     get hasInput() {
       return inputs.length > 0
@@ -172,7 +180,9 @@ export function savedScore(id, record, day = null) {
   const raw = JSON.stringify(record)
   const prev = scores.get(key)
   if (prev?.raw === raw && prev.day === day) return prev.result
-  const result = verified(id, record, day) ? Object.freeze({ value: record.value }) : null
+  const result = verified(id, record, day)
+    ? Object.freeze({ value: record.value })
+    : null
   scores.set(key, { raw, day, result })
   return result
 }

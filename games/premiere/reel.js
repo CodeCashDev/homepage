@@ -1,4 +1,4 @@
-import { createRun, hz } from '../replay.js?v=8'
+import { createRun, hz } from '../replay.js?v=10'
 import {
   paint,
   paper,
@@ -12,14 +12,27 @@ import {
   floor,
   abs,
 } from './paint.js?v=7'
-import { synthesizer } from './effects.js?v=7'
+import { synthesizer } from './effects.js?v=10'
 import { offset } from './brake.js?v=7'
-import { challengeCode } from '../challenge.js?v=9'
+import { challengeCode } from '../challenge.js?v=10'
 
 // Derive the highlight from the actual round. Replay forward from its seed
 // on demand instead of recording a full game or retaining a frame history.
 export function moment(id, s, record) {
   const end = record.frame / hz
+  if (s.report) {
+    // Keep the set-up and reveal together. Only the press conference is
+    // long enough to need a cut, from its first tap through the photo.
+    const press = id === 'ojigi'
+    const t = s.report.focus
+    return {
+      start: press ? max(0, t - 3) : 0,
+      finish: press ? min(end, t + 1.1) : end,
+      photo: t,
+      intro: s.report.intro,
+      caption: s.report.caption,
+    }
+  }
   if (id === 'brake') {
     const best = [...s.stops].sort((a, b) => abs(a.cm) - abs(b.cm))[0]
     const t = best?.time ?? end
@@ -36,7 +49,9 @@ export function moment(id, s, record) {
       start: max(0, end - 7),
       finish: end,
       photo: max(0, t - 0.14),
-      caption: s.loss ? s.loss.def.name + 'が落ちた！' : '積載 ' + record.value + ' 個！',
+      caption: s.loss
+        ? s.loss.def.name + 'が落ちた！'
+        : '積載 ' + record.value + ' 個！',
     }
   }
   const t = s.history.at(-1)?.time ?? max(0, end - 2)
@@ -74,7 +89,7 @@ export function still(record, focus, view) {
   return canvas
 }
 
-export function reel({ view, record, focus, title, score, detail, link }) {
+export function reel({ view, record, focus, title, score, detail, link, endCard }) {
   let code
   // The last frame still has a readable address if the QR module cannot load.
   if (link)
@@ -83,13 +98,13 @@ export function reel({ view, record, focus, title, score, detail, link }) {
         code = result
       })
       .catch(() => {})
-  const duration = clamp(focus.finish - focus.start, 4.8, 9)
+  const duration = clamp(focus.finish - focus.start, 4.8, endCard ? 7.5 : 9)
   const from = round(hz * focus.start),
     to = round(hz * focus.finish)
   const simulate = replayFrames(record)
   simulate(from)
   return {
-    seconds: duration + 2.25,
+    seconds: duration + (endCard ? 2.8 : 2.25),
     draw(canvas, t, effect) {
       const c = canvas.getContext('2d')
       const { text, rect, tag } = paint(c)
@@ -98,6 +113,11 @@ export function reel({ view, record, focus, title, score, detail, link }) {
       c.scale(2, 2)
       c.lineJoin = c.lineCap = 'round'
       rect(0, 0, 360, 640, night)
+      if (endCard && t >= duration) {
+        endCard(c, code)
+        c.restore()
+        return
+      }
       c.save()
       rect(0, 50, 360, 540, night)
       c.beginPath()
@@ -112,7 +132,9 @@ export function reel({ view, record, focus, title, score, detail, link }) {
       text(title, 26, 25, 18, paper, 'left', 800, 230)
       tag('CodeTas', 344, 25, 17, paper, 'right')
       rect(0, 587, 360 * clamp(t / duration), 3, vermilion)
-      text(focus.caption, 180, 614, 15, amber, 'center', 750, 336)
+      const caption =
+        focus.intro && run.g.t < focus.photo ? focus.intro : focus.caption
+      text(caption, 180, 614, 15, amber, 'center', 750, 336)
       if (t >= duration) {
         rect(0, 50, 360, 537, '#070d13df')
         text(title, 180, 173, 24)
@@ -162,14 +184,17 @@ export function clipControls(options) {
     objectUrl,
     generation = 0,
     audio
+  function endAudio() {
+    if (audio) audio.close().catch(() => {})
+    audio = null
+  }
   function stop() {
     generation++
     cancelAnimationFrame(raf)
     if (capture?.state === 'recording') capture.stop()
     capture?.stream?.getTracks().forEach((track) => track.stop())
     capture = null
-    if (audio) audio.close().catch(() => {})
-    audio = null
+    endAudio()
     if (objectUrl) URL.revokeObjectURL(objectUrl)
     objectUrl = null
     link.hidden = true
@@ -216,6 +241,12 @@ export function clipControls(options) {
           const bus = audio.createGain()
           bus.connect(mix)
           bus.connect(audio.destination)
+          // Keep the audio clock active through silent frames and the end card.
+          // Otherwise WebKit can receive a last audio timestamp before the video.
+          const silence = audio.createConstantSource()
+          silence.offset.value = 0
+          silence.connect(mix)
+          silence.start()
           stream.addTrack(mix.stream.getAudioTracks()[0])
           effect = synthesizer(audio, bus)
         }
@@ -240,6 +271,7 @@ export function clipControls(options) {
         recorder.onstop = () => {
           stream.getTracks().forEach((track) => track.stop())
           if (current !== generation) return
+          endAudio()
           const file = new Blob(chunks, { type: recorder.mimeType || type })
           if (file.size < 1024) {
             note.textContent = 'この端末では再生のみ対応しています'
@@ -261,6 +293,8 @@ export function clipControls(options) {
         note.textContent = '再生後に動画を保存できます'
       } catch {
         stream?.getTracks().forEach((track) => track.stop())
+        endAudio()
+        effect = undefined
         capture = null
       }
     }
@@ -271,10 +305,9 @@ export function clipControls(options) {
       if (t < film.seconds) raf = requestAnimationFrame(frame)
       else {
         if (capture?.state === 'recording') capture.stop()
-        else note.textContent = 'この端末では再生のみ対応しています'
-        if (audio) {
-          audio.close().catch(() => {})
-          audio = null
+        else {
+          endAudio()
+          note.textContent = 'この端末では再生のみ対応しています'
         }
       }
     }
@@ -290,6 +323,7 @@ export function clipControls(options) {
 
 // A compact record of the decisive actions for the result screen and share card.
 export function breakdown(id, s) {
+  if (s.report) return s.report.rows
   if (id === 'brake')
     return s.stops.map((r) => [
       r.name,

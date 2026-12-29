@@ -6,27 +6,34 @@ import { breakdown, moment, replayFrames } from '../games/premiere/reel.js'
 import { simCos, simSin } from '../games/premiere/angles.js'
 import { waitingForPlayer } from '../games/opening.js'
 import { challenge, invite } from '../games/challenge.js'
-import { recordKey, rulesFor } from '../games/rules.js'
+import { recordKey, rulesFor, isShort, releases } from '../games/rules.js'
 import catalog, { standalone } from './catalog.mjs'
 const gallery = [...catalog, ...standalone]
 const read = (name) => readFileSync(name, 'utf8')
 const listing = read('games/index.html')
 const home = read('index.html')
+const archive = read('games/archive/index.html')
 for (const [id] of gallery) {
-  assert.equal(listing.split('data-id="' + id + '"').length, 2, id)
+  const attr = 'data-id="' + id + '"'
+  assert.equal(listing.split(attr).length, isShort(id) ? 2 : 1, id)
+  assert.equal(archive.split(attr).length, 2, id)
   assert(read('sitemap.xml').includes('/games/' + id + '/</loc>'), id)
 }
 assert(home.includes('全' + gallery.length + '作品を見る'))
 assert(home.includes('All ' + gallery.length + ' games'))
-assert(listing.includes('id="count">' + gallery.length + '</small>'))
+assert(archive.includes('id="count">' + (gallery.length - releases.length) + '</small>'))
+assert(listing.includes('href="/games/archive/"'))
+assert.equal(archive.match(/data-current hidden/g).length, releases.length)
+assert(read('sitemap.xml').includes('/games/archive/</loc>'))
+for (const id of releases) assert(home.includes('href="/games/' + id + '/"'))
 for (const id of ['brake', 'haul', 'guard']) {
-  assert(home.includes('href="/games/' + id + '/"'))
+  assert(archive.includes('href="/games/' + id + '/"'))
   const html = read('games/' + id + '/index.html')
   assert.match(html, /height="1080"/)
   assert(html.includes('/games/social/' + id + '.jpg?v=7'))
   assert(readFileSync('games/social/' + id + '.jpg').length > 20000)
   assert(readFileSync('games/premiere/' + id + '.webp').length > 20000)
-  assert(html.includes('href="/games/engine.js?v=9"'))
+  assert(html.includes('href="/games/engine.js?v=10"'))
   for (const ctrl of [
     'clipOpen',
     'clipScreen',
