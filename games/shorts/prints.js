@@ -1,6 +1,6 @@
 import { pen, ink, paper } from './ink.js'
-import { challengeCode } from '../challenge.js?v=10'
-import { createRun } from '../replay.js?v=10'
+import { challengeCode } from '../challenge.js?v=11'
+import { createRun } from '../replay.js?v=11'
 
 // Share just the finished composition (6 or 10 bytes), never the replay.
 // The fragment stays out of HTTP requests. Received art is presentation

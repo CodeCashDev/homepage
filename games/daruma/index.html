@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>だるまドカン！｜スキマプレイ | CodeTas</title><meta name="description" content="ハンマー3発、28体を倒せ！ だるまを選んでクリック。土台を崩し、青い花火だるまを爆発させて全員吹き飛ばそう。">
+<link rel="canonical" href="https://www.codetas.com/games/daruma/"><link rel="icon" href="/games/art/pad.svg">
+<meta property="og:type" content="website"><meta property="og:url" content="https://www.codetas.com/games/daruma/">
+<meta property="og:site_name" content="スキマプレイ"><meta property="og:title" content="だるまドカン！｜スキマプレイ">
+<meta property="og:description" content="ハンマー3発、28体を倒せ！ だるまを選んでクリック。土台を崩し、青い花火だるまを爆発させて全員吹き飛ばそう。"><meta property="og:image" content="https://www.codetas.com/games/social/daruma.jpg?v=11"><meta property="og:image:alt" content="だるまドカン！｜スキマプレイ">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#fffcf4">
+<link rel="preload" href="/games/art/jp.woff2?v=11" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/games/engine.js?v=11"><link rel="modulepreload" href="/games/replay.js?v=11">
+<link rel="modulepreload" href="/games/shorts/daruma-view.js">
+<link rel="preload" href="/games/shorts/dela.woff2?v=11" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/showcase.css?v=7"><link rel="stylesheet" href="/games/shorts/type.css?v=11">
+<link rel="stylesheet" href="/games/style.css?v=11"><link rel="stylesheet" href="/games/lobby.css?v=11">
+<link rel="stylesheet" href="/games/shorts/page.css?v=11">
+<link rel="stylesheet" href="/games/shorts/arcade.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"だるまドカン！","description":"ハンマー3発、28体を倒せ！ だるまを選んでクリック。土台を崩し、青い花火だるまを爆発させて全員吹き飛ばそう。","genre":"物理パズル","playMode":"SinglePlayer","url":"https://www.codetas.com/games/daruma/","image":"https://www.codetas.com/games/social/daruma.jpg?v=11","gamePlatform":"Web browser","inLanguage":"ja","isAccessibleForFree":true}</script>
+<script type="module" src="/games/ui.js?v=11"></script></head>
+<body class="game short arcade"><header><div class="wrap"><a class="logo" href="/games/"><img src="/games/art/pad.svg" width="74" height="60" alt=""><span>スキマプレイ</span></a><nav aria-label="メニュー">
+  <a href="/games/" aria-label="新作ゲーム"><svg class="i icon-grid" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>新作ゲーム</span></a>
+  <a href="/games/archive/" aria-label="アーカイブ"><svg class="i icon-archive" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v5H2zM4 9v11h16V9M9 13h6"/></svg><span>アーカイブ</span></a>
+  <a href="/games/archive/#likes" aria-label="お気に入り"><svg class="i icon-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.6 12.6C-3 5.5 6 0 12 6.7 18 0 27 5.5 20.4 12.6Z"/></svg><span>お気に入り</span></a>
+  <a href="/games/archive/#records" aria-label="自己ベスト"><svg class="i icon-cup" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v7a5 5 0 0 1-10 0zM7 5H2q0 7 5 7m10-7h5q0 7-5 7m-5 3v6m-4 0h8"/></svg><span>自己ベスト</span></a>
+  <button id="sound" aria-label="効果音" aria-pressed="false"><svg class="i icon-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg><svg class="i icon-mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></svg></button>
+</nav></div></header>
+<main class="wrap">
+<h1 class="sr-only">だるまドカン！</h1>
+<div class="crumb"><a href="/games/"><svg class="i icon-back" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg> 新作一覧へ</a><button class="daily" id="mode">今日のチャレンジ</button></div>
+<div class="playpage">
+<section id="machine" class="tall" data-state="intro" data-game="daruma" data-unit="点">
+<div id="duel" hidden></div>
+<div class="hud"><div><span>今回の記録</span> <b id="score">0点</b></div><div class="pb"><span class="pblabel">自己ベスト</span> <b id="personal">—</b></div><span id="time"></span><button id="restart" aria-label="最初からやり直す" title="やり直す (R)" aria-keyshortcuts="R"><svg class="i icon-restart" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg></button><button id="chime" aria-label="効果音の切り替え" aria-pressed="false"><svg class="i icon-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg><svg class="i icon-mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></svg></button><button id="pause"  disabled aria-label="一時停止"><svg class="i icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button></div>
+<div class="stage"><canvas tabindex="0" width="720" height="768" aria-label="だるまドカン！のゲーム画面。だるまを選んで叩こう。青いだるまは大爆発！"></canvas>
+
+<div class="panel" id="intro"><button class="print" id="received" hidden aria-label="届いた結果画像を拡大"><canvas width="1200" height="790"></canvas><svg class="i icon-zoom" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a7 7 0 1 1 14 0 7 7 0 1 1-14 0M15 15l6 6M7 10h6M10 7v6"/></svg></button><img class="poster" src="/games/covers/daruma.webp?v=1" alt="" fetchpriority="high"><div class="introCopy"><h2 aria-hidden="true">だるまドカン！</h2><p>だるまを選んで叩こう。青いだるまは大爆発！</p></div><button class="primary" id="start" disabled><svg class="i icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 20 12 6 20z"/></svg><span>読み込み中…</span></button></div>
+<div class="panel" id="paused" hidden><h2>一時停止中</h2><button class="primary" id="resume">続ける</button><button class="sub retry">やり直す</button></div>
+<div class="panel" aria-live="polite" id="result" hidden>
+    <h2 id="message"></h2>
+    <button class="print" id="preview" aria-label="結果画像を拡大"><canvas id="print" width="1200" height="790"></canvas><svg class="i icon-zoom" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a7 7 0 1 1 14 0 7 7 0 1 1-14 0M15 15l6 6M7 10h6M10 7v6"/></svg></button>
+    <div class="totals"><b id="total"></b><div><span class="pblabel">自己ベスト</span> <strong id="high"></strong></div></div>
+    <div class="rank"><span id="record"></span><b id="badge"></b></div>
+    <div class="sr-only"><div id="breakdown"></div><p id="summary"></p></div>
+    <div class="row rematch"><button class="primary retry">もう一度</button><button class="sub" id="another">別の並び</button></div>
+    <div id="tools">
+      <div class="row"><button id="nativeShare" hidden><svg class="i icon-share" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V2m-5 5 5-5 5 5M6 10H3v11h18V10h-3"/></svg>共有</button><button id="copy">結果リンクをコピー</button></div>
+      <div class="row links"><button id="picture">画像を保存</button>
+      <a id="share" target="_blank" rel="noopener noreferrer">Xでシェア</a>
+      <button id="clipOpen" hidden><svg class="i icon-clip" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM10 9l5 3-5 3z"/></svg><span>ハイライト</span></button></div>
+    </div>
+    <input id="manual" readonly hidden aria-label="結果リンク">
+    <a class="next" href="/games/gummy/">次のゲーム&#x3000;グミ大連鎖 →</a>
+  </div></div><div id="hint"></div></section>
+<section class="guide"><small aria-hidden="true">HOW TO PLAY</small><div class="guideTitle" aria-hidden="true">だるまドカン！</div><p>ハンマー3発で全28体を吹き飛ばせ！</p>
+<h2>遊び方</h2><ol class="steps"><li>狙っただるまをクリック。光った範囲をまとめて吹き飛ばします。</li><li>青は花火！ 周りを巻き込んで爆発します。金の王様は倒すと350点追加。</li><li>土台を崩して連発を狙おう。崩れている間も叩けます。全員倒すとボーナス！</li></ol><details class="keys"><summary>キーボード操作</summary><p>矢印で狙い、スペースで決定。R でやり直し。</p></details></section></div>
+<dialog id="clip" aria-label="プレイのハイライト">
+<form method="dialog"><div><h2>ハイライト</h2><button aria-label="閉じる"><svg class="i icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg></button></div></form>
+<canvas id="clipScreen" width="720" height="1280"></canvas>
+<p id="clipStatus" role="status"></p>
+<div class="row"><button id="clipAgain" class="sub">もう一度再生</button><a id="saveClip" class="primary" hidden>動画を保存</a><button id="shareClip" class="primary" hidden>動画を共有</button></div>
+</dialog><dialog id="artwork" aria-label="結果画像">
+<form method="dialog"><button aria-label="閉じる"><svg class="i icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg></button></form>
+<img alt="" width="1200" height="790">
+</dialog>
+
+<h2 class="related">ほかのゲーム</h2><div class="grid"><article data-id="duck" data-unit="m" data-group="アクション">
+  <a href="/games/duck/"><div class="cover"><img src="/games/covers/duck.webp?v=1" alt="" width="800" height="500" loading="eager"></div>
+  <div class="meta"><h3>ぶっとびアヒル</h3><small class="best" hidden></small></div></a><button class="like" aria-label="ぶっとびアヒルのお気に入りを切り替え" aria-pressed="false"><svg class="i icon-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.6 12.6C-3 5.5 6 0 12 6.7 18 0 27 5.5 20.4 12.6Z"/></svg></button></article><article data-id="gummy" data-unit="点" data-group="パズル">
+  <a href="/games/gummy/"><div class="cover"><img src="/games/covers/gummy.webp?v=1" alt="" width="800" height="500" loading="eager"></div>
+  <div class="meta"><h3>グミ大連鎖</h3><small class="best" hidden></small></div></a><button class="like" aria-label="グミ大連鎖のお気に入りを切り替え" aria-pressed="false"><svg class="i icon-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.6 12.6C-3 5.5 6 0 12 6.7 18 0 27 5.5 20.4 12.6Z"/></svg></button></article></div><a class="sponsor" href="/games/partners/">広告掲載・ゲーム制作のご相談 ↗</a></main>
+<footer><div class="wrap"><a class="logo" href="/games/"><img src="/games/art/pad.svg" width="74" height="60" alt=""><span>スキマプレイ</span></a><div><a href="/games/about/">運営・お問い合わせ</a><a href="/games/partners/">広告掲載</a><a href="/games/terms/">利用規約</a><a href="/games/privacy/">プライバシー</a><button id="settings">計測設定</button></div><a href="/">© CodeTas</a></div></footer>
+<dialog id="prefs"><form method="dialog"><h2>アクセス解析の設定</h2><p>ゲームの改善に役立てるため、Google アナリティクスで閲覧やプレイの状況を計測してもいいですか？ 選択はこのブラウザに保存されます。</p><a href="/games/privacy/">プライバシーポリシー</a><div class="row"><button class="sub" value="no">許可しない</button><button class="primary" value="yes">許可する</button></div></form></dialog>
+<noscript>遊ぶにはブラウザのJavaScriptを有効にしてください。</noscript>
+</body></html>

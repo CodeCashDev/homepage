@@ -1,6 +1,7 @@
 // Replay exactly the same ticks and integer inputs for play and record verification.
-import { games } from './games.js?v=10'
-import { premiere, rulesFor, acceptsRules } from './rules.js?v=10'
+import { games } from './games.js?v=11'
+import { fieldHeight } from './shorts/pointer.js'
+import { premiere, rulesFor, acceptsRules, isArcade } from './rules.js?v=11'
 export { premiere }
 export const hz = 120
 const maxTicks = (id) => hz * (id === 'yoidama' ? 900 : 180),
@@ -15,6 +16,11 @@ export function createRun(
   watch = false,
   rules = rulesFor(id),
 ) {
+  const height = isArcade(id)
+    ? fieldHeight
+    : id === 'yoidama' || premiere(id)
+      ? 540
+      : 420
   const legacy = rules === null
   let s = seed,
     frame = 0,
@@ -55,14 +61,9 @@ export function createRun(
     if (frame >= limit) g.finish()
   }
   function input(type, x = 0, y = 0) {
-    if (
-      end ||
-      !uint(x, 360) ||
-      !uint(y, id === 'yoidama' || premiere(id) ? 540 : 420) ||
-      inputs.length >= maxInputs
-    )
+    if (end || !uint(x, 360) || !uint(y, height) || inputs.length >= maxInputs)
       return false
-    if (type === 0 && !held && frame - last >= 5) {
+    if (type === 0 && !held && (round.immediate || frame - last >= 5)) {
       last = frame
       held = true
       round.tap?.(x, y)
@@ -117,7 +118,7 @@ export function createRun(
       return frame
     },
     get canPress() {
-      return frame - last >= 5
+      return !!round.immediate || frame - last >= 5
     },
     get hasInput() {
       return inputs.length > 0

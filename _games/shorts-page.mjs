@@ -1,16 +1,41 @@
 import { icon } from './lobby.mjs'
 
 export const firstMove = {
+  duck: '浮き輪を狙って発射！ 飛んでいる間にもう一度押すとジャンプ。',
+  daruma: 'だるまを選んで叩こう。青いだるまは大爆発！',
+  gummy: '好きなグミを押して消そう。落ちて4つつながると連鎖！',
   neko: '長押しでねこを呼んで、指を離して撮影。顔が枠に収まる一瞬を狙おう。',
   ojigi: 'タップでおじぎ。3秒後のシャッターに合わせ、緑の角度を狙おう。',
   nigaoe: '3秒で顔を覚えて、パーツを置こう。置いたパーツは完成まで見えません。',
 }
+const arrows = '矢印で狙い、スペースで決定。R でやり直し。'
 export const keyboardHelp = {
+  duck: '矢印で狙い、スペースで発射・ジャンプ。R でやり直し。',
+  daruma: arrows,
+  gummy: arrows,
   neko: 'スペースを長押し。← → で位置を調整して、離すと撮影。',
   ojigi: 'スペースでおじぎ。続けて押すと、より深くおじぎします。',
   nigaoe: '矢印で位置を選び、スペースで置きます。Shift と矢印で微調整。',
 }
 export const instructions = {
+  duck: [
+    '銭湯からどこまで飛べる？',
+    '浮き輪にカーソルを合わせてクリック。押したまま狙い直してもOK。',
+    '落ちてきたら、どこでもクリックでジャンプ！ 浮き輪をくぐると加速します。',
+    '天井と水面に当たると失速。跳ねる直前にもうひと押し！',
+  ],
+  daruma: [
+    'ハンマー3発で全28体を吹き飛ばせ！',
+    '狙っただるまをクリック。光った範囲をまとめて吹き飛ばします。',
+    '青は花火！ 周りを巻き込んで爆発します。金の王様は倒すと350点追加。',
+    '土台を崩して連発を狙おう。崩れている間も叩けます。全員倒すとボーナス！',
+  ],
+  gummy: [
+    '5手でどこまで連鎖する？',
+    '好きなグミをクリック。ひと粒でも、上下左右でつながった同じ色でも消せます。',
+    '落ちたグミが同じ色で4つ以上つながると連鎖！ 2連鎖で得点が2倍、3連鎖で3倍に。',
+    '狙ったときに星が光ると連鎖確定。連鎖中に押すと早送りします。',
+  ],
   neko: [
     '今日のお客さまは、じっとしてくれない3匹。',
     '画面のどこでも長押し。おもちゃにつられて、ねこが近づいてきます。',
@@ -32,7 +57,14 @@ export const instructions = {
 }
 
 export function shortResult(id, next) {
-  const other = { neko: '別のねこで', ojigi: '別の会見へ', nigaoe: '別の顔へ' }[id]
+  const other = {
+    duck: '別のコース',
+    daruma: '別の並び',
+    gummy: '別のグミ',
+    neko: '別のねこで',
+    ojigi: '別の会見へ',
+    nigaoe: '別の顔へ',
+  }[id]
   return `<div class="panel" aria-live="polite" id="result" hidden>
     <h2 id="message"></h2>
     <button class="print" id="preview" aria-label="結果画像を拡大"><canvas id="print" width="1200" height="790"></canvas>${icon('zoom')}</button>

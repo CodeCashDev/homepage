@@ -1,5 +1,5 @@
-/* The three cabinets share the control layout. The art stays inside the
-   360 × 540 playfield, including during landscape and keyboard play. */
+/* The short games share the control layout. The playing area is sized separately
+   for the 360 × 540 photo games and the 360 × 384 arcade boards. */
 [data-game='neko'] {
   --paper: #ffdf58;
 }

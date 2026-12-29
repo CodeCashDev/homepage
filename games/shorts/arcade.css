@@ -1,0 +1,171 @@
+/* Keep the board under the pointer. The controls occupy their own area
+   so neither a thumb nor an on-screen prompt hides the target. */
+[data-game='duck'] {
+  --paper: #a5edfa;
+}
+[data-game='daruma'] {
+  --paper: #ffcb5c;
+}
+[data-game='gummy'] {
+  --paper: #ffc4db;
+}
+.arcade .crumb,
+.arcade .playpage {
+  width: min(100%, 1080px);
+}
+.arcade .playpage {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 5%;
+}
+.arcade header .wrap {
+  min-height: 64px;
+}
+.arcade .crumb {
+  padding-block: 3px;
+}
+.arcade #machine.tall {
+  --stage-width: min(612px, (100svh - 238px) * 0.9375);
+}
+.arcade #machine:not([data-state='playing']) {
+  max-width: min(450px, 100%);
+}
+.arcade #machine[data-state='intro'] .stage {
+  aspect-ratio: auto;
+}
+.arcade #machine[data-state='intro'] .stage > canvas {
+  display: none;
+}
+.arcade #machine[data-state='intro'] #intro {
+  position: relative;
+  padding-bottom: 5cqw;
+}
+.arcade #intro .introCopy p {
+  margin: 2cqw 0 4cqw;
+}
+.arcade #intro:has(#received[hidden]) .introCopy {
+  margin-top: 5cqw;
+}
+.arcade #machine[data-state='playing'] .stage,
+.arcade #machine[data-state='paused'] .stage {
+  aspect-ratio: 15/16;
+  border-radius: 0;
+}
+.arcade #machine[data-state='paused'] .stage {
+  border-radius: 0 0 12px 12px;
+}
+.arcade #hint {
+  display: none;
+}
+.arcade #machine[data-state='playing'] #hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 6px;
+  border-top: 2px solid;
+  font-size: clamp(12px, 3.55cqw, 16px);
+  font-weight: 800;
+  min-height: 40px;
+  letter-spacing: 0.01em;
+  border-radius: 0 0 12px 12px;
+  background: var(--paper);
+}
+.arcade .stage > canvas {
+  display: block;
+}
+.arcade [data-game='duck'] .stage > canvas {
+  cursor: crosshair;
+}
+.arcade #restart {
+  background: white;
+  color: var(--fg);
+  border: 2px solid;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.arcade #restart .i {
+  width: 20px;
+}
+.arcade #restart:hover {
+  background: var(--paper);
+}
+.arcade .hud {
+  padding: 7px 11px;
+  min-height: 56px;
+}
+.arcade #duel {
+  font-variant-numeric: tabular-nums;
+}
+.arcade .guide .steps li {
+  text-wrap: pretty;
+}
+.arcade .hud button {
+  width: 42px;
+  height: 42px;
+}
+.arcade #machine:not([data-state='playing']) #restart {
+  display: none;
+}
+.arcade .steps {
+  padding-left: 0;
+}
+@media (max-width: 790px) {
+  .arcade #machine.tall {
+    --stage-width: min(510px, (100svh - 224px) * 0.9375);
+  }
+  .arcade .crumb,
+  .arcade #machine,
+  .arcade .guide {
+    max-width: 510px;
+  }
+  .arcade .crumb {
+    padding-block: 2px;
+  }
+}
+@media (max-width: 400px) {
+  .arcade .hud {
+    padding: 6px;
+    gap: 5px;
+  }
+  .arcade .hud button {
+    width: 38px;
+    height: 38px;
+  }
+  .arcade .hud .pb {
+    padding-left: 6px;
+  }
+}
+@media (max-width: 355px) {
+  .arcade .hud button {
+    width: 34px;
+    height: 34px;
+  }
+  .arcade .hud b {
+    font-size: 14px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .arcade.playing #machine.tall {
+    --ratio: 0.9375;
+  }
+  .arcade #machine[data-state='playing'] .stage {
+    border-radius: 0 12px 12px 0;
+  }
+  .arcade #machine[data-state='playing'] #hint {
+    display: none;
+  }
+  .arcade.playing .hud {
+    padding: 4px 10px;
+    gap: 6px;
+  }
+  .arcade.playing .hud button {
+    width: 44px;
+    height: 44px;
+  }
+  .arcade.playing #restart {
+    grid-column: 1/-1;
+    width: 100%;
+    border-radius: 28px;
+  }
+}

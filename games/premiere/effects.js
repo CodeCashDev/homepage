@@ -42,6 +42,44 @@ export function synthesizer(ctx, output) {
     const tone = (...args) => source(false, ...args)
     const noise = (...args) => source(true, ...args)
     switch (event) {
+      case 'launch':
+        noise(220, 2800, 0.31, 0.73)
+        tone(210, 720, 0.27, 0.48, 0, 'triangle')
+        break
+      case 'flap':
+        noise(850, 250, 0.12, 0.58)
+        tone(217, 590, 0.115, 0.38)
+        break
+      case 'splash':
+        noise(3950, 790, 0.32, 0.55)
+        tone(160, 330, 0.105, 0.61)
+        tone(365, 1193, 0.12, 0.22, 0.064)
+        break
+      case 'ring':
+        tone(810, 1780, 0.24, 0.42)
+        noise(2700, 5500, 0.19, 0.26)
+        break
+      case 'hammer':
+        tone(170, 38, 0.37, 0.9)
+        noise(740, 120, 0.24, 0.99)
+        noise(3700, 940, 0.095, 0.59)
+        break
+      case 'bang':
+        noise(550, 87, 0.55, 0.97)
+        tone(89, 32, 0.53, 0.79)
+        noise(4450, 720, 0.25, 0.47, 0.053)
+        break
+      case 'crunch':
+        tone(475, 180, 0.13, 0.42)
+        noise(1850, 420, 0.105, 0.46)
+        break
+      case 'gummy': {
+        const squeak = 120 + 510 * strength ** 3
+        tone(squeak * 0.45, squeak * 1.58, 0.093, 0.85)
+        tone(squeak, squeak * 1.75, 0.086, 0.26, 0.04)
+        noise(3490, 2210, 0.068, 0.21)
+        break
+      }
       case 'shutter':
       case 'flash':
         noise(4300, 590, 0.088, 0.9)

@@ -1,7 +1,7 @@
 @font-face {
   font-family: dela;
   font-weight: 400;
-  src: url(./dela.woff2) format('woff2');
+  src: url(./dela.woff2?v=11) format('woff2');
   font-display: swap;
 }
 @font-face {
@@ -13,6 +13,6 @@
 @font-face {
   font-family: yusei;
   font-weight: 400;
-  src: url(./yusei.woff2) format('woff2');
+  src: url(./yusei.woff2?v=11) format('woff2');
   font-display: swap;
 }

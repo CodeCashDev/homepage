@@ -1,4 +1,4 @@
-import { isShort } from '../rules.js?v=10'
+import { isShort } from '../rules.js?v=11'
 
 // Share decoded textures between the scene, full-resolution result and reel.
 export async function loadScene(id, context, reduced) {

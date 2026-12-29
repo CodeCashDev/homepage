@@ -1,14 +1,15 @@
 import catalog, { standalone } from './catalog.mjs'
-import { isShort } from '../games/rules.js'
+import { isShort, isArcade } from '../games/rules.js'
 
-export const featured = catalog.filter(([id]) => isShort(id))
-const older = catalog.filter(([id]) => !isShort(id))
+export const featured = catalog.filter(([id]) => isArcade(id))
+const older = catalog.filter(([id]) => !isArcade(id))
 export const archive = [...older.slice(0, 3), ...standalone, ...older.slice(3)]
 export const count = featured.length + archive.length
 
 const paths = {
   arrow: 'M4 12h16m-7-7 7 7-7 7',
   close: 'M5 5 19 19M19 5 5 19',
+  restart: 'M3 5v6h6M3 11a9 9 0 1 1 2 7',
   pause: 'M8 5v14M16 5v14',
   clip: 'M4 5h16v14H4zM10 9l5 3-5 3z',
   heart: 'M12 21 3.6 12.6C-3 5.5 6 0 12 6.7 18 0 27 5.5 20.4 12.6Z',
@@ -38,7 +39,7 @@ export const nav = `<nav aria-label="メニュー">
 
 const favorite = (name) =>
   `<button class="like" aria-label="${name}のお気に入りを切り替え" aria-pressed="false">${icon('heart')}</button>`
-const times = { neko: 10, ojigi: 15, nigaoe: 15 }
+const times = { duck: 15, daruma: 10, gummy: 15 }
 const groups = {
   アクション: ['アクション'],
   パズル: ['パズル', '物理パズル'],
@@ -58,14 +59,17 @@ function box([id, name, , pitch, , unit]) {
       <h3 class="sr-only">${name}</h3>
       <picture class="sleeve"><source media="(max-width:700px)" srcset="/games/shorts/${id}-wide.webp" width="1200" height="600">
       <img src="/games/shorts/${id}.webp" width="900" height="1000" alt=""></picture>
-      <p>${pitch}</p>
+      <p>${pitch
+        .split(/(?<=[、。])/)
+        .map((part) => '<span>' + part + '</span>')
+        .join('')}</p>
     </a>
     <div class="controls"><a class="play" href="/games/${id}/?play=1" aria-label="${name}をあそぶ">${icon('play')}あそぶ</a>
     <span class="duration">${icon('clock')}約${times[id]}秒</span>${favorite(name)}</div>
     <small class="best" hidden></small>
   </article>`
 }
-const invitation = `<a class="daily" href="/games/neko/?daily=1">${icon('star')}今日のチャレンジ${icon('arrow')}</a>`
+const invitation = `<a class="daily" href="/games/duck/?daily=1">${icon('star')}今日のチャレンジ${icon('arrow')}</a>`
 
 export const shelf = `<h1 class="sr-only">スキマプレイ&#x3000;無料ブラウザゲーム</h1>
 <section id="list" data-page="new"><div class="listHead"><h2>新作ゲーム</h2>${invitation}</div>
