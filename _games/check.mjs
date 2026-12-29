@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync as read } from 'node:fs'
 import catalog from './catalog.mjs'
-import { releases } from '../games/rules.js'
+import { releases, photoGames } from '../games/rules.js'
 const calls = []
 const gradient = () => ({ addColorStop() {} })
 const ctx = new Proxy(
@@ -27,7 +27,7 @@ globalThis.Path2D = class {
   roundRect() {}
 }
 const renderers = {}
-for (const id of releases) {
+for (const id of [...releases, ...photoGames]) {
   const { createView } = await import('../games/shorts/' + id + '-view.js')
   renderers[id] = createView(ctx, false).render
 }
@@ -200,7 +200,12 @@ const day = '2026-12-22'
 for (const [id] of catalog) {
   const run = createRun(id, daySeed(day, id))
   while (!run.end) {
-    if (run.frame % 91 === 0) run.input(0, 70, 365)
+    if (run.frame % 91 === 0) {
+      if (id === 'daruma') {
+        const d = run.round.view.pieces.find((piece) => piece.body && !piece.fuse)
+        if (d) run.input(0, Math.round(d.x), Math.round(d.y))
+      } else run.input(0, 70, 365)
+    }
     if (run.frame % 91 === 2) run.input(2)
     if (!run.end) run.step()
   }
@@ -365,3 +370,5 @@ console.log('Challenge links, milestones, drag, memory preview and reset passed'
 await import('./premiere-test.mjs')
 
 await import('./shorts-test.mjs')
+
+await import('./arcade-test.mjs')

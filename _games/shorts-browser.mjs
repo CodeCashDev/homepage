@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { releases } from '../games/rules.js'
+import { releases, photoGames } from '../games/rules.js'
 import { archive } from './lobby.mjs'
 
 // Run in the site's isolated test context before analytics opt-in.
@@ -47,8 +47,8 @@ export async function checkShorts({ page, host, name, open, tick, inside }) {
     await save('catalog-' + w)
   }
   await layout(375, 812)
-  await el('[data-id=neko] .like').tap()
-  await el('[data-id=neko] .controls a').tap()
+  await el('[data-id=duck] .like').tap()
+  await el('[data-id=duck] .controls a').tap()
   await status('playing')
   await inside('.stage > canvas')
   await el('#pause').tap()
@@ -75,7 +75,7 @@ export async function checkShorts({ page, host, name, open, tick, inside }) {
   await el('.portalBack').tap()
   await page.waitForURL('**/games/archive/')
   const solved = []
-  for (const id of releases) {
+  for (const id of photoGames) {
     await open(id)
     // Check exactly what a native share target would receive without
     // invoking an OS picker or sending the test results to anyone.

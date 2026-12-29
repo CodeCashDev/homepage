@@ -1,6 +1,6 @@
-import { waitingForPlayer, firstAction } from './opening.js?v=10'
-import { recordKey, isShort } from './rules.js?v=10'
-import { today, get, set, track, beep } from './ui.js?v=10'
+import { waitingForPlayer, firstAction } from './opening.js?v=11'
+import { recordKey, isShort, isArcade } from './rules.js?v=11'
+import { today, get, set, track, beep } from './ui.js?v=11'
 import {
   createRun,
   daySeed,
@@ -9,14 +9,14 @@ import {
   savedScore,
   continueRun,
   premiere,
-} from './replay.js?v=10'
+} from './replay.js?v=11'
 import {
   achievement,
   challenge,
   invite,
   comparison,
   downloadCard,
-} from './challenge.js?v=10'
+} from './challenge.js?v=11'
 import {
   c,
   background,
@@ -47,21 +47,44 @@ let state = 'intro',
 const festival = id === 'yoidama'
 const feature = premiere(id)
 const current = isShort(id)
+const arcade = isArcade(id)
+const hint = $('#hint')
+const tap = window.matchMedia('(hover:none) and (pointer:coarse)').matches
+  ? 'タップ'
+  : 'クリック'
+if (arcade && tap === 'タップ') {
+  for (const el of document.querySelectorAll('.guide .steps li'))
+    el.textContent = el.textContent
+      .replace('にカーソルを合わせてクリック', 'を狙ってタップ')
+      .replaceAll('クリック', 'タップ')
+}
+const actionHints = {
+  duck: {
+    ready: '浮き輪を狙って' + tap + 'で発射！',
+    flying: 'どこでも' + tap + 'でジャンプ！',
+  },
+  daruma: { ready: 'だるまを' + tap + '！ 青は大爆発' },
+  gummy: { ready: 'グミを' + tap + '！ 落ちて4つで連鎖', drop: tap + 'で早送り' },
+}[id]
+function updateHint(s) {
+  const text = actionHints[s.phase] ?? s.indicator
+  if (hint.textContent !== text) hint.textContent = text
+}
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 let scene, movies, effects, keys, prints
 if (feature) {
   const [graphics, audio, clips, keyboard] = await Promise.all([
-    import('./premiere/view.js?v=10'),
-    import('./premiere/effects.js?v=10'),
-    import('./premiere/reel.js?v=10'),
-    import('./premiere/keys.js?v=10'),
+    import('./premiere/view.js?v=11'),
+    import('./premiere/effects.js?v=11'),
+    import('./premiere/reel.js?v=11'),
+    import('./premiere/keys.js?v=11'),
   ])
   scene = await graphics.loadScene(id, c, reduced)
   if (current) {
     const type = id === 'ojigi' ? 'yuji' : 'yusei'
     const [cards] = await Promise.all([
-      import('./shorts/prints.js'),
-      ...[type, 'dela', 'jp'].map((name) =>
+      import('./shorts/prints.js?v=11'),
+      ...(arcade ? ['dela', 'jp'] : [type, 'dela', 'jp']).map((name) =>
         document.fonts.load('400 20px ' + name).catch(() => []),
       ),
     ])
@@ -83,6 +106,7 @@ function keyboardRound() {
     document.querySelector('dialog[open]')
   )
     return
+  if (arcade) effects.arm()
   advance(performance.now())
   if (state === 'playing') return run
 }
@@ -230,7 +254,7 @@ function panel(next) {
   document.body.classList.toggle('playing', next === 'playing')
   for (const el of document.querySelectorAll('.panel')) el.hidden = next !== el.id
   $('#pause').disabled = state !== 'playing'
-  mode.disabled = state === 'playing'
+  mode.disabled = !arcade && state === 'playing'
 }
 function finish() {
   if (state !== 'playing') return
@@ -334,6 +358,9 @@ function finish() {
     const resultText = () => {
       if (current) {
         const prompt = {
+          duck: 'このアヒル、もっと飛ばせる？',
+          daruma: '3発で全員吹き飛ばせる？',
+          gummy: 'この並び、何連鎖いける？',
           neko: '3匹ともいい顔で撮れる？',
           ojigi: 'この会見、代わりに謝ってみて！',
           nigaoe: '3秒で覚えた顔、どこまで似せられる？',
@@ -464,6 +491,7 @@ function observeInput() {
   if (
     firstActionWait != null &&
     run.hasInput &&
+    (!arcade || run.round.view.phase !== 'ready') &&
     (id !== 'guard' || run.round.view.phase !== 'ready') &&
     (id !== 'brake' || run.round.view.ticks >= 15)
   ) {
@@ -478,6 +506,7 @@ function observeInput() {
 function advance(now) {
   const delta = Math.max(0, now - last)
   last = now
+  if (delta > 1000 && arcade && waitingForPlayer(id, run)) return
   if (delta > 1000) {
     pause()
     return
@@ -491,9 +520,11 @@ function advance(now) {
     return
   }
   remainder += delta * hz
-  while (remainder >= 1000 && !run.end) {
+  // A fractional display timestamp can otherwise put an exact multiple
+  // of 1/120 s one simulation tick behind at the next pointer event.
+  while (remainder + (arcade ? 1e-6 : 0) >= 1000 && !run.end) {
     run.step()
-    remainder -= 1000
+    remainder = Math.max(0, remainder - 1000)
     if (waitingForPlayer(id, run)) {
       remainder = 0
       break
@@ -540,6 +571,7 @@ function frame() {
     g.prompt = waitingForPlayer(id, run)
     if (feature) {
       scene.render(g, round)
+      if (arcade) updateHint(round.view)
     } else if (festival) renderFestival(g, round, hover)
     else {
       background()
@@ -554,6 +586,18 @@ function frame() {
   const amount = score(g.score)
   if ($('#score').textContent !== amount) {
     $('#score').textContent = amount
+    if (arcade && duel && state === 'playing') {
+      const diff = duel.goal - g.score
+      $('#duel').textContent =
+        '目標 ' +
+        score(duel.goal) +
+        '　' +
+        (diff > 0
+          ? 'あと ' + score(diff)
+          : diff === 0
+            ? '追いついた！'
+            : '記録を抜いた！')
+    }
     const ahead = bestOnEntry != null && g.score > bestOnEntry
     $('#score').classList.toggle('ahead', ahead)
     progressLabel.textContent = ahead ? 'ベスト超え！' : '今回の記録'
@@ -612,18 +656,26 @@ function start(newSet = false) {
   const retry =
     !newSet && feature && run && (!daily || daySeed(day, id) === run.record().seed)
   const previousStops = id === 'brake' && run?.round.view.stops.map((r) => r.position)
-  run = createRun(
-    id,
+  const seed =
     duel?.seed ??
-      (retry ? run.record().seed : null) ??
-      (daily ? daySeed(day, id) : crypto.getRandomValues(new Uint32Array(1))[0]),
-    beep,
-    festival || feature || id === 'sushi',
-  )
+    (retry ? run.record().seed : null) ??
+    (daily ? daySeed(day, id) : crypto.getRandomValues(new Uint32Array(1))[0])
+  const priorHeight = id === 'duck' && newSet && run?.round.view.home[1]
+  run = createRun(id, seed, beep, festival || feature || id === 'sushi')
+  // Two distinct courses can start on the very same ring. Flip the most
+  // significant seed bit to shift its height by half the first draw's range.
+  if (
+    priorHeight &&
+    !duel &&
+    !daily &&
+    Math.abs(run.round.view.home[1] - priorHeight) < 15
+  ) {
+    run = createRun(id, (seed ^ 0x80000000) >>> 0, beep, true)
+  }
   keys?.clear()
   if (feature) {
     if (previousStops && retry) run.round.view.previous = previousStops
-    effects.arm()
+    if (!arcade || previous !== 'intro' || duel) effects.arm()
     run.g.effect = effects.effect
   }
   pops.length = 0
@@ -633,11 +685,13 @@ function start(newSet = false) {
   }
   remainder = 0
   personal()
-  beep()
+  if (arcade) {
+    run.g.target = duel?.goal ?? bestOnEntry
+  } else beep()
   events(
     previous === 'result'
       ? 'game_retry'
-      : previous === 'paused'
+      : previous === 'paused' || previous === 'playing'
         ? 'game_restart'
         : 'game_start',
   )
@@ -664,29 +718,79 @@ $('#start span').textContent =
   current && duel ? '同じお題で挑戦' : festival ? 'はじめる' : 'スタート'
 $('#start').disabled = false
 for (const b of document.querySelectorAll('.retry')) b.onclick = () => start()
+if (arcade) {
+  $('#restart').onclick = () => start()
+  window.addEventListener('keydown', (e) => {
+    if (
+      !e.isTrusted ||
+      e.code !== 'KeyR' ||
+      e.repeat ||
+      e.metaKey ||
+      e.ctrlKey ||
+      e.altKey ||
+      e.isComposing ||
+      state === 'intro' ||
+      pointer != null ||
+      e.target.closest('input,textarea,[contenteditable]') ||
+      document.querySelector('dialog[open]')
+    )
+      return
+    e.preventDefault()
+    start()
+  })
+}
+function suspend() {
+  // Between turns the board is frozen. Switching windows shouldn't put
+  // an overlay over a board a player has yet to touch.
+  if (arcade && state === 'playing' && run.round.view.phase === 'ready') {
+    if (pointer != null) run.input(3)
+    run.g.cursor = null
+    pointer = null
+    last = performance.now()
+    return
+  }
+  pause()
+}
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) pause()
+  if (document.hidden) suspend()
+  else if (arcade && state === 'playing') last = performance.now()
 })
+function position(e, bounds = canvas.getBoundingClientRect()) {
+  const coord = (v, size) => Math.max(0, Math.min(size, Math.round(v * size)))
+  return [
+    coord((e.clientX - bounds.left) / bounds.width, 360),
+    coord((e.clientY - bounds.top) / bounds.height, canvas.height / 2),
+  ]
+}
 function send(e, type) {
   if (!e.isTrusted || state !== 'playing') return false
   advance(performance.now())
   if (state !== 'playing') return false
-  const r = canvas.getBoundingClientRect()
-  const coord = (v, size) => Math.max(0, Math.min(size, Math.round(v * size)))
-  const accepted =
-    type >= 2 && type !== 5
+  const bounds = canvas.getBoundingClientRect()
+  const outside =
+    arcade &&
+    type === 5 &&
+    (e.clientX < bounds.left - 6 ||
+      e.clientX > bounds.right + 6 ||
+      e.clientY < bounds.top - 6 ||
+      e.clientY > bounds.bottom + 6)
+  if (outside) run.g.cursor = null
+  const accepted = outside
+    ? run.input(3)
+    : type >= 2 && type !== 5
       ? run.input(type)
-      : run.input(
-          type,
-          coord((e.clientX - r.left) / r.width, 360),
-          coord((e.clientY - r.top) / r.height, festival || feature ? 540 : 420),
-        )
+      : run.input(type, ...position(e, bounds))
   if (run.end) finish()
   return accepted
 }
 canvas.onpointerdown = (e) => {
   if (pointer != null || e.button !== 0 || !e.isTrusted || state !== 'playing') return
   keys?.clear(run)
+  if (arcade) {
+    effects.arm()
+    run.g.cursor = e.pointerType === 'touch' ? null : position(e)
+    canvas.focus({ preventScroll: true })
+  }
   if (id === 'nigaoe') run.round.view.keyboard = false
   if (!send(e, 0) || state !== 'playing') return
   hover = null
@@ -694,7 +798,17 @@ canvas.onpointerdown = (e) => {
   canvas.setPointerCapture(pointer)
 }
 function preview(e) {
-  if (e.pointerType !== 'mouse' || state !== 'playing' || feature || festival) return
+  if (
+    state !== 'playing' ||
+    (feature && !arcade) ||
+    festival ||
+    !['mouse', 'pen'].includes(e.pointerType)
+  )
+    return
+  if (arcade) {
+    if (pointer == null || pointer === e.pointerId) run.g.cursor = position(e)
+    return
+  }
   const bounds = canvas.getBoundingClientRect()
   run.g.cursor = [
     ((e.clientX - bounds.left) * 360) / bounds.width,
@@ -736,13 +850,20 @@ canvas.onlostpointercapture =
       }
     }
 canvas.oncontextmenu = (e) => e.preventDefault()
-window.addEventListener('blur', pause)
+window.addEventListener('blur', suspend)
 
-// The poster opens the instructions. The play button is a direct start.
-if (current && !duel && !daily && params.get('play') === '1' && !document.hidden) {
-  const url = new URL(location.href)
-  url.searchParams.delete('play')
-  history.replaceState(null, '', url)
+// The new boards are playable on load. The friend link still opens on
+// the received picture so the target and the challenge are visible.
+if (
+  current &&
+  !duel &&
+  (arcade || (!daily && params.get('play') === '1' && !document.hidden))
+) {
+  if (params.has('play')) {
+    const url = new URL(location.href)
+    url.searchParams.delete('play')
+    history.replaceState(null, '', url)
+  }
   start()
 }
 

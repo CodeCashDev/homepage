@@ -1,13 +1,18 @@
-import { isShort, premiere, rulesFor, acceptsRules } from './rules.js?v=10'
+import { isShort, premiere, rulesFor, acceptsRules } from './rules.js?v=11'
 // Shared links pin a seed, never a stored score. The target is an informal goal.
 export function challenge(params, dailySeed, id) {
   // Old links still open the same game but cannot set a target in another unit.
   if (premiere(id) && !acceptsRules(id, Number(params.get('r')))) return null
   const raw = params.get('seed'),
     target = params.get('goal')
-  if (!/^\d{1,10}$/.test(raw) || Number(raw) > 0xffffffff || !/^\d{1,7}$/.test(target))
+  if (
+    !/^\d{1,10}$/.test(raw) ||
+    Number(raw) > 0xffffffff ||
+    !/^\d{1,7}$/.test(target)
+  )
     return null
-  if (isShort(id) && Number(target) > (id === 'nigaoe' ? 100 : 300)) return null
+  const max = { duck: 1850, daruma: 5800, gummy: 294000, nigaoe: 100 }
+  if (isShort(id) && Number(target) > (max[id] ?? 300)) return null
   return {
     seed: Number(raw),
     goal: Number(target),
@@ -151,6 +156,9 @@ export async function downloadCard({
 
 // Set each goal in its game's own units. The last one awards a title.
 const goals = {
+  duck: [150, 400, 850, '空飛ぶアヒル'],
+  daruma: [3000, 3700, 4600, 'だるま落とし名人'],
+  gummy: [1000, 3000, 6500, 'グミ食べ放題'],
   neko: [160, 230, 275, '敏腕カメラマン'],
   ojigi: [80, 180, 260, 'おじぎの達人'],
   nigaoe: [45, 70, 90, '人間コピー機'],

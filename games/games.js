@@ -1,3 +1,6 @@
+import { duck } from './shorts/duck.js'
+import { daruma } from './shorts/daruma.js'
+import { gummy } from './shorts/gummy.js'
 import { neko } from './shorts/neko.js'
 import { ojigi } from './shorts/ojigi.js'
 import { nigaoe } from './shorts/nigaoe.js'
@@ -1747,6 +1750,9 @@ function cake(g) {
   }
 }
 export const games = {
+  duck,
+  daruma,
+  gummy,
   neko,
   ojigi,
   nigaoe,

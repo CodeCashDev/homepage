@@ -1,3 +1,44 @@
+import { isArcade } from '../rules.js?v=11'
+import { constrain } from '../shorts/pointer.js'
+import { center, tileAt, spacing } from '../shorts/gummy.js'
+import { targetAt } from '../shorts/daruma.js'
+
+// Each arrow key targets a whole piece. Even after a collapse the next
+// daruma is chosen from the ones still in play.
+function steer(id, run, code, shift) {
+  const s = run.round.view
+  const [x, y] = run.g.cursor ?? s.home
+  const dx = Number(code === 'ArrowRight') - Number(code === 'ArrowLeft')
+  const dy = Number(code === 'ArrowDown') - Number(code === 'ArrowUp')
+  if (id === 'gummy') {
+    const i = tileAt(x, y)
+    const [a, b] = i < 0 ? s.home : center(i)
+    return [
+      constrain(a + dx * spacing, 45, 315),
+      constrain(b + dy * spacing, 74, 344),
+    ]
+  }
+  if (id === 'daruma') {
+    const from = targetAt(s, x, y) ?? { x, y }
+    let closest = Infinity,
+      next = from
+    for (const d of s.pieces) {
+      if (!d.body || d.fuse || d === from) continue
+      const a = d.x - from.x,
+        b = d.y - from.y
+      const along = a * dx + b * dy
+      if (along < 9) continue
+      const cost = along + Math.abs(a * dy - b * dx) * 1.6
+      if (cost < closest) {
+        next = d
+        closest = cost
+      }
+    }
+    return [Math.round(next.x), Math.round(next.y)]
+  }
+  const step = shift ? 2 : 12
+  return [constrain(x + dx * step, 60, 354), constrain(y + dy * step, 52, 318)]
+}
 // Keyboard and touch use exactly the same replay input format.
 export function controls(id, play, pause) {
   let held = null
@@ -16,7 +57,12 @@ export function controls(id, play, pause) {
     if (!e.isTrusted || e.altKey || e.metaKey || e.ctrlKey) return
     const code = e.code
     const arrow = code.startsWith('Arrow')
-    if (!(code in strokes) && !(id === 'nigaoe' && arrow) && code !== 'Escape') return
+    if (
+      !(code in strokes) &&
+      !((id === 'nigaoe' || isArcade(id)) && arrow) &&
+      code !== 'Escape'
+    )
+      return
     if (code !== 'Escape' && e.target.closest('button,a')) return
     const run = play()
     if (!run) return
@@ -25,6 +71,15 @@ export function controls(id, play, pause) {
       return
     }
     const s = run.round.view
+    if (isArcade(id)) {
+      e.preventDefault()
+      if (arrow) run.g.cursor = steer(id, run, code, e.shiftKey)
+      else if (!e.repeat) {
+        const point = run.g.cursor ?? s.home
+        if (run.input(0, ...point.map(Math.round))) run.input(2)
+      }
+      return
+    }
     if (id === 'nigaoe' && arrow && s.phase === 'place') {
       e.preventDefault()
       const [x, y] = s.cursor

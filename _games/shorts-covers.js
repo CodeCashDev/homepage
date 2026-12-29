@@ -6,7 +6,7 @@ import { portrait as catShot } from '../games/shorts/neko.js'
 import { president, microphone, wig } from '../games/shorts/ojigi-art.js'
 import { portrait, pencil, sheet, tape } from '../games/shorts/nigaoe-art.js'
 
-function title(p, str, size, x, y, options = {}) {
+export function title(p, str, size, x, y, options = {}) {
   const { c } = p
   const {
     fill = ink,
@@ -279,19 +279,31 @@ function bg(p, id, w, h, x, y) {
   }
 }
 
-export function poster(canvas, id, format) {
-  const [illustration, logo] = drawings[id]
+export function poster(canvas, id, format, custom) {
+  const [illustration, logo, background = bg] = custom ?? drawings[id]
   const p = pen(canvas.getContext('2d'))
   const portrait = format === 'box',
     wide = format === 'wide',
     header = format === 'hero'
   const w = portrait ? 360 : header ? 881.1 : wide ? 720 : 432
   const h = (canvas.height * w) / canvas.width
-  const x = portrait ? 180 : header ? 658 : wide ? 515 : 217
+  const x = portrait ? 180 : header ? (custom ? 625 : 658) : wide ? 515 : 217
   const y = portrait ? 155 : h / 2 + 11
-  const size = portrait ? 1 : header ? 1.52 : wide ? 1.25 : 1.16
+  const size = portrait
+    ? 1
+    : header
+      ? custom
+        ? 1.32
+        : 1.52
+      : wide
+        ? custom
+          ? 1.18
+          : 1.25
+        : custom
+          ? 1.03
+          : 1.16
   p.c.scale(canvas.width / w, canvas.width / w)
-  bg(p, id, w, h, x, y)
+  background(p, id, w, h, x, y)
   p.at(x, y, size, 0, () => illustration(p))
   if (portrait || wide) {
     p.at(portrait ? 182 : 181, portrait ? 316 : 188, portrait ? 1.04 : 1.03, 0, () =>
@@ -327,7 +339,7 @@ export async function shareCover(canvas, kind, releases) {
   const bg = studio ? '#101216' : '#fffcf4'
   const fg = studio ? '#fffaf2' : ink
   const art = archive
-    ? ['brake', 'haul', 'guard'].map((id) => '/games/covers/' + id + '.webp')
+    ? ['neko', 'ojigi', 'nigaoe'].map((id) => '/games/covers/' + id + '.webp')
     : releases.map((id) => '/games/shorts/' + id + '.webp')
   const load = async (src) => {
     const img = new Image()
@@ -379,7 +391,7 @@ export async function shareCover(canvas, kind, releases) {
             c.drawImage(image, -312, -195, 624, 390)
             box(-176, 106, 352, 89, '#11131aeb')
             text(
-              ['終電ブレーキ', '限界引越し', '国宝防衛線'][index],
+              ['ねこの証明写真', '謝りすぎ社長', 'うろおぼえ似顔絵'][index],
               0,
               150,
               41,

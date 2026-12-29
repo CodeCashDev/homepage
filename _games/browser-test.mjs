@@ -6,6 +6,7 @@ import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import catalog from './catalog.mjs'
+import { checkArcade } from './arcade-browser.mjs'
 import { checkShorts } from './shorts-browser.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -26,7 +27,8 @@ for (const name of engines.length ? engines : ['chromium']) {
       outside = []
     page.on('pageerror', (e) => errors.push(e.message))
     page.setDefaultTimeout(10000)
-    await page.route('**/*', (route) => {
+    page.setDefaultNavigationTimeout(30000)
+    const serve = (route) => {
       const url = new URL(route.request().url())
       if (url.origin !== host) {
         outside.push(url.hostname)
@@ -35,7 +37,8 @@ for (const name of engines.length ? engines : ['chromium']) {
       const file =
         url.pathname.slice(1) + (url.pathname.endsWith('/') ? 'index.html' : '')
       return route.fulfill({ path: root + file })
-    })
+    }
+    await page.route('**/*', serve)
     const el = (s) => page.locator(s)
     const text = (s) => el(s).textContent()
     const score = async () => Number((await text('#score')).replace(/\D/g, ''))
@@ -53,7 +56,7 @@ for (const name of engines.length ? engines : ['chromium']) {
         window.now = performance.now()
         performance.now = () => window.now
       })
-      await el('#start').tap()
+      if (await el('#start').isVisible()) await el('#start').tap()
       await el('#machine[data-state=playing]').waitFor()
     }
     const tick = (frames) =>
@@ -109,11 +112,14 @@ for (const name of engines.length ? engines : ['chromium']) {
       assert.deepEqual(await observed(), [])
     }
     await checkShorts({ page, host, name, open, tick, inside })
+    await checkArcade({ browser, host, name, route: serve })
     assert.deepEqual(outside, [])
     // A challenge with fixed station times. Restart after an early run to
     // check the old record, live lead, new personal best and X draft.
     const challenge = '?seed=31&goal=2500&r=7'
-    await page.evaluate(() => localStorage.setItem('oyatsu.stats', JSON.stringify('yes')))
+    await page.evaluate(() =>
+      localStorage.setItem('oyatsu.stats', JSON.stringify('yes')),
+    )
     await open('brake', challenge)
     await tick(160)
     await el('#pause').tap()

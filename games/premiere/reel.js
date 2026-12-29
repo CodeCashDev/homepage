@@ -1,4 +1,6 @@
-import { createRun, hz } from '../replay.js?v=10'
+import { isArcade } from '../rules.js?v=11'
+import { fieldHeight } from '../shorts/pointer.js'
+import { createRun, hz } from '../replay.js?v=11'
 import {
   paint,
   paper,
@@ -12,14 +14,25 @@ import {
   floor,
   abs,
 } from './paint.js?v=7'
-import { synthesizer } from './effects.js?v=10'
+import { synthesizer } from './effects.js?v=11'
 import { offset } from './brake.js?v=7'
-import { challengeCode } from '../challenge.js?v=10'
+import { challengeCode } from '../challenge.js?v=11'
 
 // Derive the highlight from the actual round. Replay forward from its seed
 // on demand instead of recording a full game or retaining a frame history.
 export function moment(id, s, record) {
   const end = record.frame / hz
+  if (s.report && isArcade(id)) {
+    const t = s.report.focus
+    const start = max(0, min(t - 5, end - 7.2))
+    return {
+      start,
+      finish: min(end, start + 7.2),
+      photo: t,
+      intro: s.report.intro,
+      caption: s.report.caption,
+    }
+  }
   if (s.report) {
     // Keep the set-up and reveal together. Only the press conference is
     // long enough to need a cut, from its first tap through the photo.
@@ -123,7 +136,16 @@ export function reel({ view, record, focus, title, score, detail, link, endCard 
       c.beginPath()
       c.rect(0, 50, 360, 540)
       c.clip()
-      c.translate(0, 50)
+      const arcade = isArcade(record.id)
+      const top = arcade ? (640 - fieldHeight) / 2 : 50
+      if (arcade) {
+        text(focus.intro, 180, 89, 20, amber, 'center', 850, 335)
+        text(run.round.view.indicator, 180, 550, 18, paper, 'center', 750, 332)
+        c.beginPath()
+        c.rect(0, top, 360, fieldHeight)
+        c.clip()
+      }
+      c.translate(0, top)
       view.render(run.g, run.round, c)
       c.restore()
       rect(0, 0, 360, 50, night)
@@ -132,8 +154,11 @@ export function reel({ view, record, focus, title, score, detail, link, endCard 
       text(title, 26, 25, 18, paper, 'left', 800, 230)
       tag('CodeTas', 344, 25, 17, paper, 'right')
       rect(0, 587, 360 * clamp(t / duration), 3, vermilion)
-      const caption =
-        focus.intro && run.g.t < focus.photo ? focus.intro : focus.caption
+      const caption = arcade
+        ? 'スキマプレイ　｜　codetas.com'
+        : focus.intro && run.g.t < focus.photo
+          ? focus.intro
+          : focus.caption
       text(caption, 180, 614, 15, amber, 'center', 750, 336)
       if (t >= duration) {
         rect(0, 50, 360, 537, '#070d13df')

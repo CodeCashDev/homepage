@@ -1,5 +1,7 @@
-export const releases = ['neko', 'ojigi', 'nigaoe']
-export const isShort = (id) => releases.includes(id)
+export const releases = ['duck', 'daruma', 'gummy']
+export const photoGames = ['neko', 'ojigi', 'nigaoe']
+export const isArcade = (id) => releases.includes(id)
+export const isShort = (id) => isArcade(id) || photoGames.includes(id)
 // Some archive games changed scoring units. Preserve earlier records without
 // ever comparing yen with an item count.
 export const premiere = (id) => isShort(id) || ['brake', 'haul', 'guard'].includes(id)

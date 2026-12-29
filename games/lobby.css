@@ -136,11 +136,17 @@ footer .logo img {
   height: 100%;
   object-fit: cover;
 }
-[data-id='ojigi'] .sleeve {
-  background: #2544a1;
+[data-id='duck'] .sleeve {
+  background: #40cde8;
 }
-[data-id='nigaoe'] .sleeve {
-  background: #78dabe;
+[data-id='daruma'] .sleeve {
+  background: #80203a;
+}
+[data-id='gummy'] .sleeve {
+  background: #ef6d99;
+}
+.box-link p span {
+  display:inline-block;
 }
 .box-link p {
   margin: 19px 1px 15px;

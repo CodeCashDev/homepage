@@ -12,7 +12,8 @@ import {
   shelf,
 } from './lobby.mjs'
 import * as shorts from './shorts-page.mjs'
-import { isShort } from '../games/rules.js'
+import { fieldHeight } from '../games/shorts/pointer.js'
+import { isShort, isArcade } from '../games/rules.js'
 import { prepareAds, placement } from './ads.mjs'
 const ad = prepareAds(JSON.parse(read('_games/ads.json', 'utf8')))
 const partner = placement(JSON.parse(read('_games/partner.json', 'utf8')))
@@ -40,7 +41,7 @@ function page(slug, title, desc, content, art = 'haul', game = null) {
   const img =
     base +
     (social ? 'social/' + social + '.jpg' : 'covers/' + art + '.webp') +
-    (current || !game ? '?v=10' : '?v=7')
+    (current || !game ? '?v=11' : '?v=7')
   urls.push(url)
   mkdirSync('games/' + slug, { recursive: true })
   write(
@@ -55,16 +56,17 @@ function page(slug, title, desc, content, art = 'haul', game = null) {
 <meta property="og:description" content="${desc}"><meta property="og:image" content="${img}"><meta property="og:image:alt" content="${title}">
 ${social ? '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg">' : ''}
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#fffcf4">
-<link rel="preload" href="/games/art/jp.woff2?v=10" as="font" type="font/woff2" crossorigin>
-${game ? '<link rel="modulepreload" href="/games/engine.js?v=10"><link rel="modulepreload" href="/games/replay.js?v=10">' : ''}
+<link rel="preload" href="/games/art/jp.woff2?v=11" as="font" type="font/woff2" crossorigin>
+${game ? '<link rel="modulepreload" href="/games/engine.js?v=11"><link rel="modulepreload" href="/games/replay.js?v=11">' : ''}
 ${current ? `<link rel="modulepreload" href="/games/shorts/${art}-view.js">` : game && social ? `<link rel="modulepreload" href="/games/premiere/${art}-view.js?v=8"><link rel="preload" href="/games/premiere/${art}.webp?v=7" as="image"><link rel="preload" href="/assets/number.woff2" as="font" type="font/woff2" crossorigin>` : ''}
-<link rel="preload" href="/games/shorts/dela.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/showcase.css?v=7"><link rel="stylesheet" href="/games/shorts/type.css">
-<link rel="stylesheet" href="/games/style.css?v=10"><link rel="stylesheet" href="/games/lobby.css">
-${current ? '<link rel="stylesheet" href="/games/shorts/page.css">' : ''}
+<link rel="preload" href="/games/shorts/dela.woff2?v=11" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/showcase.css?v=7"><link rel="stylesheet" href="/games/shorts/type.css?v=11">
+<link rel="stylesheet" href="/games/style.css?v=11"><link rel="stylesheet" href="/games/lobby.css?v=11">
+${current ? '<link rel="stylesheet" href="/games/shorts/page.css?v=11">' : ''}
+${isArcade(art) ? '<link rel="stylesheet" href="/games/shorts/arcade.css">' : ''}
 ${game ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'VideoGame', name: game[1], description: desc, genre: game[2], playMode: 'SinglePlayer', url, image: img, gamePlatform: 'Web browser', inLanguage: 'ja', isAccessibleForFree: true })}</script>` : ''}
-<script type="module" src="/games/ui.js?v=10"></script></head>
-<body class="${current ? 'game short' : game ? 'game' : slug === 'archive/' ? 'catalog archive' : slug ? 'document' : 'catalog'}"><header><div class="wrap">${logo}${nav}</div></header>
+<script type="module" src="/games/ui.js?v=11"></script></head>
+<body class="${isArcade(art) ? 'game short arcade' : current ? 'game short' : game ? 'game' : slug === 'archive/' ? 'catalog archive' : slug ? 'document' : 'catalog'}"><header><div class="wrap">${logo}${nav}</div></header>
 <main class="wrap">${content}</main>
 <footer><div class="wrap">${logo}<div><a href="/games/about/">運営・お問い合わせ</a><a href="/games/partners/">広告掲載</a><a href="/games/terms/">利用規約</a><a href="/games/privacy/">プライバシー</a><button id="settings">計測設定</button></div><a href="/">© CodeTas</a></div></footer>
 <dialog id="prefs"><form method="dialog"><h2>アクセス解析の設定</h2><p>ゲームの改善に役立てるため、Google アナリティクスで閲覧やプレイの状況を計測してもいいですか？ 選択はこのブラウザに保存されます。</p><a href="/games/privacy/">プライバシーポリシー</a><div class="row"><button class="sub" value="no">許可しない</button><button class="primary" value="yes">許可する</button></div></form></dialog>
@@ -151,7 +153,7 @@ const clipDialog = `<dialog id="clip" aria-label="プレイのハイライト">
 page(
   '',
   brand + '｜無料で遊べるブラウザゲーム',
-  'ねこの証明写真、謝りすぎ社長、うろおぼえ似顔絵。遊んだ結果を画像やリンクで送れる無料ブラウザゲーム。スマホとPCに対応。',
+  'ぶっとびアヒル、だるまドカン！、グミ大連鎖。クリックやタップで遊べる無料ブラウザゲーム。結果を画像や動画で友達に送ろう。',
   `${shelf}
 ${partner}
 <section class="note"><h2>スキマプレイについて</h2>
@@ -176,7 +178,8 @@ catalog.forEach((game) => {
   const feature = Object.hasOwn(releases, id)
   const tall = feature || id === 'yoidama'
   const current = isShort(id)
-  const peers = current ? featured : archive
+  const arcade = isArcade(id)
+  const peers = arcade ? featured : archive
   const related = peers
     .filter((g) => g !== game)
     .sort((a, b) => Number(b[2] === cat) - Number(a[2] === cat))
@@ -188,12 +191,12 @@ catalog.forEach((game) => {
     desc + ' ' + how,
     `
 <h1 class="sr-only">${name}</h1>
-<div class="crumb"><a href="${current ? '/games/' : '/games/archive/'}">${icon('back')} ${current ? '新作一覧へ' : 'アーカイブへ'}</a><button class="daily" id="mode">今日のチャレンジ</button></div>
+<div class="crumb"><a href="${arcade ? '/games/' : '/games/archive/'}">${icon('back')} ${arcade ? '新作一覧へ' : 'アーカイブへ'}</a><button class="daily" id="mode">今日のチャレンジ</button></div>
 <div class="playpage">
 <section id="machine" class="${tall ? 'tall' : ''}" data-state="intro" data-game="${id}" data-unit="${unit}">
 <div id="duel" hidden></div>${current ? '' : `<div class="finish-heading"><img src="/games/covers/${id}.webp?v=7" alt=""><span>RESULT</span><b>${name}</b></div>`}
-<div class="hud"><div><span>今回の記録</span> <b id="score">0${unit}</b></div><div class="pb"><span class="pblabel">自己ベスト</span> <b id="personal">—</b></div><span id="time"></span>${tall ? '<button id="chime" aria-label="効果音の切り替え" aria-pressed="false">' + icon('sound') + icon('mute') + '</button>' : ''}<button id="pause"  disabled aria-label="一時停止">${icon('pause')}</button></div>
-<div class="stage"><canvas tabindex="0" width="720" height="${tall ? 1080 : 840}" aria-label="${name}のゲーム画面。${firstMove[id]}"></canvas>
+<div class="hud"><div><span>今回の記録</span> <b id="score">0${unit}</b></div><div class="pb"><span class="pblabel">自己ベスト</span> <b id="personal">—</b></div><span id="time"></span>${arcade ? '<button id="restart" aria-label="最初からやり直す" title="やり直す (R)" aria-keyshortcuts="R">' + icon('restart') + '</button>' : ''}${tall ? '<button id="chime" aria-label="効果音の切り替え" aria-pressed="false">' + icon('sound') + icon('mute') + '</button>' : ''}<button id="pause"  disabled aria-label="一時停止">${icon('pause')}</button></div>
+<div class="stage"><canvas tabindex="0" width="720" height="${arcade ? 2 * fieldHeight : tall ? 1080 : 840}" aria-label="${name}のゲーム画面。${firstMove[id]}"></canvas>
 ${id === 'neon' ? '<img id="city" src="/games/art/city.png" hidden alt=""><img id="jet" src="/games/art/jet.png" hidden alt="">' : ''}
 ${
   id === 'yoidama'
@@ -220,7 +223,7 @@ ${feature ? '<button class="clipButton" id="clipOpen" hidden>' + icon('clip') + 
 <input id="manual" readonly hidden aria-label="挑戦リンク">
 <a class="next" href="/games/${next[0]}/">次のゲーム&#x3000;${next[1]} →</a>
 </div>`
-}</div></section>
+}</div>${arcade ? '<div id="hint"></div>' : ''}</section>
 <section class="guide"><small aria-hidden="true">HOW TO PLAY</small><div class="guideTitle" aria-hidden="true">${name}</div><p>${feature ? releases[id][0] : desc}</p>
 <h2>遊び方</h2>${
       feature
@@ -254,12 +257,12 @@ for (const [id, title, body] of [
   [
     'terms',
     '利用規約',
-    '<h2>遊び方と共有</h2><p>個人で無料で遊べます。結果画像やプレイ動画はSNSなどで共有できます。挑戦リンクや画像・動画のQRコードを開くと、同じ初期条件で遊べます。目標の得点はリンクに記載された値で、公式記録ではありません。ねこの証明写真、謝りすぎ社長、うろおぼえ似顔絵では、共有リンクから送り手の結果も見ることができます。</p><h2>お願い</h2><p>イラストやプログラムの無断転載・再配布、運営を妨げるアクセスはご遠慮ください。ゲームの更新・終了に伴い、記録が利用できなくなる場合があります。記録に金銭的な価値はありません。</p><h2>使用フォント</h2><p><a href="/games/shorts/dela-OFL.txt">Dela Gothic One</a>、<a href="/games/shorts/yuji-OFL.txt">Yuji Syuku</a>、<a href="/games/shorts/yusei-OFL.txt">Yusei Magic</a>、<a href="/assets/outfit-OFL.txt">Outfit</a>、<a href="/assets/number-OFL.txt">Oswald</a>、Noto Sans JP と <a href="/games/yoidama/OFL.txt">Noto Serif JP</a> の一部を使用しています。<a href="/games/art/OFL.txt">SIL Open Font License</a></p>',
+    '<h2>遊び方と共有</h2><p>個人で無料で遊べます。結果画像やプレイ動画はSNSなどで共有できます。挑戦リンクや画像・動画のQRコードを開くと、同じ初期条件で遊べます。目標の得点はリンクに記載された値で、公式記録ではありません。ぶっとびアヒル、だるまドカン！、グミ大連鎖、ねこの証明写真、謝りすぎ社長、うろおぼえ似顔絵では、共有リンクから送り手の結果も見ることができます。</p><h2>お願い</h2><p>イラストやプログラムの無断転載・再配布、運営を妨げるアクセスはご遠慮ください。ゲームの更新・終了に伴い、記録が利用できなくなる場合があります。記録に金銭的な価値はありません。</p><h2>使用フォント</h2><p><a href="/games/shorts/dela-OFL.txt">Dela Gothic One</a>、<a href="/games/shorts/yuji-OFL.txt">Yuji Syuku</a>、<a href="/games/shorts/yusei-OFL.txt">Yusei Magic</a>、<a href="/assets/outfit-OFL.txt">Outfit</a>、<a href="/assets/number-OFL.txt">Oswald</a>、Noto Sans JP と <a href="/games/yoidama/OFL.txt">Noto Serif JP</a> の一部を使用しています。<a href="/games/art/OFL.txt">SIL Open Font License</a></p>',
   ],
   [
     'privacy',
     'プライバシーポリシー',
-    '<p>CodeTas が運営するスキマプレイ（/games/ 以下）での情報の扱いです。</p><h2>ブラウザに保存する情報</h2><p>ベスト記録、その検算用と中断再開用のゲーム内の操作履歴、お気に入り、音と計測の設定はブラウザのローカルストレージに保存します。検算用の操作履歴はブラウザ内でのみ使用します。サイトデータを消去すると記録も削除されます。結果画像やプレイ動画はブラウザ内で作成します。カメラやマイクは使いません。共有はご自身の操作で行います。挑戦リンクと結果画像・動画のQRコードには、ゲームを再現するための初期値と目標の得点が含まれます。ねこの証明写真、謝りすぎ社長、うろおぼえ似顔絵では、写真のポーズやパーツの配置など、結果の絵を再現する数値も共有リンクの末尾に含まれます。リンクを知っている人は結果を閲覧できます。操作履歴そのものは共有しません。</p><h2>「その言い訳、通る？」について</h2><p>ひとりプレイと今日のお題の会話、手札、成績、試遊の集計はブラウザに保存します。設定からプレイデータをリセットできます。回答を運営に自動送信することはありません。友達対戦は別サイトで開き、対戦中の会話をサーバーに一時保存します。詳しくは<a href="https://uso-battle-r39x.auralblackbird32.chatgpt.site/privacy" rel="noreferrer">対戦サイトのプライバシーポリシー</a>をご覧ください。</p><h2>配信とアクセス解析</h2><p>ページの配信には <a href="https://docs.github.com/ja/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a> を使用し、配信元がIPアドレス等を扱います。許可を選んだ場合に限り、Google アナリティクスを読み込み、Cookie を使用して閲覧ページ、端末情報、ゲームの開始・最初の操作までの大まかな秒数・終了・得点・共有操作などを Google に送信し、利用状況の把握とサービス改善に使います。下部の計測設定でいつでも変更できます。<a href="https://policies.google.com/technologies/partner-sites?hl=ja">Google による情報の利用</a></p><h2>お問い合わせ</h2><p>メールの情報はお問い合わせへの対応に利用します。連絡先は <a href="mailto:support@codetas.com">support@codetas.com</a> です。</p>',
+    '<p>CodeTas が運営するスキマプレイ（/games/ 以下）での情報の扱いです。</p><h2>ブラウザに保存する情報</h2><p>ベスト記録、その検算用と中断再開用のゲーム内の操作履歴、お気に入り、音と計測の設定はブラウザのローカルストレージに保存します。検算用の操作履歴はブラウザ内でのみ使用します。サイトデータを消去すると記録も削除されます。結果画像やプレイ動画はブラウザ内で作成します。カメラやマイクは使いません。共有はご自身の操作で行います。挑戦リンクと結果画像・動画のQRコードには、ゲームを再現するための初期値と目標の得点が含まれます。ぶっとびアヒル、だるまドカン！、グミ大連鎖、ねこの証明写真、謝りすぎ社長、うろおぼえ似顔絵では、連鎖数や写真のポーズなど、結果の絵を再現する数値も共有リンクの末尾に含まれます。リンクを知っている人は結果を閲覧できます。操作履歴そのものは共有しません。</p><h2>「その言い訳、通る？」について</h2><p>ひとりプレイと今日のお題の会話、手札、成績、試遊の集計はブラウザに保存します。設定からプレイデータをリセットできます。回答を運営に自動送信することはありません。友達対戦は別サイトで開き、対戦中の会話をサーバーに一時保存します。詳しくは<a href="https://uso-battle-r39x.auralblackbird32.chatgpt.site/privacy" rel="noreferrer">対戦サイトのプライバシーポリシー</a>をご覧ください。</p><h2>配信とアクセス解析</h2><p>ページの配信には <a href="https://docs.github.com/ja/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a> を使用し、配信元がIPアドレス等を扱います。許可を選んだ場合に限り、Google アナリティクスを読み込み、Cookie を使用して閲覧ページ、端末情報、ゲームの開始・最初の操作までの大まかな秒数・終了・得点・共有操作などを Google に送信し、利用状況の把握とサービス改善に使います。下部の計測設定でいつでも変更できます。<a href="https://policies.google.com/technologies/partner-sites?hl=ja">Google による情報の利用</a></p><h2>お問い合わせ</h2><p>メールの情報はお問い合わせへの対応に利用します。連絡先は <a href="mailto:support@codetas.com">support@codetas.com</a> です。</p>',
   ],
 ])
   page(

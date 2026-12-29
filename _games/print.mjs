@@ -2,7 +2,7 @@
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
-import { releases } from '../games/rules.js'
+import { releases, photoGames } from '../games/rules.js'
 const require = createRequire(resolve('package.json'))
 const { chromium } = require('playwright')
 const sharp = require('sharp')
@@ -24,6 +24,7 @@ try {
   await page.goto(host)
   await page.evaluate(async () => {
     const { poster } = await import('/_games/shorts-covers.js')
+    const { arcade } = await import('/_games/arcade-covers.js')
     await Promise.all(
       ['400 26px dela', '400 24px yusei', '800 26px jp', '800 26px outfit'].map(
         async (name) => {
@@ -35,7 +36,7 @@ try {
       const canvas = document.createElement('canvas')
       canvas.width = w
       canvas.height = h
-      poster(canvas, id, format)
+      poster(canvas, id, format, arcade[id])
       return canvas.toDataURL().split(',')[1]
     }
   })
@@ -46,7 +47,9 @@ try {
     )
     return sharp(Buffer.from(raw, 'base64')).resize(w, h)
   }
-  for (const id of releases) {
+  for (const id of process.argv.includes('--all')
+    ? [...releases, ...photoGames]
+    : releases) {
     const box = await render(id, 'box', 900, 1000)
     await box
       .webp({ quality: 88, effort: 5 })

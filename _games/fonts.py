@@ -40,7 +40,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="Directory containing the four TTFs")
     fonts = parser.parse_args().source
-    games = chars("games/shorts/*.js", "_games/shorts-covers.js", "_games/lobby.mjs")
+    games = chars("games/shorts/*.js", "_games/*-covers.js", "_games/lobby.mjs")
     common = chars(
         "_games/build.mjs", "_games/shorts-page.mjs", "_games/catalog.mjs",
         "_games/print.mjs", "games/*.js", "games/premiere/*.js", "games/yoidama/*.js"
