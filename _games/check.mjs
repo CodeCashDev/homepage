@@ -69,8 +69,14 @@ const play = (id, seed = 1) => {
 for (const [id] of catalog) {
   const html = read('_games/retired/' + id + '/index.html', 'utf8')
   assert(html.includes('data-game="' + id + '"'))
-  for (const [, src] of html.matchAll(/(?:src|href)="(\/games\/[^"#?]*)/g))
-    assert(existsSync('.' + src), src)
+  for (const [, src] of html.matchAll(/(?:src|href)="(\/games\/[^"#?]*)/g)) {
+    // Retired pages link to archived HTML and still use shared game assets.
+    const file = src.endsWith('/') ? src + 'index.html' : src
+    assert(
+      existsSync(file.replace('/games/', '_games/retired/')) || existsSync('.' + file),
+      src,
+    )
+  }
   const { g, r, draw } = play(id)
   for (let f = 0; f < 1200 && !g.done; f++) {
     g.t += 1 / 120

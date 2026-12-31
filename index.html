@@ -1,190 +1,469 @@
 <!doctype html>
 <html lang="ja">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>CodeTas｜ゲーム開発スタジオ</title>
-  <meta name="description" content="CodeTasはブラウザゲームの企画・開発・運営を行うゲーム開発スタジオです。オリジナル作品をスキマプレイで公開中。商品やキャラクターを使ったキャンペーンゲームの制作もご相談ください。">
-  <link rel="canonical" href="https://www.codetas.com/">
-  <meta name="theme-color" content="#0f1114">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="ja_JP">
-  <meta property="og:site_name" content="CodeTas">
-  <meta property="og:title" content="CodeTas｜ゲーム開発スタジオ">
-  <meta property="og:description" content="「潮風ホームラン」と「その言い訳、通る？」をブラウザで遊べます。ゲーム制作のご相談もこちらから。">
-  <meta property="og:url" content="https://www.codetas.com/">
-  <meta property="og:image" content="https://www.codetas.com/ogp.png?v=12">
-  <meta property="og:image:alt" content="CodeTas ゲーム開発スタジオ。「潮風ホームラン」と「その言い訳、通る？」">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="/favicon.svg?v=7" type="image/svg+xml">
-  <link rel="preload" href="/assets/studio.woff2?v=12" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/showcase.css?v=7">
-  <script src="/assets/showcase.js?v=7" defer></script>
-  <link rel="stylesheet" href="/games/shorts/type.css?v=12">
-  <link rel="stylesheet" href="/styles.css?v=12">
-  <script src="/script.js?v=7" defer></script>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-29S2N31R45"></script>
-  <script>
-    window.dataLayer=window.dataLayer||[]
-    function gtag(){dataLayer.push(arguments)}
-    gtag('js',new Date())
-    gtag('config','G-29S2N31R45')
-  </script>
-  <script type="application/ld+json">
-    {"@context":"https://schema.org","@graph":[
-      {"@type":"Organization","@id":"https://www.codetas.com/#studio","name":"CodeTas","url":"https://www.codetas.com/","logo":"https://www.codetas.com/favicon.svg","email":"support@codetas.com","description":"オリジナルブラウザゲームの企画・開発・運営とキャンペーンゲーム制作を行うゲーム開発スタジオ。"},
-      {"@type":"WebSite","name":"CodeTas","url":"https://www.codetas.com/","publisher":{"@id":"https://www.codetas.com/#studio"}},
-      {"@type":"CollectionPage","name":"スキマプレイ","url":"https://www.codetas.com/games/","publisher":{"@id":"https://www.codetas.com/#studio"}}
-    ]}
-  </script>
-</head>
-<body>
-<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
- <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
- <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
- <symbol id="pad" viewBox="0 0 28 24"><path d="M9 5h10q5 0 6 8l1 5q0 5-5 2l-3-3H10l-3 3q-5 3-5-2l1-5q1-8 6-8Z"/><path d="M7 11h5m-2.5-2.5v5M18 12h.15M21 9.5h.15"/></symbol>
- <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></symbol>
-</svg>
-<a class="skip" href="#top" data-en="Skip to content">本文へ移動</a>
-<header class="bar">
- <div class="shell navbar">
-  <a href="/" class="wordmark"><img src="/favicon.svg?v=7" width="42" height="34" alt="">CodeTas</a>
-  <nav id="nav" aria-label="Menu">
-   <a href="#works" data-en="Games">ゲーム作品</a>
-   <a href="#services" data-en="Development">ゲーム開発</a>
-   <a href="#process" data-en="Process">制作の流れ</a>
-   <a href="#faq" data-en="FAQ">よくある質問</a>
-  </nav>
-  <div class="language"><button lang="ja" aria-pressed="true" data-lang="ja">JP</button><span>/</span><button lang="en" aria-pressed="false" data-lang="en">EN</button></div>
-  <a class="contact-button" href="#contact"><svg><use href="#mail"/></svg><span data-en="Contact">お問い合わせ</span></a>
-  <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="メニュー / Menu"><i></i><i></i><i></i></button>
- </div>
-</header>
-<main id="top" tabindex="-1">
- <h1 class="sr-only" data-en="CodeTas, independent game studio">CodeTas ゲーム開発スタジオ</h1>
- <section class="studio-hero" data-showcase aria-label="公開ゲーム / Games" aria-roledescription="carousel">
-  <div class="scene current">
-   <picture><source media="(max-width:680px)" srcset="/games/covers/shiokaze.webp"><img src="/assets/shiokaze.webp" alt="" width="1958" height="800" fetchpriority="high"></picture>
-   <div class="scene-copy">
-    <strong>CODETAS ORIGINAL</strong>
-    <h2 class="scene-title" data-en="Shiokaze Home Run">潮風ホームラン</h2>
-    <p><span data-en="Take on eight pitchers in a seaside ballpark.">海辺の球場で、8人の投手に挑戦。</span><br><span data-en="Even a swing and a miss makes you stronger.">空振りしても、打者は育つ。</span></p>
-    <div class="scene-actions">
-     <a class="play-now" href="/games/shiokaze/"><svg aria-hidden="true"><use href="#play"/></svg><span data-en="Play now">今すぐ遊ぶ</span></a>
-     <a class="browse" href="/games/"><span data-en="All games">ゲーム一覧</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
-    </div>
-   </div>
-  </div>
-  <div class="scene" inert aria-hidden="true">
-   <picture><source media="(max-width:680px)" srcset="/games/covers/iiwake.webp?v=12"><img src="/assets/iiwake.webp" alt="" width="1958" height="800" fetchpriority="low"></picture>
-   <div class="scene-copy">
-    <strong>CODETAS ORIGINAL</strong>
-    <h2 class="scene-title" data-en="Will That Excuse Fly?">その言い訳、通る？</h2>
-    <p><span data-en="Use a word from your hand to talk your way out.">手札の言葉で、とっさの言い訳。</span><br><span data-en="How long can you keep the streak going?">何回連続でピンチを切り抜けられる？</span></p>
-    <div class="scene-actions">
-     <a class="play-now" href="/games/iiwake/"><svg aria-hidden="true"><use href="#play"/></svg><span data-en="Play now">今すぐ遊ぶ</span></a>
-     <a class="browse" href="/games/"><span data-en="All games">ゲーム一覧</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
-    </div>
-   </div>
-  </div>
-  <div class="slider-controls" hidden>
-   <span class="current-no">01</span>
-   <div class="slide-index">
-    <button aria-pressed="true" aria-label="潮風ホームラン / Shiokaze Home Run"></button>
-    <button aria-pressed="false" aria-label="その言い訳、通る？ / Will That Excuse Fly?"></button>
-   </div>
-   <span class="last-no">02</span>
-   <div class="slide-arrows">
-    <button aria-label="前の作品 / Previous game" class="prev"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
-    <button aria-label="次の作品 / Next game" class="next"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
-   </div>
-  </div>
- </section>
- <section class="shell block" id="works">
-  <div class="section-top">
-   <div><div class="eyebrow">GAMES</div><h2 data-en="Featured games">ピックアップ</h2></div>
-   <a href="/games/" class="more"><span data-en="View both games">全2作品を見る</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
-  </div>
-  <div class="games">
-   <a href="/games/shiokaze/"><div><img src="/games/covers/shiokaze.webp" alt="" width="800" height="500"></div><h3><span data-en="Shiokaze Home Run">潮風ホームラン</span><svg aria-hidden="true"><use href="#arrow"/></svg></h3></a>
-   <a href="/games/iiwake/"><div><img src="/games/covers/iiwake.webp?v=12" alt="" width="800" height="500"></div><h3><span data-en="Will That Excuse Fly?">その言い訳、通る？</span><svg aria-hidden="true"><use href="#arrow"/></svg></h3></a>
-  </div>
-  <a class="portal" href="/games/">
-   <img src="/games/art/pad.svg" width="37" height="33" alt="">
-   <strong data-en="Sukima Play">スキマプレイ</strong>
-   <span data-en="Play both games for free in your browser. No sign-up.">登録不要。全2作品をブラウザで無料で遊べます。</span>
-   <svg aria-hidden="true"><use href="#arrow"/></svg>
-  </a>
-  <a class="tri-feature" href="/tri-clash/">
-   <img src="/tri-clash/art/banner.webp" width="1050" height="287" loading="lazy" alt="">
-   <div>
-    <span data-en="Coming to iOS">iOS版 配信準備中</span>
-    <h3>TRI CLASH</h3>
-    <p data-en="A three-turn card battle.">じゃんけんで戦う、3ターンのカードバトル。</p>
-   </div>
-   <span class="tri-link"><span data-en="Game site (JP)">公式サイトへ</span><svg aria-hidden="true"><use href="#arrow"/></svg></span>
-  </a>
- </section>
- <section id="services" class="block">
-  <div class="shell split">
-   <div class="intro">
-    <div class="eyebrow">DEVELOPMENT</div>
-    <h2 data-en="Game development">ゲーム開発</h2>
-    <p data-en="Even a single jump feels different when you change the time in the air. We build playable prototypes and tune the controls, visuals and difficulty together.">ジャンプひとつでも、空中にいる時間を変えると遊び心地が変わります。CodeTasは、小さな試作とプレイテストを重ねて操作感を磨くゲーム開発スタジオです。</p>
-    <h3 data-en="Original browser games">オリジナルゲームの開発・運営</h3>
-    <p data-en="We design, build and run the games on Sukima Play, from a home run derby to a word game about making excuses.">打者を育てる野球ゲームから、とっさの機転を試す言葉遊びまで。自社サイト「スキマプレイ」で企画から公開、改善までを手がけています。</p>
-    <h3 data-en="Games for brands and events">キャンペーン・イベント向けゲーム制作</h3>
-    <p data-en="Turn a product or character into a game that opens from a QR code and lets players share their results.">商品やキャラクターを主役にしたゲームを制作します。会場のQRコードから遊び始め、結果をSNSで共有するところまで設計します。</p>
-   </div>
-   <div class="lab" hidden>
-    <div class="lab-head"><strong>PLAY LAB</strong><span data-en="Try three different jumps">ジャンプの軌道</span></div>
-    <canvas width="960" height="472" aria-label="ジャンプの軌道 / Jump arc"></canvas>
-    <div class="switches">
-     <button aria-pressed="false" data-en="Quick">短い</button>
-     <button aria-pressed="true" data-en="Standard">標準</button>
-     <button aria-pressed="false" data-en="Floaty">長い</button>
-    </div>
-    <button class="cta" id="jump"><svg><use href="#play"/></svg><span data-en="Jump">ジャンプ</span></button>
-    <output aria-live="polite"></output>
-   </div>
-  </div>
- </section>
- <section class="shell block" id="process">
-  <div class="eyebrow">PROCESS</div>
-  <h2 data-en="How we work">制作の流れ</h2>
-  <ol class="steps">
-   <li><h3 data-en="Define the idea">企画・ご提案</h3><p data-en="We ask who will play, where they’ll play and what they should take away. Then we propose rules, costs and a schedule.">誰に、どんな場面で遊んでほしいかを伺い、ルールと予算、制作日程をご提案します。</p></li>
-   <li><h3 data-en="Playtest a prototype">試作・プレイテスト</h3><p data-en="Try the core mechanic on your phone. Together we adjust the pacing and controls before committing to final art.">基本の操作をスマホで試せる形にします。テンポや難しさを確かめながら、遊びの軸を決めます。</p></li>
-   <li><h3 data-en="Build and test">実装・動作確認</h3><p data-en="We add the artwork, sound and results screen, then test touch controls and layouts across devices.">グラフィックや効果音、結果画面を仕上げます。端末ごとの表示やタッチ操作も確認します。</p></li>
-   <li><h3 data-en="Launch and refine">公開・改善</h3><p data-en="We publish the game and review feedback and play data to refine difficulty and help players get started.">公開後はプレイヤーの声や遊ばれ方をもとに、難易度や遊び始めるまでの手順を改善します。</p></li>
-  </ol>
- </section>
- <section class="shell block split" id="faq">
-  <div><div class="eyebrow">FAQ</div><h2 data-en="Common questions">よくある質問</h2></div>
-  <div class="questions">
-   <details><summary data-en="Do I need to install anything?">ゲームを遊ぶのにアプリは必要ですか？</summary><p data-en="No installation or sign-up is required. Open Sukima Play in a browser on your phone or computer and choose a game. The games are free and in Japanese.">アプリのインストールや会員登録は不要です。スマホやPCのブラウザで「スキマプレイ」を開き、好きなゲームを選ぶと無料で遊べます。</p></details>
-   <details><summary data-en="Can we talk before I have a specific game in mind?">ゲームの内容が未定でも相談できますか？</summary><p data-en="Yes. Tell us about your audience and the occasion. We can suggest a game based on a product, event or character.">はい。たとえば「イベントの待ち時間に遊んでほしい」など、使いたい場面を教えてください。目的に合わせたルールや見せ方をご提案します。</p></details>
-   <details><summary data-en="How are costs and timelines estimated?">制作費と期間はどのくらいですか？</summary><p data-en="The scope depends on the rules, original artwork and features like leaderboards. We’ll put together an estimate based on your budget and launch date.">ルールの複雑さ、イラストの点数、ランキングなどの機能によって変わります。ご予算や希望の公開日を伺い、個別にお見積もりします。</p></details>
-   <details><summary data-en="Can we sponsor a game or discuss a partnership?">広告掲載やコラボの相談はできますか？</summary><p><span data-en="Yes. We welcome sponsorship and collaboration inquiries for Sukima Play.">スキマプレイへの広告掲載や、日替わりチャレンジの協賛もご相談いただけます。</span> <a href="/games/partners/" data-en="Partnership details (Japanese)">広告・協賛の詳細を見る</a></p></details>
-  </div>
- </section>
- <section id="contact" class="block">
-  <div class="shell">
-   <div class="eyebrow">CONTACT</div>
-   <h2 data-en="Let’s make a game">ゲーム制作のご相談</h2>
-   <p data-en="Tell us what you’d like to make, who it’s for and when you’d like to launch. Early ideas are welcome.">遊んでほしい人や利用シーン、希望の公開日など、<wbr>決まっている範囲でお聞かせください。</p>
-   <a class="cta" href="mailto:support@codetas.com?subject=ゲーム制作のご相談" id="email"><svg><use href="#mail"/></svg><span data-en="Email us">メールで相談する</span><svg><use href="#arrow"/></svg></a>
-   <div>support@codetas.com</div>
-  </div>
- </section>
-</main>
-<footer class="shell">
- <a class="wordmark" href="#top"><img src="/favicon.svg?v=7" alt="" width="36" height="33">CodeTas</a>
- <a href="/games/" data-en="Sukima Play">スキマプレイ</a>
- <a href="/games/partners/" data-en="Partnerships">広告・協賛</a>
- <a href="/games/privacy/" data-en="Game privacy">ゲームのプライバシー</a>
- <small>© <span id="year">2026</span> CodeTas</small>
-</footer>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>CodeTas｜Webサービスとゲームの開発スタジオ</title>
+    <meta
+      name="description"
+      content="CodeTasはWebサービスとゲームの開発スタジオです。愚痴X・ボドゲタウンを運営し、戦略カードバトル「TRI CLASH」を開発中。Webサービスの立ち上げや改善、スマホゲーム開発、Webサイト制作のご相談を承ります。"
+    />
+    <link rel="canonical" href="https://www.codetas.com/" />
+    <meta name="theme-color" content="#fffdf8" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:site_name" content="CodeTas" />
+    <meta property="og:title" content="CodeTas｜Webサービスとゲームの開発スタジオ" />
+    <meta
+      property="og:description"
+      content="愚痴X・ボドゲタウンを運営し、戦略カードバトル「TRI CLASH」を開発中。Webサービス開発、ゲーム開発、Webサイト制作のご相談はこちらから。"
+    />
+    <meta property="og:url" content="https://www.codetas.com/" />
+    <meta property="og:image" content="https://www.codetas.com/ogp.png?v=13" />
+    <meta
+      property="og:image:alt"
+      content="CodeTas Webサービスとゲームの開発スタジオ。愚痴X、ボドゲタウン、TRI CLASH"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg?v=7" type="image/svg+xml" />
+    <link rel="preload" href="/assets/studio.woff2?v=13" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/outfit.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/styles.css?v=13" />
+    <script src="/script.js?v=13" defer></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-29S2N31R45"></script>
+    <script>
+      window.dataLayer = window.dataLayer || []
+      function gtag() {
+        dataLayer.push(arguments)
+      }
+      gtag('js', new Date())
+      gtag('config', 'G-29S2N31R45')
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://www.codetas.com/#studio",
+            "name": "CodeTas",
+            "url": "https://www.codetas.com/",
+            "logo": "https://www.codetas.com/favicon.svg",
+            "email": "support@codetas.com",
+            "description": "Webサービスの開発・運営、スマホゲームの企画・開発、Webサイト制作を行う開発スタジオ。"
+          },
+          {
+            "@type": "WebSite",
+            "name": "CodeTas",
+            "url": "https://www.codetas.com/",
+            "inLanguage": ["ja", "en"],
+            "publisher": { "@id": "https://www.codetas.com/#studio" }
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body id="top">
+    <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="next" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" /></symbol>
+      <symbol id="diagonal" viewBox="0 0 24 24"><path d="M4 4l16 16M6 20h14V6" /></symbol>
+      <symbol id="external" viewBox="0 0 24 24"><path d="M4 20 20 4m-14 0h14v14" /></symbol>
+      <symbol id="app" viewBox="0 0 30 26">
+        <rect x="2" y="9.5" width="10" height="8" rx="2" />
+        <rect x="19" y="1.5" width="9" height="8" rx="2" />
+        <rect x="19" y="16.5" width="9" height="8" rx="2" />
+        <path d="M12 13.5h3.5m3.5-8h-1q-2.5 0-2.5 2.5v10q0 2.5 2.5 2.5h1" />
+      </symbol>
+      <symbol id="web" viewBox="0 0 30 26">
+        <rect x="1.5" y="2.5" width="27" height="21" rx="2" />
+        <path d="M2 9h26M6 6h.3m3.3 0h.3M6 13h7v6H6zm11 1h6m-6 4h4" />
+      </symbol>
+      <symbol id="pad" viewBox="0 0 30 26">
+        <path d="M9 5h12q4 0 6 6l1.5 7.5q.5 4.5-3.5 4.5-1.5 0-5-5H10q-3.5 5-5 5-4 0-3.5-4.5L3 11q2-6 6-6Z" />
+        <path d="M7 12h6m-3-3v6m8-2h.3m3.8-3h.3" stroke-width="2.6" />
+      </symbol>
+      <symbol id="copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="13" height="13" rx="2" />
+        <path d="M4 16H3V3h13v1" />
+      </symbol>
+    </svg>
+    <a href="#main" class="skip" data-en="Skip to content">本文へ移動</a>
+    <header class="shell bar">
+      <a class="brand" href="#top">
+        <img src="/favicon.svg?v=7" width="43" height="35" alt="" />
+        CodeTas
+      </a>
+      <nav aria-label="メイン / Main">
+        <a href="#works" data-en="Our work">サービスとゲーム</a>
+        <a href="#services" data-en="Game development">ゲーム開発</a>
+        <a href="#process" data-en="Our process">開発の流れ</a>
+      </nav>
+      <button class="language" type="button" data-lang="en" lang="en" aria-label="EN – English" hidden>EN</button>
+      <a class="primary" href="#contact">
+        <span data-en="Get in touch">開発を相談する</span>
+        <svg class="ico" aria-hidden="true"><use href="#next" /></svg>
+      </a>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="shell intro" aria-labelledby="introTitle">
+        <h1 id="introTitle">
+          <span><strong>Web</strong><span data-en=" apps and games">サービスとゲームの</span></span>
+          <span><span data-en="by CodeTas">開発スタジオ</span><span class="dot" data-en=".">。</span></span>
+        </h1>
+        <div class="offer">
+          <a href="#works" data-take="app">
+            <svg class="unit" aria-hidden="true"><use href="#app" /></svg>
+            <div>
+              <h2 data-en="Web app development">Webサービス開発</h2>
+              <p data-en="Launch a service, add features or improve usability.">
+                新サービスの立ち上げ、機能追加や改善
+              </p>
+            </div>
+            <svg class="ico" aria-hidden="true"><use href="#diagonal" /></svg>
+          </a>
+          <a href="#services" data-take="game">
+            <svg class="unit" aria-hidden="true"><use href="#pad" /></svg>
+            <div>
+              <h2 data-en="Game development">ゲーム開発</h2>
+              <p data-en="Original mobile games, from design to development.">
+                本格的なスマホゲームの企画・設計・実装
+              </p>
+            </div>
+            <svg class="ico" aria-hidden="true"><use href="#diagonal" /></svg>
+          </a>
+          <a href="#contact" data-take="web">
+            <svg class="unit" aria-hidden="true"><use href="#web" /></svg>
+            <div>
+              <h2 data-en="Website design">Webサイト制作</h2>
+              <p data-en="Company, storefront and product websites.">企業・店舗のホームページ、商品紹介ページ</p>
+            </div>
+            <svg class="ico" aria-hidden="true"><use href="#diagonal" /></svg>
+          </a>
+        </div>
+      </section>
+      <div class="shell work" id="works">
+        <section class="portfolio" aria-labelledby="owned">
+          <h2 id="owned" data-en="Web apps we run">運営中のWebサービス</h2>
+          <div class="products">
+            <article>
+              <a href="https://guchix.jp/" class="project" target="_blank" rel="noopener noreferrer">
+                <div class="frame">
+                  <img src="/assets/studio/guchix.webp" width="960" height="507" alt="" />
+                </div>
+                <div class="product">
+                  <h3 data-en="Guchi X">愚痴X</h3>
+                  <svg class="ico" aria-hidden="true"><use href="#external" /></svg>
+                </div>
+              </a>
+              <p
+                data-en="A social app for venting about your day. Post without signing up and show support with a tap."
+              >
+                日々のもやもやを書き込めるSNS。会員登録なしで投稿でき、ひと押しで共感を送れます。
+              </p>
+            </article>
+            <article>
+              <a href="https://bodogetown.jp/" class="project" target="_blank" rel="noopener noreferrer">
+                <div class="frame board" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 600 315"
+                    width="600"
+                    height="315"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+                        <circle cx="3.5" cy="3.5" r="2.2" fill="#ffe39e" opacity=".17" />
+                      </pattern>
+                      <path id="tile" d="M0-58Q47-58 47-38V38Q47 58 27 58H-27Q-47 58-47 38V-38Q-47-58-27-58Z" />
+                    </defs>
+                    <path fill="#144c43" d="M0 0h600v315H0z" />
+                    <circle cx="558" cy="51" r="238" fill="#246354" opacity=".62" />
+                    <circle cx="35" cy="316" r="184" fill="#0d413c" />
+                    <path fill="url(#grid)" d="M0 0h600v315H0z" />
+                    <g transform="translate(300 90)">
+                      <circle cy="11" r="53" fill="#0d3533" />
+                      <circle cy="3" r="52" fill="#3e5055" />
+                      <circle r="47" fill="#29373d" />
+                      <circle r="9" fill="#46575c" />
+                      <g transform="translate(-86 21) rotate(-17)">
+                        <use href="#tile" fill="#103d35" y="14" />
+                        <use href="#tile" fill="#c37c30" y="7" />
+                        <use href="#tile" fill="#ffcd59" />
+                        <path
+                          fill="#134b43"
+                          d="M-19 29h42v-6H-19zm4-9h34C22-2 8-24-9-27l-5-9-2 10-9-4 6 10-12 14 4 8 16-5Q-7-1-15 14Z"
+                        />
+                        <circle cx="-13" cy="-15" r="2.2" fill="#ffcd59" />
+                      </g>
+                      <g transform="translate(86 21) rotate(17)">
+                        <use href="#tile" fill="#103d35" y="14" />
+                        <use href="#tile" fill="#bd8235" y="7" />
+                        <use href="#tile" fill="#fff2d3" />
+                        <path
+                          fill="#164d43"
+                          d="M-24-26H24V-19H0L-3-5H19V19H28V26H-27V19H-17L-12 2H-21V-5H-10L-7-19H-24ZM-9 19H11V2H-4Z"
+                          fill-rule="evenodd"
+                        />
+                      </g>
+                    </g>
+                    <path
+                      fill="#ffcf61"
+                      d="m112 97 4 14 14 4-14 4-4 14-4-14-14-4 14-4zm370-53 4 14 14 4-14 4-4 14-4-14-14-4 14-4zm-7 95 3 9 9 3-9 3-3 9-3-9-9-3 9-3z"
+                    />
+                    <text
+                      x="300"
+                      y="264"
+                      fill="#fff9e7"
+                      style="
+                        font:
+                          870 65px JP,
+                          sans-serif;
+                        letter-spacing: 1px;
+                        text-anchor: middle;
+                      "
+                    >
+                      ボドゲタウン
+                    </text>
+                  </svg>
+                </div>
+                <div class="product">
+                  <h3 data-en="Bodoge Town">ボドゲタウン</h3>
+                  <svg class="ico" aria-hidden="true"><use href="#external" /></svg>
+                </div>
+              </a>
+              <p
+                data-en="Share a link and play board games with friends on a phone or computer. No account needed."
+              >
+                招待リンクで友だちと遊べるボードゲームサービス。スマホでもPCでも、登録なしで参加できます。
+              </p>
+            </article>
+          </div>
+        </section>
+        <section class="portfolio games" aria-labelledby="developing">
+          <h2 id="developing" data-en="Game in development">開発中のゲーム</h2>
+          <div class="products">
+            <article>
+              <a href="/tri-clash/" target="_blank" rel="noopener noreferrer" class="project">
+                <div class="frame"><img src="/tri-clash/art/share.jpg" width="1200" height="630" alt="" /></div>
+                <div class="product">
+                  <h3>TRI CLASH</h3>
+                  <span data-en="Coming to iOS">iOS版 配信準備中</span>
+                  <svg class="ico" aria-hidden="true"><use href="#external" /></svg>
+                </div>
+              </a>
+              <p
+                data-en="Build a 15-card deck for three-turn battles or solve the daily puzzle by placing your cards in the right lanes."
+              >
+                15枚のデッキで挑む戦略カードバトル。3ターンの対戦や、配置を考える「今日の一問」があります。
+              </p>
+            </article>
+          </div>
+        </section>
+      </div>
+      <section class="feature" id="services" aria-labelledby="gameHeadline">
+        <div class="shell game-columns">
+          <div class="story">
+            <h2 class="kicker" data-en="Original game development">オリジナルゲーム開発</h2>
+            <h3 id="gameHeadline">
+              <span data-en="From the first rule">遊びのルールから、</span>
+              <br />
+              <span data-en="to a complete game.">一本のゲームをつくる。</span>
+            </h3>
+            <p
+              data-en="We build mobile games from concept to release. We design the rules and controls, then use playtesting to tune the difficulty and balance matchups. We also make minigames for events and campaigns."
+            >
+              本格的なスマホゲームを、企画から実装まで一貫して開発します。ルールや操作方法を設計し、プレイテストを重ねて難易度や対戦バランスを調整します。イベントやキャンペーン向けのミニゲームもご相談ください。
+            </p>
+            <aside>
+              <strong>TRI CLASH</strong>
+              <small data-en="In-house game / Coming to iOS">自社開発　／　iOS版 配信準備中</small>
+              <p
+                data-en="Build a 15-card deck and anticipate your opponent’s moves. Damage carries over each turn. Knowing when to keep a wounded card in play and when to swap it out can decide the match."
+              >
+                15枚のデッキを組み、相手の手を読んで配置を決めるカードバトル。ダメージを次のターンに持ち越すため、傷ついたカードを残すか交代させるかが勝負の分かれ目です。
+              </p>
+            </aside>
+            <a class="primary" data-take="game" href="#contact">
+              <span data-en="Discuss a game">ゲーム開発を相談する</span>
+              <svg class="ico" aria-hidden="true"><use href="#next" /></svg>
+            </a>
+          </div>
+          <figure class="play-views">
+            <div class="screens">
+              <a href="/assets/studio/deck.webp">
+                <img loading="lazy" src="/assets/studio/deck-small.webp" width="402" height="874" alt="" />
+                <span data-en="Deck builder">デッキ編成</span>
+                <span
+                  hidden
+                  data-en="Pick 15 cards. You can balance rock, paper and scissors or build your strategy around a single hand."
+                >
+                  手持ちのカードから15枚を選びます。じゃんけんの手を偏らせるか、均等にそろえるかも作戦のひとつです。
+                </span>
+              </a>
+              <a href="/assets/studio/battle.webp">
+                <img loading="lazy" src="/assets/studio/battle-small.webp" width="402" height="874" alt="" />
+                <span data-en="Battle">対戦</span>
+                <span
+                  hidden
+                  data-en="Choose three cards and place them to counter your opponent. Swap out a wounded card or keep it for the next turn."
+                >
+                  手札から3枚を選び、相手の出方を読んで配置。傷ついたカードを交代するか、次のターンも残すかを決めます。
+                </span>
+              </a>
+              <a href="/assets/studio/puzzle.webp">
+                <img loading="lazy" src="/assets/studio/puzzle-small.webp" width="402" height="874" alt="" />
+                <span data-en="Daily puzzle">今日の一問</span>
+                <span
+                  hidden
+                  data-en="Find a winning formation with a limited hand. Each day brings a new puzzle using cards from the main game."
+                >
+                  限られた手札から勝てる配置を考える「今日の一問」。対戦で使うカードを活かした、日替わりの問題です。
+                </span>
+              </a>
+            </div>
+            <figcaption>
+              <span data-en="TRI CLASH in development">TRI CLASH 開発中の画面</span>
+              <span data-en="Select a screen to enlarge it.">選択すると拡大できます</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+      <dialog id="viewer" aria-labelledby="shotName" aria-describedby="shotNote">
+        <div class="gallery-top">
+          <strong id="shotName"></strong>
+          <button type="button" autofocus class="dismiss">
+            <span data-en="Close">閉じる</span>
+            <svg aria-hidden="true" viewBox="0 0 18 18">
+              <path d="M3 3l12 12M15 3 3 15" />
+            </svg>
+          </button>
+        </div>
+        <div class="shot">
+          <button type="button" class="backward" aria-label="前の画面" data-en-label="Previous screen">‹</button>
+          <img loading="lazy" src="/assets/studio/deck-small.webp" alt="" />
+          <button type="button" class="forward" aria-label="次の画面" data-en-label="Next screen">›</button>
+        </div>
+        <p id="shotNote" aria-live="polite"></p>
+      </dialog>
+
+      <section class="shell process" id="process">
+        <h2 class="kicker" data-en="From first conversation to launch">ご相談から公開まで</h2>
+        <ol>
+          <li>
+            <h3 data-en="Define the scope">目的を整理する</h3>
+            <p
+              data-en="We discuss what your users and team need, agree on which features to test first and estimate the cost of the initial release."
+            >
+              利用する人と運営する人、それぞれの目的を伺います。まず試したい機能と、公開に必要な範囲を整理してお見積もりします。
+            </p>
+          </li>
+          <li>
+            <h3 data-en="Design and build">設計・開発する</h3>
+            <p
+              data-en="We use AI as part of development. You can try out working builds and give feedback on how the app or game feels."
+            >
+              開発にはAIも活用します。実際に動く画面で、サービスの使い勝手やゲームの操作感を確認しながら仕上げます。
+            </p>
+          </li>
+          <li>
+            <h3 data-en="Test and launch">動作を確かめて公開する</h3>
+            <p
+              data-en="We test layouts and controls before launch. Once the product is live, we can refine the interface and add features based on how people use it."
+            >
+              公開前に表示や操作を確認します。公開後の使われ方を見ながら、機能の追加や画面の改善もご相談いただけます。
+            </p>
+          </li>
+        </ol>
+      </section>
+      <section class="contact" id="contact">
+        <div class="shell split">
+          <div>
+            <h2 data-en="Tell us about your project">開発のご相談</h2>
+            <p>
+              <span data-en="What would you like to build or improve?">
+                作りたいものや、困っていることをひとこと。
+              </span>
+              <br />
+              <span data-en="Share your budget or launch date if you know them.">
+                ご予算や公開日は、決まっている範囲で大丈夫です。
+              </span>
+            </p>
+            <a class="mail" href="mailto:support@codetas.com">
+              support@codetas.com
+              <svg aria-hidden="true" class="ico"><use href="#external" /></svg>
+            </a>
+          </div>
+          <div class="draft" hidden>
+            <fieldset>
+              <legend data-en="Project type">相談したいこと</legend>
+              <label>
+                <input type="radio" name="request" value="app" />
+                <span data-en="Web app">Webサービス</span>
+              </label>
+              <label>
+                <input type="radio" name="request" value="web" />
+                <span data-en="Website">Webサイト</span>
+              </label>
+              <label>
+                <input type="radio" name="request" value="game" />
+                <span data-en="Game development">ゲーム開発</span>
+              </label>
+              <label>
+                <input type="radio" name="request" value="both" />
+                <span data-en="Multiple projects">複数のご相談</span>
+              </label>
+              <label>
+                <input type="radio" name="request" value="other" checked />
+                <span data-en="Undecided">まだ未定</span>
+              </label>
+            </fieldset>
+            <label for="message" class="notes" data-en="Your message">ご相談内容</label>
+            <textarea
+              id="message"
+              data-en-placeholder="What would you like to build or improve?"
+              rows="3"
+              maxlength="800"
+              placeholder="作りたいもの、今お困りのことなど、自由にお書きください。"
+            ></textarea>
+            <div class="tools">
+              <button class="primary" type="button" id="copyText">
+                <span data-en="Copy draft">下書きをコピー</span>
+                <svg class="ico" aria-hidden="true"><use href="#copy" /></svg>
+              </button>
+              <small id="status" role="status" data-en="Paste the draft into your email to send it.">
+                コピーした下書きをメールに貼り付けてください。
+              </small>
+            </div>
+            <textarea
+              aria-label="コピー用の下書き"
+              data-en-label="Draft to copy"
+              rows="6"
+              id="manual"
+              readonly
+              hidden
+            ></textarea>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="shell bar">
+      <a class="brand" href="#top">
+        <img src="/favicon.svg?v=7" width="34" height="28" alt="" />
+        CodeTas
+      </a>
+      <div class="links">
+        <a href="/games/" data-en="Sukima Play">スキマプレイ</a>
+        <a href="/games/partners/" data-en="Partnerships">広告・協賛</a>
+        <a href="/games/privacy/" data-en="Game privacy">ゲームのプライバシー</a>
+      </div>
+      <small>
+        ©
+        <span id="year">2026</span>
+        CodeTas
+      </small>
+    </footer>
+  </body>
+</html>

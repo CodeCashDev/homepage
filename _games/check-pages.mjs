@@ -30,8 +30,36 @@ assert.deepEqual(
     .sort(),
   ['', ...[...games, ...docs].map((s) => s + '/')].sort(),
 )
-assert.ok(home.includes('全' + games.length + '作品'))
-assert.equal((home.match(/class="play-now"/g) || []).length, games.length)
+// The studio lists its own products. The game catalog remains at /games/.
+assert.ok(home.includes('href="/games/"'))
+assert.ok(home.includes('href="mailto:support@codetas.com"'))
+assert.ok(home.includes('rel="canonical" href="' + site + '/"'))
+for (const [url, name] of [
+  ['https://guchix.jp/', '愚痴X'],
+  ['https://bodogetown.jp/', 'ボドゲタウン'],
+  ['/tri-clash/', 'TRI CLASH'],
+]) {
+  assert.ok(home.includes('href="' + url + '"') && home.includes(name), name)
+}
+assert.doesNotMatch(home, /noindex|@@|非公開プレビュー|制作デモ|data-showcase|PLAY LAB/)
+const metadata = JSON.parse(
+  home.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1],
+)
+assert.ok(
+  metadata['@graph'].some(
+    (item) => item['@type'] === 'Organization' && item.url === site + '/',
+  ),
+)
+const services = readdirSync('services')
+  .filter((name) => name.endsWith('.html'))
+  .map((name) => 'services/' + name)
+for (const file of ['index.html', ...services]) {
+  const html = read(file)
+  for (const [, prefix, id] of html.matchAll(/href="(\/?)#([^"]+)"/g)) {
+    const target = prefix ? home : html
+    assert.ok(target.includes('id="' + id + '"'), file + ' -> ' + prefix + '#' + id)
+  }
+}
 const files = [
   'index.html',
   '404.html',
@@ -39,10 +67,9 @@ const files = [
   ...pages.map((id) => 'games/' + id + '/index.html'),
 ]
 for (const [id, title] of published) {
-  for (const body of [listing, home]) {
-    assert.ok(body.includes('href="/games/' + id + '/"'))
-    assert.ok(body.includes(title))
-  }
+  assert.ok(listing.includes('href="/games/' + id + '/"'))
+  assert.ok(listing.includes(title))
+  assert.ok(!home.includes('href="/games/' + id + '/"'))
   const page = read('games/' + id + '/index.html')
   assert.ok(page.includes('rel="canonical" href="' + site + '/games/' + id + '/"'))
   assert.ok(page.includes('games/social/' + id + '.jpg'))

@@ -163,29 +163,83 @@ for (const name of engines.length ? engines : ['chromium']) {
         await click('#settings')
         await click('#prefs [value=no]')
         await page.waitForFunction(() => document.querySelector('#prefs').open === false)
-        assert.ok(
-          external.length && external.every((h) => h === 'www.googletagmanager.com'),
-        )
+        assert.ok(external.length && external.every((h) => h === 'www.googletagmanager.com'))
         await page.setViewportSize(desktop)
         await go('/')
         await page.waitForFunction(() =>
-          [...document.querySelectorAll('.scene img')].every((img) => img.naturalWidth > 0),
+          [...document.querySelectorAll('.work img')].every((img) => img.naturalWidth > 0),
         )
+        assert.deepEqual(await el('article h3').allTextContents(), [
+          '愚痴X',
+          'ボドゲタウン',
+          'TRI CLASH',
+        ])
         await snap('studio')
-        await click('.next')
-        await snap('studio-second')
-        assert.equal(
-          await el('.scene.current .play-now').getAttribute('href'),
-          '/games/iiwake/',
+        await click('[data-take="app"]')
+        assert.equal(page.url(), host + '/#works')
+        assert.equal(await el('.draft input:checked').inputValue(), 'app')
+        await click('.offer [data-take="game"]')
+        assert.equal(page.url(), host + '/#services')
+        await el('.screens a').first().click()
+        await el('#viewer[open]').waitFor()
+        await el('.shot img').evaluate((img) => img.decode())
+        assert.equal(await el('.shot img').evaluate((img) => img.naturalWidth), 603)
+        await click('.forward')
+        assert.match(await el('#shotName').innerText(), /対戦/)
+        await page.keyboard.press('ArrowRight')
+        assert.match(await el('#shotName').innerText(), /今日の一問/)
+        await click('.forward')
+        assert.match(await el('#shotName').innerText(), /デッキ編成/)
+        await page.keyboard.press('Escape')
+        await el('#viewer').waitFor({ state: 'hidden' })
+        await click('#services [data-take="game"]')
+        assert.equal(await el('.draft input:checked').inputValue(), 'game')
+        await click('[data-take="web"]')
+        assert.equal(page.url(), host + '/#contact')
+        assert.equal(await el('.draft input:checked').inputValue(), 'web')
+        // Exercise both copy paths without touching the machine's clipboard.
+        await page.evaluate(() =>
+          Object.defineProperty(navigator, 'clipboard', {
+            value: undefined,
+            configurable: true,
+          }),
         )
+        await el('#message').fill('テスト用の相談です。')
+        await click('#copyText')
+        assert.match(await el('#manual').inputValue(), /Webサイト[\s\S]*テスト用の相談/)
+        assert.equal(await el('.mail').getAttribute('href'), 'mailto:support@codetas.com')
+        assert.match(await el('.language').getAttribute('aria-label'), /^EN/)
         await click('[data-lang=en]')
+        assert.match(await el('.language').getAttribute('aria-label'), /^JP/)
+        assert.equal(await el('html').getAttribute('lang'), 'en')
+        assert.equal(await el('#manual').isHidden(), true)
+        assert.equal(await el('#message').inputValue(), 'テスト用の相談です。')
+        await page.evaluate(() => {
+          Object.defineProperty(navigator, 'clipboard', {
+            value: {
+              async writeText(text) {
+                window.copiedDraft = text
+              },
+            },
+          })
+        })
+        await click('#copyText')
+        assert.match(
+          await page.evaluate(() => window.copiedDraft),
+          /Website[\s\S]*テスト用の相談/,
+        )
+        assert.equal(await el('#manual').isHidden(), true)
+        await go('/')
         assert.equal(await el('html').getAttribute('lang'), 'en')
         await snap('studio-en')
         await click('[data-lang=ja]')
         await page.setViewportSize(mobile)
-        await click('.prev')
         await snap('studio-phone')
-        await click('.scene.current .play-now')
+        await el('.screens a').last().click()
+        await click('.dismiss')
+        await click('footer a[href="/games/"]')
+        assert.deepEqual(await cards(), line)
+        await click('[data-id=shiokaze] .play')
         await el('#play').waitFor()
         assert.equal(page.url(), host + '/games/shiokaze/')
       })

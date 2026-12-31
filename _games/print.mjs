@@ -29,10 +29,7 @@ try {
     window.drawCover = createPrinter(await castImages(speakerPortrait))
   })
   async function output(id, mode, w, h, path) {
-    const data = await page.evaluate(
-      (params) => window.drawCover(...params),
-      [id, mode, w, h],
-    )
+    const data = await page.evaluate((params) => window.drawCover(...params), [id, mode, w, h])
     const image = sharp(Buffer.from(data, 'base64')).resize(w, h)
     const result = path.endsWith('.jpg')
       ? image.jpeg({ quality: 90, mozjpeg: true })
@@ -49,7 +46,42 @@ try {
     await output(id, 'hero', 1958, 800, 'assets/' + id + '.webp')
   }
   await output('portal', 'pair', 1200, 630, 'games/social/portal.jpg')
-  await output('studio', 'pair', 1200, 630, 'ogp.png')
+
+  // Keep the large screenshots for the gallery's full-size view.
+  for (const name of ['deck', 'battle', 'puzzle']) {
+    const image = root + 'assets/studio/' + name
+    await sharp(image + '.webp')
+      .resize(402)
+      .webp({ quality: 83 })
+      .toFile(image + '-small.webp')
+  }
+
+  // Render the studio's own headline and project art, independently of the game lineup.
+  await page.setViewportSize({ width: 1200, height: 630 })
+  await page.goto(host + '/index.html')
+  await page.addStyleTag({
+    content: `
+    :root { --gutter: 60px }
+    header.bar { min-height: 114px }
+    header.bar:after { content: 'www.codetas.com'; font-size: 23px; font-weight: 550 }
+    header .brand { font-size: 47px }
+    header :is(nav, .primary, .language), .offer, article p, .product :is(svg, span),
+    #services, #process, #contact, footer.bar { display: none }
+    .intro { padding-block: 42px; display: block }
+    .intro h1 { display: flex; font-size: 55px }
+    .portfolio h2 { font-size: 24px; padding-block: 20px }
+    .product h3 { font-size: 27px }
+    .work { padding-bottom: 0 }
+  `,
+  })
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    await Promise.all(
+      [...document.querySelectorAll('header img, .work img')].map((img) => img.decode()),
+    )
+  })
+  await page.screenshot({ path: root + 'ogp.png' })
+  console.log('ogp.png')
 } finally {
   await browser.close()
 }
