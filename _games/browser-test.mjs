@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 import { createRequire } from 'node:module'
 import { published } from './catalog.mjs'
+import { testApp } from '../_contact/test-app.mjs'
 import { battingTest, touchTest } from './shiokaze/browser.mjs'
 const root = fileURLToPath(new URL('../', import.meta.url))
 const engines = process.argv.slice(2)
@@ -177,7 +178,7 @@ for (const name of engines.length ? engines : ['chromium']) {
         await snap('studio')
         await click('[data-take="app"]')
         assert.equal(page.url(), host + '/#works')
-        assert.equal(await el('.draft input:checked').inputValue(), 'app')
+        assert.equal(await el('#inquiry input:checked').inputValue(), 'app')
         await click('.offer [data-take="game"]')
         assert.equal(page.url(), host + '/#services')
         await el('.screens a').first().click()
@@ -193,42 +194,71 @@ for (const name of engines.length ? engines : ['chromium']) {
         await page.keyboard.press('Escape')
         await el('#viewer').waitFor({ state: 'hidden' })
         await click('#services [data-take="game"]')
-        assert.equal(await el('.draft input:checked').inputValue(), 'game')
+        assert.equal(await el('#inquiry input:checked').inputValue(), 'game')
         await click('[data-take="web"]')
         assert.equal(page.url(), host + '/#contact')
-        assert.equal(await el('.draft input:checked').inputValue(), 'web')
-        // Exercise both copy paths without touching the machine's clipboard.
-        await page.evaluate(() =>
-          Object.defineProperty(navigator, 'clipboard', {
-            value: undefined,
-            configurable: true,
-          }),
-        )
-        await el('#message').fill('テスト用の相談です。')
-        await click('#copyText')
-        assert.match(await el('#manual').inputValue(), /Webサイト[\s\S]*テスト用の相談/)
+        assert.equal(await el('#inquiry input:checked').inputValue(), 'web')
+        // Intercept every submission so the test never emails the public inbox.
+        const form = el('#inquiry')
+        const endpoint = await form.getAttribute('action')
+        assert.match(endpoint, /^https:\/\//)
+        const submissions = []
+        const app = testApp()
+        app.mailer.sendEmail = () => {
+          throw Error('Simulated mail outage')
+        }
+        await page.route(endpoint, async (route) => {
+          const request = route.request()
+          assert.equal(request.method(), 'POST')
+          const body = request.postData()
+          submissions.push(JSON.parse(body))
+          const result = app.post(body, request.headers()['content-type'])
+          await route.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, json: result })
+        })
+        const example = 'Webサイトについてのテストです。'
+        await el('#email').fill('invalid')
+        await el('#message').fill(example)
+        await click('#send')
+        await el('#email').fill('studio+test@example.com')
+        await el('#message').fill('   ')
+        await click('#send')
+        assert.equal(submissions.length, 0)
+        await el('#message').fill(example)
+        await click('#send')
+        await el('#status[data-state="error"]').waitFor()
+        assert.equal(await el('#message').inputValue(), example)
+        assert.equal(await el('#email').inputValue(), 'studio+test@example.com')
         assert.equal(await el('.mail').getAttribute('href'), 'mailto:support@codetas.com')
         assert.match(await el('.language').getAttribute('aria-label'), /^EN/)
         await click('[data-lang=en]')
         assert.match(await el('.language').getAttribute('aria-label'), /^JP/)
         assert.equal(await el('html').getAttribute('lang'), 'en')
-        assert.equal(await el('#manual').isHidden(), true)
-        assert.equal(await el('#message').inputValue(), 'テスト用の相談です。')
-        await page.evaluate(() => {
-          Object.defineProperty(navigator, 'clipboard', {
-            value: {
-              async writeText(text) {
-                window.copiedDraft = text
-              },
-            },
-          })
+        assert.equal(await el('#message').inputValue(), example)
+        assert.match(await el('#status').innerText(), /Unable to send/)
+        app.mailer.sendEmail = (mail) => app.mail.push(mail)
+        await form.evaluate((node) => {
+          node.requestSubmit()
+          node.requestSubmit()
         })
-        await click('#copyText')
-        assert.match(
-          await page.evaluate(() => window.copiedDraft),
-          /Website[\s\S]*テスト用の相談/,
-        )
-        assert.equal(await el('#manual').isHidden(), true)
+        await el('#status[data-state="success"]').waitFor()
+        assert.equal(submissions.length, 2)
+        assert.equal(app.mail.length, 1)
+        const [sentMail] = app.mail
+        assert.equal(sentMail.to, 'support@codetas.com')
+        assert.equal(sentMail.replyTo, 'studio+test@example.com')
+        assert.match(sentMail.subject, /Webサイト制作/)
+        assert.ok(sentMail.body.endsWith(example))
+        assert.deepEqual(submissions[1], {
+          name: '',
+          email: 'studio+test@example.com',
+          request: 'web',
+          message: example,
+          website: '',
+        })
+        assert.equal(await el('#email').inputValue(), '')
+        assert.equal(await el('#message').inputValue(), '')
+        assert.match(await el('#status').innerText(), /Thank you/)
+        await snap('studio-sent')
         await go('/')
         assert.equal(await el('html').getAttribute('lang'), 'en')
         await snap('studio-en')

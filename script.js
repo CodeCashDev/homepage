@@ -1,10 +1,6 @@
 const select = (selector) => document.querySelector(selector)
 const languageButton = select('.language')
-const draft = select('.draft')
 const message = select('#message')
-const manual = select('#manual')
-const statusText = select('#status')
-const defaultStatus = statusText.textContent
 const japaneseTitle = document.title
 
 // Keep the original text so a language change never replaces controls or user input.
@@ -32,7 +28,9 @@ function translate(lang) {
   languageButton.dataset.lang = languageButton.lang
   languageButton.textContent = english ? 'JP' : 'EN'
   languageButton.setAttribute('aria-label', english ? 'JP – 日本語' : 'EN – English')
-  clearDraft()
+  message.setCustomValidity('')
+  showStatus(statusKey)
+  showButtonLabel()
 }
 
 languageButton.onclick = () => {
@@ -44,55 +42,122 @@ languageButton.onclick = () => {
   }
 }
 
-function clearDraft() {
-  manual.hidden = true
-  manual.value = ''
-  statusText.textContent = language === 'en' ? statusText.dataset.en : defaultStatus
+const inquiry = select('#inquiry')
+const submitButton = select('#send')
+const buttonLabel = select('#send span')
+const japaneseButtonLabel = buttonLabel.textContent
+const statusText = select('#status')
+const fields = inquiry.querySelectorAll('input, textarea')
+let sending = false
+let statusKey = ''
+
+const notices = {
+  success: [
+    'ご相談を受け付けました。ありがとうございます。',
+    'Thank you. Your inquiry was sent.',
+  ],
+  invalid: [
+    '入力内容と返信先メールアドレスをご確認ください。',
+    'Check your message and email address.',
+  ],
+  limited: [
+    '送信が集中しています。時間をおいてからお試しください。',
+    'Too many requests. Please try again later.',
+  ],
+  failed: [
+    '送信できませんでした。時間をおいて再度お試しいただくか、メールでご連絡ください。',
+    'Unable to send. Please try again later or contact us by email.',
+  ],
+  unknown: [
+    '送信結果を確認できませんでした。時間をおいてからお試しください。',
+    'We could not confirm delivery. Please try again later.',
+  ],
 }
 
-function createDraft() {
-  const topic = select('.draft input:checked').labels[0].textContent.trim()
-  const body = message.value.trim()
-  return language === 'en'
-    ? ['Hello CodeTas,', '', 'Project type: ' + topic, body, '', 'Thank you.'].join('\n')
-    : [
-        'CodeTas ご担当者様',
-        '',
-        '開発のご相談です。',
-        '希望する内容　' + topic,
-        body,
-        '',
-        'よろしくお願いいたします。',
-      ].join('\n')
+function showStatus(key) {
+  statusKey = key
+  statusText.dataset.state = !key ? '' : key === 'success' ? 'success' : 'error'
+  statusText.textContent = key ? notices[key][language === 'en' ? 1 : 0] : ''
 }
 
-draft.addEventListener('input', clearDraft)
+function showButtonLabel() {
+  const english = language === 'en'
+  if (sending) buttonLabel.textContent = english ? 'Sending…' : '送信中…'
+  else buttonLabel.textContent = english ? buttonLabel.dataset.en : japaneseButtonLabel
+}
+
+function setSending(active) {
+  sending = active
+  for (const field of fields) field.disabled = active
+  submitButton.disabled = active
+  submitButton.setAttribute('aria-busy', String(active))
+  showButtonLabel()
+}
+
+function inputChanged() {
+  if (sending) return
+  message.setCustomValidity('')
+  if (statusKey) showStatus('')
+}
+
+inquiry.addEventListener('input', inputChanged)
 for (const link of document.querySelectorAll('[data-take]')) {
   link.addEventListener('click', () => {
-    select('.draft input[value="' + link.dataset.take + '"]').checked = true
-    clearDraft()
+    if (sending) return
+    select('#inquiry input[value="' + link.dataset.take + '"]').checked = true
+    inputChanged()
   })
 }
 
-// Never put the message into the URL, web storage or an analytics event.
-select('#copyText').onclick = async () => {
-  const text = createDraft()
-  const english = language === 'en'
-  try {
-    await navigator.clipboard.writeText(text)
-    statusText.textContent = english
-      ? 'Copied. Paste the draft into your email to send it.'
-      : 'コピーしました。メールに貼り付けてお送りください。'
-  } catch {
-    manual.value = text
-    manual.hidden = false
-    manual.focus()
-    manual.select()
-    statusText.textContent = english
-      ? 'Copy the selected draft and paste it into your email.'
-      : '下の文をコピーして、メールに貼り付けてください。'
+inquiry.addEventListener('submit', async (event) => {
+  event.preventDefault()
+  if (sending || !inquiry.hasAttribute('action')) return
+  if (!message.value.trim()) {
+    message.setCustomValidity(
+      language === 'ja' ? 'ご相談内容を入力してください。' : 'Enter a message.',
+    )
+    message.reportValidity()
+    return
   }
-}
+
+  const payload = Object.fromEntries(new FormData(inquiry))
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 30000)
+  showStatus('')
+  setSending(true)
+  try {
+    const response = await fetch(inquiry.action, {
+      method: 'POST',
+      // A simple POST avoids preflight. Apps Script redirects to its JSON response.
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify(payload),
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      signal: controller.signal,
+    })
+    if (response.status === 429) return showStatus('limited')
+    if (response.status === 400 || response.status === 422) return showStatus('invalid')
+    if (!response.ok) return showStatus('failed')
+    const result = await response.json()
+    if (result?.sent !== true) {
+      if (result?.code === 'limited' || result?.code === 'invalid')
+        return showStatus(result.code)
+      return showStatus('failed')
+    }
+    inquiry.reset()
+    showStatus('success')
+  } catch {
+    // A timeout can occur after the provider accepted the message. Never retry automatically.
+    showStatus('unknown')
+  } finally {
+    clearTimeout(timeout)
+    setSending(false)
+    // Make wrapped feedback visible on phones if the user is still at the form.
+    const button = submitButton.getBoundingClientRect()
+    if (button.bottom > 0 && button.top < innerHeight)
+      statusText.scrollIntoView({ block: 'nearest' })
+  }
+})
 
 const viewer = select('#viewer')
 const screenshots = [...document.querySelectorAll('.screens a')]
@@ -141,7 +206,7 @@ if (viewer.showModal) {
 
 select('#year').textContent = new Date().getFullYear()
 languageButton.hidden = false
-draft.hidden = false
+inquiry.hidden = !inquiry.hasAttribute('action')
 try {
   if (localStorage.getItem('codetas-lang') === 'en') translate('en')
 } catch {

@@ -17,6 +17,7 @@ const games = published.map(([id]) => id)
 const docs = ['about', 'partners', 'privacy', 'terms']
 assert.deepEqual(games, ['shiokaze', 'iiwake'])
 assert.ok(excluded('_games/retired/index.html'))
+assert.ok(excluded('_contact/src/inquiry.js'))
 assert.ok(excluded('games/engine.js'))
 const pages = readdirSync('games').filter((id) => existsSync('games/' + id + '/index.html'))
 assert.deepEqual(pages.sort(), [...games, ...docs].sort())
@@ -33,6 +34,11 @@ assert.deepEqual(
 // The studio lists its own products. The game catalog remains at /games/.
 assert.ok(home.includes('href="/games/"'))
 assert.ok(home.includes('href="mailto:support@codetas.com"'))
+assert.match(
+  home,
+  /<form\s+id="inquiry"\s+action="https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec"\s+method="post"\s+hidden\s*>/,
+)
+assert.doesNotMatch(home, /id="copyText"|下書きをコピー/)
 assert.ok(home.includes('rel="canonical" href="' + site + '/"'))
 for (const [url, name] of [
   ['https://guchix.jp/', '愚痴X'],
