@@ -1,6 +1,7 @@
 # Keep the old engine and the local test fixtures out of the Pages build.
 # The active games still use the shared drawing tools, fonts and artwork.
 exclude:
+  - _contact
   - _games
   - games/engine.js
   - games/games.js

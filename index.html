@@ -28,10 +28,10 @@
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg?v=7" type="image/svg+xml" />
-    <link rel="preload" href="/assets/studio.woff2?v=13" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/studio.woff2?v=14" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/outfit.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/styles.css?v=13" />
-    <script src="/script.js?v=13" defer></script>
+    <link rel="stylesheet" href="/styles.css?v=14" />
+    <script src="/script.js?v=14" defer></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-29S2N31R45"></script>
     <script>
       window.dataLayer = window.dataLayer || []
@@ -83,10 +83,6 @@
       <symbol id="pad" viewBox="0 0 30 26">
         <path d="M9 5h12q4 0 6 6l1.5 7.5q.5 4.5-3.5 4.5-1.5 0-5-5H10q-3.5 5-5 5-4 0-3.5-4.5L3 11q2-6 6-6Z" />
         <path d="M7 12h6m-3-3v6m8-2h.3m3.8-3h.3" stroke-width="2.6" />
-      </symbol>
-      <symbol id="copy" viewBox="0 0 24 24">
-        <rect x="8" y="8" width="13" height="13" rx="2" />
-        <path d="M4 16H3V3h13v1" />
       </symbol>
     </svg>
     <a href="#main" class="skip" data-en="Skip to content">本文へ移動</a>
@@ -396,7 +392,12 @@
               <svg aria-hidden="true" class="ico"><use href="#external" /></svg>
             </a>
           </div>
-          <div class="draft" hidden>
+          <form
+            id="inquiry"
+            action="https://script.google.com/macros/s/AKfycbyvnPDSIbmi3N9n19AndDq_AsUpt-Y2GArr8eSEz6o-N_QK8bTR8huGwSQWI0udYi9s/exec"
+            method="post"
+            hidden
+          >
             <fieldset>
               <legend data-en="Project type">相談したいこと</legend>
               <label>
@@ -420,32 +421,59 @@
                 <span data-en="Undecided">まだ未定</span>
               </label>
             </fieldset>
-            <label for="message" class="notes" data-en="Your message">ご相談内容</label>
+            <div class="contact-fields">
+              <div>
+                <label for="sender" class="notes">
+                  <span data-en="Name">お名前</span>
+                  <small data-en="Optional">任意</small>
+                </label>
+                <input type="text" id="sender" name="name" maxlength="80" autocomplete="name" />
+              </div>
+              <div>
+                <label for="email" class="notes">
+                  <span data-en="Email">返信先メールアドレス</span>
+                  <small data-en="Required">必須</small>
+                </label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  maxlength="254"
+                  pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+                  autocomplete="email"
+                  placeholder="name@example.com"
+                  required
+                />
+              </div>
+            </div>
+            <label for="message" class="notes">
+              <span data-en="Your message">ご相談内容</span>
+              <small data-en="Required, up to 800 characters">必須・800文字まで</small>
+            </label>
             <textarea
               id="message"
+              name="message"
               data-en-placeholder="What would you like to build or improve?"
-              rows="3"
+              rows="4"
               maxlength="800"
               placeholder="作りたいもの、今お困りのことなど、自由にお書きください。"
+              required
             ></textarea>
-            <div class="tools">
-              <button class="primary" type="button" id="copyText">
-                <span data-en="Copy draft">下書きをコピー</span>
-                <svg class="ico" aria-hidden="true"><use href="#copy" /></svg>
-              </button>
-              <small id="status" role="status" data-en="Paste the draft into your email to send it.">
-                コピーした下書きをメールに貼り付けてください。
-              </small>
+            <small class="delivery" data-en="Your inquiry goes to CodeTas via Google Apps Script.">
+              入力内容はGoogle Apps Scriptを通じてCodeTasに届きます。
+            </small>
+            <div class="trap" aria-hidden="true">
+              <label for="website">Website</label>
+              <input type="text" id="website" name="website" autocomplete="off" tabindex="-1" />
             </div>
-            <textarea
-              aria-label="コピー用の下書き"
-              data-en-label="Draft to copy"
-              rows="6"
-              id="manual"
-              readonly
-              hidden
-            ></textarea>
-          </div>
+            <div class="tools">
+              <button class="primary" type="submit" id="send">
+                <span data-en="Send inquiry">相談内容を送信</span>
+                <svg class="ico" aria-hidden="true"><use href="#next" /></svg>
+              </button>
+              <small id="status" role="status" aria-atomic="true"></small>
+            </div>
+          </form>
         </div>
       </section>
     </main>

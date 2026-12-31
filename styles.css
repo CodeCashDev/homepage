@@ -1,6 +1,6 @@
 @font-face {
   font-family: JP;
-  src: url(/assets/studio.woff2?v=13) format('woff2');
+  src: url(/assets/studio.woff2?v=14) format('woff2');
   font-weight: 100 900;
   font-display: swap;
 }
@@ -286,29 +286,63 @@ label {
   font-size: 14px;
   cursor: pointer;
 }
-input {
+input[type='radio'] {
   width: 18px;
   height: 18px;
   accent-color: var(--orange);
   margin: 0;
 }
+#inquiry {
+  min-width: 0;
+}
+.contact-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.notes small {
+  font-size: 11px;
+  font-weight: 500;
+  color: #c7cac9;
+  margin-left: 4px;
+  white-space: nowrap;
+}
+.contact-fields input,
 textarea {
+  display: block;
   width: 100%;
   border: none;
-  resize: vertical;
-  font-family: inherit;
-  line-height: 1.7;
+  line-height: 1.6;
   font-size: 16px;
   color: var(--ink);
-  padding: 14px 16px;
-  margin: 9px 0 0;
-  min-height: 118px;
+  padding: 12px 14px;
+  margin: 8px 0 0;
   border-radius: 6px;
-  background: #fffdf8;
+  background: var(--paper);
 }
-textarea::placeholder {
+textarea {
+  resize: vertical;
+  min-height: 128px;
+}
+textarea::placeholder,
+.contact-fields input::placeholder {
   color: #65645e;
   font-weight: 430;
+}
+.delivery {
+  display: block;
+  margin-top: 10px;
+  color: #c7cac9;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
 }
 .tools {
   flex-wrap: wrap;
@@ -316,14 +350,38 @@ textarea::placeholder {
   margin-top: 17px;
 }
 .tools .primary {
-  background: #fffdf8;
+  background: var(--paper);
   color: var(--ink);
 }
-.tools small {
-  font-size: 12px;
+.tools .primary:enabled:hover {
+  background: #ffe6da;
+  color: var(--ink);
+}
+.tools .primary:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+#status {
+  font-size: 13px;
   color: #c7cac9;
-  line-height: 1.6;
-  flex: 1 1 185px;
+  line-height: 1.65;
+  flex: 1 1 200px;
+  overflow-wrap: anywhere;
+}
+/* Keep the live region available before the first status update. */
+#status:empty {
+  position: absolute;
+}
+#status[data-state='success'] {
+  color: #98e4ce;
+}
+#status[data-state='error'] {
+  color: #ffb69f;
+}
+@media (max-width: 1000px) {
+  .contact-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .links {
   display: flex;
@@ -404,7 +462,7 @@ footer small {
   label {
     font-size: 13px;
   }
-  input {
+  input[type='radio'] {
     width: 16px;
     height: 16px;
   }
