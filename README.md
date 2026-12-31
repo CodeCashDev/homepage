@@ -1,6 +1,6 @@
 # CodeTas Homepage
 
-CodeTasのゲーム開発スタジオサイトです。公開中の作品、ジャンプの操作感を比較できるデモ、ゲーム制作の流れとお問い合わせ先を紹介しています。日本語と英語に対応しています。旧サービス詳細は既存のURLで引き続き閲覧できます。
+CodeTasはWebサービスとゲームの開発スタジオです。トップでは運営中の「愚痴X」「ボドゲタウン」と、開発中の「TRI CLASH」を紹介します。Webサービス開発・ゲーム開発・Webサイト制作の相談を受け付けています。
 
 ## ローカル確認
 
@@ -12,7 +12,12 @@ python3 -m http.server 8000
 
 `http://localhost:8000` にアクセスします。
 
-トップの本文と英訳は `index.html`、言語切り替えとデモは `script.js` にあります。スタジオの新作スライドには `assets/showcase.js` と `assets/showcase.css` を使い、画面幅に応じて絵の構図を切り替えます。トップの掲載作品を入れ替えるときは、スライド、ピックアップ、OG の説明、構造化データを確認してください。日本語・英語の作品数はビルドで更新します。
+## トップページ
+
+- `index.html` に日本語の本文と `data-en` の英訳、`styles.css` にレイアウト、`script.js` に言語切り替え、拡大表示、相談文のコピーがあります。言語設定は従来の `codetas-lang` に保存します。
+- 相談欄はメールの下書きを端末内で作ります。コピーできない場合は手動で選択できます。本文の送信や保存は行いません。問い合わせ先は `support@codetas.com` です。JavaScriptを無効にした場合もメールと画像へのリンクを利用できます。
+- 自社プロダクトは `#works`、ゲーム開発は `#services`、開発の流れは `#process`、相談欄は `#contact` です。旧サービス詳細も既存のURLで引き続き閲覧できます。
+- 掲載内容を変える際は日英の本文、検索・共有用の説明、構造化データ、サイトマップを確認してください。共有画像 `ogp.png` は下記の `_games/print.mjs` でトップから生成します。
 
 ## 公開前の確認
 
@@ -26,7 +31,7 @@ python3 -m http.server 8000
 - [潮風ホームラン](https://www.codetas.com/games/shiokaze/) は打者を育て、8人の投手に挑むゲームです。
 - [その言い訳、通る？](https://www.codetas.com/games/iiwake/) は手札の言葉でピンチを切り抜ける言葉遊びです。一覧の「今日のお題」はこのゲームの `#daily` を開きます。
 
-`_games/catalog.mjs` の `published` が公開作品です。`_games/lobby.mjs` と `_games/build.mjs` が一覧、案内ページ、作品数、サイトマップを更新します。各作品の HTML と ES モジュールは静的ファイルで、そのまま配信されます。トップのスライドと紹介文は `index.html` の日本語・英語を合わせて更新します。
+`_games/catalog.mjs` の `published` が公開作品です。`_games/lobby.mjs` と `_games/build.mjs` が一覧、案内ページ、サイトマップを更新します。各作品の HTML と ES モジュールは静的ファイルです。トップの掲載内容はゲーム一覧から独立しています。
 
 お気に入りと自己ベストはこのブラウザに保存されます。記録の単位はホームランの最長飛距離と、言い訳の連続成功回数です。一覧は得点だけを読み取ります。計測設定と広告については [運用手順](_games/launch.md) を参照してください。
 
@@ -40,7 +45,7 @@ node _games/check.mjs
 node --test _games/shiokaze/check.mjs
 ```
 
-画像やブラウザの確認に使うツールは一時ディレクトリに入れます。`_games/print.mjs` はゲーム内の絵を使って一覧、スタジオ、共有用の画像を再生成します。ブラウザテストでは読み込み先をローカルのファイルに切り替えます。実際のアクセス解析や外部対戦サービスへの接続は行いません。
+画像やブラウザの確認に使うツールは一時ディレクトリに入れます。`_games/print.mjs` はゲーム一覧の画像、トップの共有画像、TRI CLASHの縮小画像を再生成します。ブラウザテストでは読み込み先をローカルのファイルに切り替えます。実際のアクセス解析や外部対戦サービスへの接続は行いません。
 
 ```bash
 root="$PWD"
@@ -87,7 +92,9 @@ work="$(mktemp -d)"
 
 ## TRI CLASH
 
-iOS版の[公式サイト](https://www.codetas.com/tri-clash/)は `tri-clash/` 内の静的ページです。トップのバナーはルートの `index.html` にあり、スキマプレイの作品数には含めません。配信開始時は両方の配信状況を更新してください。
+iOS版の[公式サイト](https://www.codetas.com/tri-clash/)は `tri-clash/` 内の静的ページです。トップの紹介はルートの `index.html` にあり、スキマプレイの作品数には含めません。配信開始時は両方の配信状況を更新してください。
+
+トップのゲーム画面は `assets/studio/` の `deck.webp`（デッキ編成）、`battle.webp`（対戦）、`puzzle.webp`（今日の一問）です。アプリの配信用スクリーンショットを603×1311に縮小しています。差し替え後は `_games/print.mjs` で `-small.webp` も再生成してください。
 
 - サポートとプライバシーポリシーはゲーム側の `docs/ios-support.html` と `docs/ios-privacy.html`、利用規約は `scripts/legal_notices.gd` の `IOS_TERMS` と照合します。公開URLはそれぞれ `/tri-clash/support.html`、`/tri-clash/privacy.html`、`/tri-clash/terms.html` です。
 - イラストと紋章はゲーム内の素材を使用しています。ロゴはゲーム側の `OrnateUI.logo()` を描画して書き出します。元画像だけでは宝石に紋章の色が反映されません。ロゴを差し替える際はシェア画像も更新してください。書体はしっぽり明朝B1、Zen Kaku Gothic Newのサブセットで、ライセンスは `tri-clash/art/` にあります。

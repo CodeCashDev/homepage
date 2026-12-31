@@ -2,17 +2,10 @@ import { readFileSync as read, writeFileSync as write, mkdirSync } from 'node:fs
 import { published } from './catalog.mjs'
 import { logo, nav, shelf } from './lobby.mjs'
 import { prepareAds, placement } from './ads.mjs'
-const count = published.length
 const ad = prepareAds(JSON.parse(read('_games/ads.json', 'utf8')))
 const partner = placement(JSON.parse(read('_games/partner.json', 'utf8')))
 const base = 'https://www.codetas.com/games/',
   brand = 'スキマプレイ'
-// Keep the counts on the hand-authored home page in sync with the shelf.
-const home = read('index.html', 'utf8')
-const updated = home
-  .replace(/全\d+作品/g, '全' + count + '作品')
-  .replace(/(?:both|all \d+) games/g, (count === 2 ? 'both' : 'all ' + count) + ' games')
-if (updated !== home) write('index.html', updated)
 const urls = published.map(([id]) => base + id + '/')
 const pitch =
   '<a class="sponsor" href="/games/partners/">広告掲載・ゲーム制作のご相談 ↗</a>'
